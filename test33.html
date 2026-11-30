@@ -74,17 +74,17 @@
 
 <style>
   :root {
-    --bg-ivory-1: #FDFBF7;
-    --bg-ivory-2: #F5EFE6;
-    --bg-ivory-3: #EAE0D0;
+    --bg-ivory-1: #FFFFFF;
+    --bg-ivory-2: #FAF5EC;
+    --bg-ivory-3: #F1E8D8;
     --ink-primary: #14261E;
-    --ink-secondary: #4E6359;
+    --ink-secondary: #485C52;
     --qatar-maroon: #8A1538;
     --qatar-deep: #4A091D;
     --saudi-green: #006C35;
     --saudi-deep: #003A1D;
     --royal-gold: #C5A059;
-    --card-surface: rgba(253, 251, 247, 0.96);
+    --card-surface: rgba(255, 253, 249, 0.985);
   }
 
   * {
@@ -136,36 +136,36 @@
     -webkit-mask-image: radial-gradient(ellipse at 50% 42%, rgba(0,0,0,0.95) 15%, rgba(0,0,0,0.3) 78%, transparent 100%);
   }
 
-  /* شريط التقدم العلوي: انتقال سلس من العنابي القطري عبر الذهبي إلى الأخضر السعودي */
-  .scroll-thread {
-    position: fixed;
-    top: 0;
-    right: 0;
-    height: 3.5px;
-    width: 0%;
-    background: linear-gradient(90deg, var(--saudi-green), var(--royal-gold), var(--qatar-maroon));
-    z-index: 50;
-    transition: width 0.1s linear;
-  }
-
-  /* التدرج النصي الملكي داخل البطاقة العاجية */
+  /* التدرج النصي الملكي داخل البطاقة العاجية (مشبع وواضح بدون بهتان) */
   .heritage-emboss {
-    background: linear-gradient(115deg, #5C0D24 0%, #8A1538 30%, #9E7B36 50%, #006C35 72%, #004723 100%);
-    background-size: 220% auto;
+    background: linear-gradient(115deg, #6E102C 0%, #8A1538 35%, #8F6B29 50%, #006C35 68%, #004D26 100%);
+    background-size: 200% auto;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
+    padding-inline: 0.12em;
     animation: royalSheen 10s ease-in-out infinite;
   }
 
-  /* تدرج ذهبي دافئ للنصوص فوق الخلفية الداكنة */
+  /* تدرج ذهبي مشرق للنصوص فوق الخلفية الداكنة */
   .header-gold-emboss {
-    background: linear-gradient(115deg, #F5E6C4 0%, #E5CFA0 35%, #FFFFFF 50%, #C5A059 75%, #E5CFA0 100%);
-    background-size: 220% auto;
+    background: linear-gradient(115deg, #FFF7E6 0%, #F2DFB6 35%, #FFFFFF 50%, #DFBE7B 75%, #F7E8C8 100%);
+    background-size: 200% auto;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
+    padding-inline: 0.12em;
     animation: royalSheen 10s ease-in-out infinite;
+  }
+
+  /* بطاقة المجلس الرسمية العاجية المشرقة بتباين واضح وعالٍ */
+  .majlis-card {
+    background: var(--card-surface);
+    color: var(--ink-primary);
+    border: 1px solid rgba(197, 160, 89, 0.65);
+    box-shadow:
+      0 22px 48px -12px rgba(0, 0, 0, 0.42),
+      inset 0 1px 0 #FFFFFF;
   }
 
   @keyframes royalSheen {
@@ -312,89 +312,85 @@
       بدعوتكم لحضور حفل زواج نجله
     </p>
 
-    <!-- اسم العريس -->
-    <div class="my-4 py-2">
-      <div class="text-saudi-600 text-lg sm:text-xl font-bold">
-        المهندس
+    <!-- اسم العريس بإطار ملكي مشرق -->
+    <div class="my-5 py-3 px-6 rounded-2xl bg-gradient-to-b from-white to-parchment-100/90 border border-gold-400/50 inline-block min-w-[240px] sm:min-w-[280px] shadow-sm">
+      <div class="flex items-center justify-center gap-2 text-saudi-600 text-lg sm:text-xl font-bold">
+        <span class="w-1.5 h-1.5 rotate-45 bg-qatar-500"></span>
+        <span>المهندس</span>
+        <span class="w-1.5 h-1.5 rotate-45 bg-qatar-500"></span>
       </div>
-      <div class="font-ruqaa text-5xl sm:text-6xl font-bold heritage-emboss leading-tight mt-1 pb-1">
+      <div class="font-ruqaa text-5xl sm:text-6xl font-bold text-qatar-600 leading-normal mt-1 pb-1">
         حمزة
       </div>
     </div>
 
-    <!-- تفاصيل التاريخ والوقت والمكان -->
-    <div class="mt-4 text-right border border-gold-400/45 rounded-2xl bg-parchment-100/70 divide-y divide-dashed divide-gold-400/40 px-4">
-      <div class="flex items-center gap-3.5 py-3.5">
-        <span class="w-9 h-9 rounded-full bg-qatar-500/10 text-qatar-500 flex items-center justify-center shrink-0" aria-hidden="true">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-            <rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/>
-            <path d="M8 3v4M16 3v4M3.5 10h17"/>
-          </svg>
-        </span>
-        <div>
-          <p class="font-ruqaa text-lg sm:text-xl text-ink-950 font-bold">الأربعاء 16 ديسمبر 2026م</p>
-          <p class="font-tajawal text-xs sm:text-sm text-ink-600">الموافق 7 رجب 1448هـ</p>
-        </div>
+    <!-- تفاصيل الزمان جنباً إلى جنب (اليوم - التاريخ - الوقت) -->
+    <div class="grid grid-cols-3 divide-x divide-x-reverse divide-gold-400/45 bg-white rounded-2xl py-4 px-2 border border-gold-400/50 shadow-sm mt-2">
+      <div class="px-1 flex flex-col justify-center">
+        <span class="font-tajawal text-xs sm:text-sm text-ink-500 mb-1">اليوم</span>
+        <span class="font-ruqaa text-xl sm:text-2xl text-ink-950 font-bold leading-normal">الأربعاء</span>
       </div>
-
-      <div class="flex items-center gap-3.5 py-3.5">
-        <span class="w-9 h-9 rounded-full bg-saudi-500/10 text-saudi-600 flex items-center justify-center shrink-0" aria-hidden="true">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-            <circle cx="12" cy="12" r="8.5"/>
-            <path d="M12 7.5V12l3 2"/>
-          </svg>
-        </span>
-        <div>
-          <p class="font-ruqaa text-lg sm:text-xl text-ink-950 font-bold">السادسة مساءً</p>
-        </div>
+      <div class="px-1 flex flex-col justify-center">
+        <span class="font-tajawal text-xs sm:text-sm text-ink-500 mb-1">التاريخ</span>
+        <span class="font-amiri text-xl sm:text-2xl text-qatar-600 font-bold tracking-wide" dir="ltr">16 / 12 / 2026</span>
+        <span class="font-tajawal text-[11px] sm:text-xs text-ink-600 mt-0.5">7 رجب 1448هـ</span>
       </div>
-
-      <div class="flex items-center gap-3.5 py-3.5">
-        <span class="w-9 h-9 rounded-full bg-saudi-500/10 text-saudi-600 flex items-center justify-center shrink-0" aria-hidden="true">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-            <path d="M12 21s7-5.6 7-11a7 7 0 10-14 0c0 5.4 7 11 7 11z"/>
-            <circle cx="12" cy="10" r="2.6"/>
-          </svg>
-        </span>
-        <div>
-          <p class="font-ruqaa text-lg sm:text-xl text-ink-950 font-bold">قصر درة الخيالة</p>
-          <p class="font-tajawal text-xs sm:text-sm text-ink-600">الرياض – المملكة العربية السعودية</p>
-        </div>
+      <div class="px-1 flex flex-col justify-center">
+        <span class="font-tajawal text-xs sm:text-sm text-ink-500 mb-1">الوقت</span>
+        <span class="font-ruqaa text-xl sm:text-2xl text-saudi-600 font-bold leading-normal">6:00 م</span>
+        <span class="font-tajawal text-[11px] sm:text-xs text-ink-600 mt-0.5">السادسة مساءً</span>
       </div>
     </div>
 
+    <!-- تفاصيل المكان -->
+    <div class="mt-6 pt-5 border-t border-gold-400/35">
+      <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-saudi-500/10 text-saudi-600 mb-2">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+      </div>
+      <p class="font-tajawal text-xs sm:text-sm text-ink-500">مكان الحفل</p>
+      <h3 class="font-ruqaa text-2xl sm:text-3xl text-ink-950 font-bold mt-0.5 leading-normal">
+        قصر درة الخيالة
+      </h3>
+      <p class="text-lg sm:text-xl text-ink-600 mt-0.5">
+        الرياض – المملكة العربية السعودية
+      </p>
+    </div>
+
     <!-- العد التنازلي -->
-    <div class="mt-7">
-      <p class="font-ruqaa text-xl text-ink-900 mb-3">
+    <div class="mt-6 pt-5 border-t border-gold-400/35" aria-label="العد التنازلي للحفل">
+      <p class="font-ruqaa text-lg sm:text-xl text-ink-900 mb-3">
         باقٍ على موعد الفرحة
       </p>
 
       <div class="grid grid-cols-4 gap-2 sm:gap-2.5 max-w-sm mx-auto" id="countdown-grid" role="timer">
-        <div class="rounded-xl py-2.5 px-1 bg-qatar-600 text-parchment-50">
-          <div class="digit-window text-2xl sm:text-3xl font-bold" id="cd-days" aria-hidden="true"></div>
-          <span class="block font-tajawal text-xs text-parchment-200 mt-0.5">يوم</span>
+        <div class="rounded-2xl py-2.5 px-1 bg-white border border-gold-400/50 shadow-sm">
+          <div class="digit-window text-xl sm:text-2xl font-bold text-qatar-600" id="cd-days" aria-hidden="true"></div>
+          <span class="block font-tajawal text-[11px] sm:text-xs text-ink-600 mt-1">يوم</span>
         </div>
-        <div class="rounded-xl py-2.5 px-1 bg-qatar-500 text-parchment-50">
-          <div class="digit-window text-2xl sm:text-3xl font-bold" id="cd-hours" aria-hidden="true"></div>
-          <span class="block font-tajawal text-xs text-parchment-200 mt-0.5">ساعة</span>
+        <div class="rounded-2xl py-2.5 px-1 bg-white border border-gold-400/50 shadow-sm">
+          <div class="digit-window text-xl sm:text-2xl font-bold text-qatar-600" id="cd-hours" aria-hidden="true"></div>
+          <span class="block font-tajawal text-[11px] sm:text-xs text-ink-600 mt-1">ساعة</span>
         </div>
-        <div class="rounded-xl py-2.5 px-1 bg-saudi-500 text-parchment-50">
-          <div class="digit-window text-2xl sm:text-3xl font-bold" id="cd-mins" aria-hidden="true"></div>
-          <span class="block font-tajawal text-xs text-parchment-200 mt-0.5">دقيقة</span>
+        <div class="rounded-2xl py-2.5 px-1 bg-white border border-gold-400/50 shadow-sm">
+          <div class="digit-window text-xl sm:text-2xl font-bold text-saudi-600" id="cd-mins" aria-hidden="true"></div>
+          <span class="block font-tajawal text-[11px] sm:text-xs text-ink-600 mt-1">دقيقة</span>
         </div>
-        <div class="rounded-xl py-2.5 px-1 bg-saudi-600 text-parchment-50">
-          <div class="digit-window text-2xl sm:text-3xl font-bold" id="cd-secs" aria-hidden="true"></div>
-          <span class="block font-tajawal text-xs text-parchment-200 mt-0.5">ثانية</span>
+        <div class="rounded-2xl py-2.5 px-1 bg-white border border-gold-400/50 shadow-sm">
+          <div class="digit-window text-xl sm:text-2xl font-bold text-saudi-600" id="cd-secs" aria-hidden="true"></div>
+          <span class="block font-tajawal text-[11px] sm:text-xs text-ink-600 mt-1">ثانية</span>
         </div>
       </div>
 
-      <p class="font-tajawal text-xs text-ink-500 mt-2.5" id="cd-note">
+      <p class="font-tajawal text-xs text-ink-500 mt-2" id="cd-note">
         بتوقيت الرياض
       </p>
     </div>
 
-    <!-- الباركود -->
-    <div class="mt-7 pt-6 border-t border-gold-400/30">
+    <!-- رمز الوصول السريع للموقع -->
+    <div class="mt-6 pt-5 border-t border-gold-400/30">
       <a
         href="https://www.google.com/maps/search/?api=1&query=%D9%82%D8%B5%D8%B1%20%D8%AF%D8%B1%D8%A9%20%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D9%84%D8%A9%20%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6"
         target="_blank"
@@ -524,6 +520,7 @@
     };
 
     function renderDigits(container, valStr) {
+      if (!container) return;
       while (container.children.length < valStr.length) {
         const col = document.createElement('div');
         col.className = 'digit-col';
