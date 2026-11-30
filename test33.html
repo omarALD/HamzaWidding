@@ -188,15 +188,13 @@
     box-shadow:
       0 20px 42px -15px rgba(20, 38, 30, 0.22),
       0 6px 16px rgba(138, 21, 56, 0.12);
-    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-    transform-style: preserve-3d;
   }
 
   .arch-inner {
     position: relative;
     border-radius: 999px 999px 23px 23px;
     overflow: hidden;
-    background: radial-gradient(circle at 50% 35%, #FFFFFF 0%, #F6F0E6 80%, #ECE2D2 100%);
+    background: #F6F0E6;
     padding: 4px;
   }
 
@@ -207,33 +205,12 @@
     object-fit: cover;
     object-position: 50% 10%;
     display: block;
-    -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
-    mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
-    transition: transform 0.8s ease;
   }
-
-  .foil-glint {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background: linear-gradient(125deg, rgba(255,255,255,0) 30%, rgba(255,250,244,0.45) 50%, rgba(255,255,255,0) 70%);
-    opacity: 0;
-    transition: opacity 0.4s ease;
-  }
-  .arch-card:hover .foil-glint { opacity: 1; }
-
-  .draw-line {
-    stroke-dasharray: 420;
-    stroke-dashoffset: 420;
-    transition: stroke-dashoffset 1.6s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .in-view .draw-line { stroke-dashoffset: 0; }
 
   .reveal-up {
     opacity: 0;
-    transform: translateY(20px);
-    transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translateY(18px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
   }
   .reveal-up.in-view {
     opacity: 1;
@@ -244,12 +221,9 @@
   .majlis-card {
     background: var(--card-surface);
     color: var(--ink-primary);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(197, 160, 89, 0.55);
     box-shadow:
       0 22px 48px -12px rgba(0, 0, 0, 0.45),
-      0 4px 14px rgba(138, 21, 56, 0.18),
       inset 0 1px 0 rgba(255, 255, 255, 0.95);
   }
 
@@ -257,13 +231,6 @@
   .union-ribbon {
     height: 4px;
     background: linear-gradient(90deg, var(--qatar-maroon) 0%, var(--royal-gold) 50%, var(--saudi-green) 100%);
-  }
-
-  /* إطار داخلي شفاف لا يغطي النصوص */
-  .dual-inner-frame {
-    border: 1px solid rgba(197, 160, 89, 0.42);
-    box-shadow: inset 0 0 0 1px rgba(138, 21, 56, 0.08);
-    background: transparent;
   }
 
   .digit-window {
@@ -290,18 +257,9 @@
     text-align: center;
   }
 
-  .qr-halo {
-    animation: dualHalo 4s ease-in-out infinite;
-  }
-  @keyframes dualHalo {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(138, 21, 56, 0.22); }
-    50% { box-shadow: 0 0 0 9px rgba(0, 108, 53, 0); }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .reveal-up { opacity: 1 !important; transform: none !important; }
-    .draw-line { stroke-dashoffset: 0 !important; }
     #ambient-canvas { display: none !important; }
   }
 </style>
@@ -313,51 +271,12 @@
 <canvas id="ambient-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></canvas>
 <div class="scroll-thread" id="scroll-thread" aria-hidden="true"></div>
 
-<div class="relative z-10 max-w-lg mx-auto px-4 sm:px-6 pt-6 pb-14">
+<div class="relative z-10 max-w-lg mx-auto px-4 sm:px-6 pt-8 pb-14">
 
-  <!-- الترويسة والبسملة -->
-  <header class="text-center reveal-up in-view">
-    <div class="inline-flex items-center justify-center gap-2.5 mb-2">
-      <span class="h-[1px] w-12 bg-gradient-to-l from-gold-300/80 to-transparent"></span>
-      <span class="w-2 h-2 rotate-45 bg-qatar-400 border border-gold-300/50"></span>
-      <span class="w-1.5 h-1.5 rotate-45 bg-gold-300"></span>
-      <span class="w-2 h-2 rotate-45 bg-saudi-400 border border-gold-300/50"></span>
-      <span class="h-[1px] w-12 bg-gradient-to-r from-gold-300/80 to-transparent"></span>
-    </div>
-
-    <p class="font-ruqaa text-2xl sm:text-[29px] text-gold-300 tracking-wide drop-shadow-sm">
-      بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
-    </p>
-
-    <svg class="w-52 h-5 mx-auto mt-1" viewBox="0 0 220 20" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="unionGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#78B894"/>
-          <stop offset="0.5" stop-color="#E5CFA0"/>
-          <stop offset="1" stop-color="#D98A9F"/>
-        </linearGradient>
-      </defs>
-      <path class="draw-line" d="M10 10 C60 10, 85 2, 110 10 C135 18, 160 10, 210 10" stroke="url(#unionGrad)" stroke-width="1.4" stroke-linecap="round"/>
-      <circle cx="110" cy="10" r="2.5" fill="#E5CFA0"/>
-    </svg>
-  </header>
-
-  <!-- صورة العريس وعنوان الدعوة -->
-  <section class="mt-4 text-center reveal-up" style="transition-delay: 0.12s;">
-    <div class="arch-wrapper w-48 sm:w-56 mx-auto" id="portrait-stage">
-      <!-- إطار منقط يجمع العنابي والأخضر -->
-      <svg class="absolute -inset-4 w-[calc(100%+2rem)] h-[calc(100%+2rem)] pointer-events-none" viewBox="0 0 260 320" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="archStrokeGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#D98A9F" stop-opacity="0.65"/>
-            <stop offset="0.5" stop-color="#E5CFA0" stop-opacity="0.7"/>
-            <stop offset="1" stop-color="#78B894" stop-opacity="0.65"/>
-          </linearGradient>
-        </defs>
-        <path class="draw-line" d="M130 8 C64 8, 16 62, 16 132 L16 302 L244 302 L244 132 C244 62, 196 8, 130 8 Z" stroke="url(#archStrokeGrad)" stroke-width="1.2" stroke-dasharray="4 4"/>
-      </svg>
-
-      <div class="arch-card aspect-[3/3.65]" id="arch-card">
+  <!-- صورة العريس وعنوان الأفراح -->
+  <section class="text-center reveal-up in-view">
+    <div class="arch-wrapper w-60 sm:w-68 mx-auto" id="portrait-stage">
+      <div class="arch-card aspect-[3/3.75]" id="arch-card">
         <div class="arch-inner w-full h-full" id="portrait-box">
           <img
             src="hamza.webp"
@@ -367,16 +286,10 @@
             onerror="handleImageFallback(this)"
           >
         </div>
-        <div class="foil-glint" aria-hidden="true"></div>
       </div>
     </div>
 
-    <div class="mt-5 relative">
-      <span class="inline-flex items-center gap-2 font-tajawal text-xs sm:text-sm font-medium text-parchment-50 bg-white/10 backdrop-blur-sm border border-gold-300/40 px-4 py-1 rounded-full mb-2">
-        <span class="w-1.5 h-1.5 rounded-full bg-qatar-400"></span>
-        <span>دعوة زفاف كريمة</span>
-        <span class="w-1.5 h-1.5 rounded-full bg-saudi-400"></span>
-      </span>
+    <div class="mt-5">
       <h1 class="font-ruqaa text-4xl sm:text-5xl font-bold header-gold-emboss leading-snug py-1 drop-shadow">
         أفراح آل الحميدي
       </h1>
@@ -384,284 +297,163 @@
   </section>
 
   <!-- بطاقة نص الدعوة الرسمية -->
-  <section class="majlis-card rounded-3xl p-6 sm:p-8 mt-5 text-center relative overflow-hidden reveal-up" style="transition-delay: 0.2s;">
-    <div class="union-ribbon absolute top-0 inset-x-0 z-10" aria-hidden="true"></div>
-    <div class="dual-inner-frame absolute inset-2.5 rounded-2xl pointer-events-none z-10" aria-hidden="true"></div>
+  <section class="majlis-card rounded-3xl p-6 sm:p-8 mt-5 text-center relative overflow-hidden reveal-up" style="transition-delay: 0.1s;">
+    <div class="union-ribbon absolute top-0 inset-x-0" aria-hidden="true"></div>
 
-    <div class="relative z-20">
-      <p class="text-xl sm:text-2xl text-ink-600 mb-1 mt-1">
-        يتشرّف
-      </p>
+    <p class="text-xl sm:text-2xl text-ink-600 mb-1 mt-1">
+      يتشرّف
+    </p>
 
-      <h2 class="font-ruqaa text-2xl sm:text-[31px] text-ink-950 font-bold leading-relaxed my-1">
-        السيد / عبدالرحمن مقبل شايف الحميدي
-      </h2>
+    <h2 class="font-ruqaa text-2xl sm:text-[31px] text-ink-950 font-bold leading-relaxed my-1">
+      السيد / عبدالرحمن مقبل شايف الحميدي
+    </h2>
 
-      <p class="text-xl sm:text-2xl text-ink-600 mt-1">
-        بدعوتكم لحضور حفل زواج نجله
-      </p>
+    <p class="text-xl sm:text-2xl text-ink-600 mt-1">
+      بدعوتكم لحضور حفل زواج نجله
+    </p>
 
-      <!-- صندوق اسم العريس بتدرج هادئ بين العنابي والأخضر -->
-      <div class="my-5 py-3.5 px-5 rounded-2xl bg-gradient-to-l from-qatar-500/[0.08] via-parchment-50 to-saudi-500/[0.08] border border-gold-400/50 shadow-sm inline-block min-w-[245px] sm:min-w-[290px]">
-        <div class="flex items-center justify-center gap-2 text-saudi-600 text-lg sm:text-xl font-bold">
-          <span class="w-1.5 h-1.5 rotate-45 bg-qatar-500"></span>
-          <span>المهندس</span>
-          <span class="w-1.5 h-1.5 rotate-45 bg-saudi-500"></span>
-        </div>
-        <div class="font-ruqaa text-5xl sm:text-6xl font-bold heritage-emboss leading-tight mt-1 pb-1">
-          حمزة
-        </div>
+    <!-- اسم العريس -->
+    <div class="my-4 py-2">
+      <div class="text-saudi-600 text-lg sm:text-xl font-bold">
+        المهندس
       </div>
-
-      <p class="text-lg sm:text-xl text-ink-800">
-        وذلك بمشيئة الله تعالى وتوفيقه
-      </p>
-
-      <!-- فاصل زخرفي يربط اللونين -->
-      <div class="flex items-center justify-center gap-3 my-5" aria-hidden="true">
-        <span class="h-[1px] flex-1 max-w-[95px] bg-gradient-to-l from-qatar-500/70 to-transparent"></span>
-        <svg class="w-5 h-5 text-gold-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2Z"/>
-        </svg>
-        <span class="h-[1px] flex-1 max-w-[95px] bg-gradient-to-r from-saudi-500/70 to-transparent"></span>
+      <div class="font-ruqaa text-5xl sm:text-6xl font-bold heritage-emboss leading-tight mt-1 pb-1">
+        حمزة
       </div>
+    </div>
 
-      <!-- جدول اليوم والتاريخ والوقت -->
-      <div class="grid grid-cols-3 divide-x divide-x-reverse divide-gold-400/35 bg-parchment-100/80 rounded-2xl py-4 px-2 border border-gold-400/40">
-        <div class="px-1 flex flex-col justify-center">
-          <span class="font-tajawal text-xs sm:text-sm text-ink-500 mb-1">اليوم</span>
-          <span class="font-ruqaa text-xl sm:text-2xl text-saudi-600 font-bold">الأربعاء</span>
-        </div>
-        <div class="px-1 flex flex-col justify-center">
-          <span class="font-tajawal text-xs sm:text-sm text-ink-500 mb-1">التاريخ</span>
-          <span class="font-amiri text-xl sm:text-2xl text-qatar-500 font-bold tracking-wide" dir="ltr">16 / 12 / 2026</span>
-          <span class="font-tajawal text-[11px] sm:text-xs text-ink-600 mt-0.5">7 رجب 1448هـ</span>
-        </div>
-        <div class="px-1 flex flex-col justify-center">
-          <span class="font-tajawal text-xs sm:text-sm text-ink-500 mb-1">الوقت</span>
-          <span class="font-ruqaa text-xl sm:text-2xl text-saudi-600 font-bold">6:00 م</span>
-          <span class="font-tajawal text-[11px] sm:text-xs text-ink-600 mt-0.5">السادسة مساءً</span>
-        </div>
-      </div>
-
-      <!-- مكان الحفل -->
-      <div class="mt-6 pt-5 border-t border-gold-400/30">
-        <div class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-gradient-to-br from-qatar-500/15 to-saudi-500/15 border border-gold-400/35 text-saudi-600 mb-2">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
-            <circle cx="12" cy="10" r="3"/>
+    <!-- تفاصيل التاريخ والوقت والمكان -->
+    <div class="mt-4 text-right border border-gold-400/45 rounded-2xl bg-parchment-100/70 divide-y divide-dashed divide-gold-400/40 px-4">
+      <div class="flex items-center gap-3.5 py-3.5">
+        <span class="w-9 h-9 rounded-full bg-qatar-500/10 text-qatar-500 flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/>
+            <path d="M8 3v4M16 3v4M3.5 10h17"/>
           </svg>
+        </span>
+        <div>
+          <p class="font-ruqaa text-lg sm:text-xl text-ink-950 font-bold">الأربعاء 16 ديسمبر 2026م</p>
+          <p class="font-tajawal text-xs sm:text-sm text-ink-600">الموافق 7 رجب 1448هـ</p>
         </div>
-        <p class="font-tajawal text-xs sm:text-sm text-ink-500">مكان الحفل</p>
-        <h3 class="font-ruqaa text-2xl sm:text-3xl text-ink-950 font-bold mt-0.5">
-          قصر درة الخيالة
-        </h3>
-        <p class="text-lg sm:text-xl text-ink-600 mt-0.5">
-          الرياض – المملكة العربية السعودية
-        </p>
       </div>
-    </div>
-  </section>
 
-  <!-- العد التنازلي المتوازن (عنابي للأيام والساعات / أخضر للدقائق والثواني) -->
-  <section class="mt-7 text-center reveal-up" style="transition-delay: 0.25s;" aria-label="العد التنازلي للحفل">
-    <p class="text-lg sm:text-xl text-parchment-100 mb-3">
-      يتبقّى على ليلة الفرح بمشيئة الله
-    </p>
+      <div class="flex items-center gap-3.5 py-3.5">
+        <span class="w-9 h-9 rounded-full bg-saudi-500/10 text-saudi-600 flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="8.5"/>
+            <path d="M12 7.5V12l3 2"/>
+          </svg>
+        </span>
+        <div>
+          <p class="font-ruqaa text-lg sm:text-xl text-ink-950 font-bold">السادسة مساءً</p>
+        </div>
+      </div>
 
-    <div class="grid grid-cols-4 gap-2.5 sm:gap-3 max-w-sm mx-auto" id="countdown-grid" role="timer">
-      <div class="majlis-card rounded-2xl py-3 px-1 border-t-2 border-t-qatar-500">
-        <div class="digit-window text-2xl sm:text-3xl font-bold text-qatar-500" id="cd-days" aria-hidden="true"></div>
-        <span class="block font-tajawal text-xs sm:text-sm text-ink-600 mt-1">يوم</span>
-      </div>
-      <div class="majlis-card rounded-2xl py-3 px-1 border-t-2 border-t-qatar-400">
-        <div class="digit-window text-2xl sm:text-3xl font-bold text-qatar-500" id="cd-hours" aria-hidden="true"></div>
-        <span class="block font-tajawal text-xs sm:text-sm text-ink-600 mt-1">ساعة</span>
-      </div>
-      <div class="majlis-card rounded-2xl py-3 px-1 border-t-2 border-t-saudi-400">
-        <div class="digit-window text-2xl sm:text-3xl font-bold text-saudi-500" id="cd-mins" aria-hidden="true"></div>
-        <span class="block font-tajawal text-xs sm:text-sm text-ink-600 mt-1">دقيقة</span>
-      </div>
-      <div class="majlis-card rounded-2xl py-3 px-1 border-t-2 border-t-saudi-500">
-        <div class="digit-window text-2xl sm:text-3xl font-bold text-saudi-500" id="cd-secs" aria-hidden="true"></div>
-        <span class="block font-tajawal text-xs sm:text-sm text-ink-600 mt-1">ثانية</span>
+      <div class="flex items-center gap-3.5 py-3.5">
+        <span class="w-9 h-9 rounded-full bg-saudi-500/10 text-saudi-600 flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M12 21s7-5.6 7-11a7 7 0 10-14 0c0 5.4 7 11 7 11z"/>
+            <circle cx="12" cy="10" r="2.6"/>
+          </svg>
+        </span>
+        <div>
+          <p class="font-ruqaa text-lg sm:text-xl text-ink-950 font-bold">قصر درة الخيالة</p>
+          <p class="font-tajawal text-xs sm:text-sm text-ink-600">الرياض – المملكة العربية السعودية</p>
+        </div>
       </div>
     </div>
 
-    <p class="font-tajawal text-xs text-parchment-200/80 mt-2.5" id="cd-note">
-      بتوقيت مدينة الرياض
-    </p>
-  </section>
+    <!-- العد التنازلي -->
+    <div class="mt-7">
+      <p class="font-ruqaa text-xl text-ink-900 mb-3">
+        باقٍ على موعد الفرحة
+      </p>
 
-  <!-- بطاقة الموقع وخدمات الضيوف -->
-  <section class="majlis-card rounded-3xl p-6 mt-7 text-center relative overflow-hidden reveal-up" style="transition-delay: 0.3s;">
-    <div class="union-ribbon absolute top-0 inset-x-0 opacity-75" aria-hidden="true"></div>
-
-    <h3 class="font-ruqaa text-2xl text-ink-950 font-bold mb-1 mt-1">
-      موقع الحفل وخدمات الضيوف
-    </h3>
-    <p class="font-tajawal text-xs sm:text-sm text-ink-500 mb-5">
-      امسح الرمز بكاميرا الجوال أو استخدم الأزرار أدناه
-    </p>
-
-    <!-- رمز QR بإطار مزدوج يجمع العنابي والأخضر -->
-    <a
-      href="https://www.google.com/maps/search/?api=1&query=%D9%82%D8%B5%D8%B1%20%D8%AF%D8%B1%D8%A9%20%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D9%84%D8%A9%20%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="فتح موقع قصر درة الخيالة على خرائط قوقل"
-      class="inline-block p-[2.5px] rounded-2xl bg-gradient-to-br from-qatar-500 via-gold-400 to-saudi-500 qr-halo transition-transform active:scale-95"
-      id="qr-wrapper"
-    >
-      <div class="p-2 bg-white rounded-[14px]">
-        <img
-          src="qr.svg"
-          alt="رمز الوصول السريع لموقع قصر درة الخيالة"
-          width="116"
-          height="116"
-          class="w-28 h-28 block rounded-lg"
-          onerror="handleQrFallback(this)"
-        >
+      <div class="grid grid-cols-4 gap-2 sm:gap-2.5 max-w-sm mx-auto" id="countdown-grid" role="timer">
+        <div class="rounded-xl py-2.5 px-1 bg-qatar-600 text-parchment-50">
+          <div class="digit-window text-2xl sm:text-3xl font-bold" id="cd-days" aria-hidden="true"></div>
+          <span class="block font-tajawal text-xs text-parchment-200 mt-0.5">يوم</span>
+        </div>
+        <div class="rounded-xl py-2.5 px-1 bg-qatar-500 text-parchment-50">
+          <div class="digit-window text-2xl sm:text-3xl font-bold" id="cd-hours" aria-hidden="true"></div>
+          <span class="block font-tajawal text-xs text-parchment-200 mt-0.5">ساعة</span>
+        </div>
+        <div class="rounded-xl py-2.5 px-1 bg-saudi-500 text-parchment-50">
+          <div class="digit-window text-2xl sm:text-3xl font-bold" id="cd-mins" aria-hidden="true"></div>
+          <span class="block font-tajawal text-xs text-parchment-200 mt-0.5">دقيقة</span>
+        </div>
+        <div class="rounded-xl py-2.5 px-1 bg-saudi-600 text-parchment-50">
+          <div class="digit-window text-2xl sm:text-3xl font-bold" id="cd-secs" aria-hidden="true"></div>
+          <span class="block font-tajawal text-xs text-parchment-200 mt-0.5">ثانية</span>
+        </div>
       </div>
-    </a>
 
-    <!-- أزرار التفاعل بتدرجات رسمية متناسقة -->
-    <div class="mt-6 space-y-3 max-w-xs mx-auto font-tajawal">
-      <!-- زر خرائط قوقل بالأخضر السعودي الملكي -->
+      <p class="font-tajawal text-xs text-ink-500 mt-2.5" id="cd-note">
+        بتوقيت الرياض
+      </p>
+    </div>
+
+    <!-- الباركود -->
+    <div class="mt-7 pt-6 border-t border-gold-400/30">
       <a
         href="https://www.google.com/maps/search/?api=1&query=%D9%82%D8%B5%D8%B1%20%D8%AF%D8%B1%D8%A9%20%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D9%84%D8%A9%20%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6"
         target="_blank"
         rel="noopener noreferrer"
-        class="flex items-center justify-center gap-2.5 w-full py-3.5 px-5 rounded-xl bg-gradient-to-l from-saudi-600 to-saudi-500 hover:from-saudi-700 hover:to-saudi-600 text-parchment-50 font-bold text-sm sm:text-base shadow-md transition-all active:scale-[0.98]"
+        aria-label="موقع قصر درة الخيالة على الخرائط"
+        class="inline-block p-2 rounded-2xl bg-gradient-to-br from-qatar-500 via-gold-400 to-saudi-500 transition-transform active:scale-95"
+        id="qr-wrapper"
       >
-        <svg class="w-5 h-5 text-gold-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
-          <circle cx="12" cy="10" r="3"/>
-        </svg>
-        <span>الموقع على خرائط قوقل</span>
-      </a>
-
-      <!-- أزرار التقويم والنسخ -->
-      <div class="grid grid-cols-2 gap-2.5">
-        <button
-          type="button"
-          onclick="openCalendarModal()"
-          class="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-parchment-50 hover:bg-parchment-100 text-ink-900 border border-saudi-500/35 font-medium text-xs sm:text-sm transition-all active:scale-[0.98]"
-        >
-          <svg class="w-4 h-4 text-saudi-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-            <line x1="16" y1="2" x2="16" y2="6"/>
-            <line x1="8" y1="2" x2="8" y2="6"/>
-            <line x1="3" y1="10" x2="21" y2="10"/>
-          </svg>
-          <span>حفظ بالتقويم</span>
-        </button>
-
-        <button
-          type="button"
-          onclick="copyInvitationText()"
-          class="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-parchment-50 hover:bg-parchment-100 text-ink-900 border border-qatar-500/35 font-medium text-xs sm:text-sm transition-all active:scale-[0.98]"
-        >
-          <svg class="w-4 h-4 text-qatar-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-          </svg>
-          <span>نسخ الدعوة</span>
-        </button>
-      </div>
-
-      <!-- زر تأكيد الحضور بالعنابي القطري الملكي ويتحول للأخضر عند التأكيد -->
-      <div class="pt-3 border-t border-gold-400/25">
-        <button
-          type="button"
-          id="rsvp-btn"
-          onclick="toggleRSVP()"
-          class="flex items-center justify-center gap-2 w-full py-3.5 px-5 rounded-xl bg-gradient-to-l from-qatar-600 to-qatar-500 hover:from-qatar-700 hover:to-qatar-600 text-white font-bold text-sm sm:text-base shadow-md transition-all active:scale-[0.98]"
-        >
-          <svg class="w-4 h-4 text-gold-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-          <span id="rsvp-label">نتشرّف بتأكيد الحضور</span>
-        </button>
-
-        <div id="rsvp-undo-wrap" class="hidden mt-2">
-          <button
-            type="button"
-            onclick="undoRSVP()"
-            class="text-xs text-ink-500 hover:text-ink-900 underline underline-offset-4 transition-colors"
+        <div class="p-2 bg-white rounded-xl">
+          <img
+            src="qr.svg"
+            alt=""
+            width="112"
+            height="112"
+            class="w-28 h-28 block rounded-lg"
+            onerror="handleQrFallback(this)"
           >
-            تراجع عن تأكيد الحضور
-          </button>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- الخاتمة -->
-  <footer class="mt-9 text-center reveal-up" style="transition-delay: 0.35s;">
-    <p class="text-xl sm:text-2xl text-parchment-100 font-bold">
-      بحضوركم تكتمل الفرحة والسرور
-    </p>
-    <p class="font-ruqaa text-2xl sm:text-[26px] header-gold-emboss mt-1 py-1">
-      بارك الله لهما وبارك عليهما وجمع بينهما في خير
-    </p>
-
-    <div class="inline-flex items-center justify-center gap-2.5 mt-5">
-      <span class="h-[1px] w-14 bg-gradient-to-l from-gold-300/75 to-transparent"></span>
-      <span class="w-2 h-2 rotate-45 bg-qatar-400 border border-gold-300/40"></span>
-      <span class="w-1.5 h-1.5 rotate-45 bg-gold-300"></span>
-      <span class="w-2 h-2 rotate-45 bg-saudi-400 border border-gold-300/40"></span>
-      <span class="h-[1px] w-14 bg-gradient-to-r from-gold-300/75 to-transparent"></span>
-    </div>
-  </footer>
-</div>
-
-<!-- نافذة التقويم -->
-<div
-  id="cal-modal"
-  class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby="cal-modal-title"
-  onclick="if(event.target===this) closeCalendarModal()"
->
-  <div class="bg-parchment-50 text-ink-950 border border-gold-400/60 rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl font-tajawal relative overflow-hidden">
-    <div class="union-ribbon absolute top-0 inset-x-0" aria-hidden="true"></div>
-    <h4 id="cal-modal-title" class="font-ruqaa text-2xl text-ink-950 font-bold mb-1 mt-1">
-      إضافة الموعد للتقويم
-    </h4>
-    <p class="text-xs text-ink-500 mb-5">
-      الأربعاء 16 ديسمبر 2026 م • الساعة 6:00 مساءً
-    </p>
-
-    <div class="space-y-2.5">
-      <a
-        href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=%D8%AD%D9%81%D9%84+%D8%B2%D9%88%D8%A7%D8%AC+%D8%A7%D9%84%D9%85%D9%87%D9%86%D8%AF%D8%B3+%D8%AD%D9%85%D8%B2%D8%A9+%D8%A7%D9%84%D8%AD%D9%85%D9%8A%D8%AF%D9%8A&dates=20261216T150000Z/20261216T200000Z&location=%D9%82%D8%B5%D8%B1+%D8%AF%D8%B1%D8%A9+%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D9%84%D8%A9%D8%8C+%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6&details=%D8%A8%D8%AF%D8%B9%D9%88%D8%A9+%D9%85%D9%86+%D8%A7%D9%84%D8%B3%D9%8A%D8%AF+%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%86+%D9%85%D9%82%D8%A8%D9%84+%D8%B4%D8%A7%D9%8A%D9%81+%D8%A7%D9%84%D8%AD%D9%85%D9%8A%D8%AF%D9%8A"
-        target="_blank"
-        rel="noopener noreferrer"
-        onclick="closeCalendarModal()"
-        class="block w-full py-3 px-4 rounded-xl bg-saudi-600 text-parchment-50 font-bold text-sm hover:bg-saudi-700 transition-colors"
-      >
-        تقويم قوقل (Google Calendar)
       </a>
+      <p class="font-tajawal text-xs sm:text-sm text-ink-600 mt-3">
+        اضغط على الرمز أو امسحه للوصول إلى موقع القصر
+      </p>
+    </div>
 
+    <!-- تأكيد الحضور -->
+    <div class="mt-6 font-tajawal">
       <button
         type="button"
-        onclick="downloadICS(); closeCalendarModal();"
-        class="block w-full py-3 px-4 rounded-xl bg-qatar-500/10 text-qatar-600 border border-qatar-500/35 font-bold text-sm hover:bg-qatar-500/15 transition-colors"
+        id="rsvp-btn"
+        onclick="toggleRSVP()"
+        class="inline-flex items-center justify-center gap-2 py-3 px-8 rounded-full bg-gradient-to-l from-qatar-600 to-qatar-500 hover:from-qatar-700 hover:to-qatar-600 text-white font-bold text-sm sm:text-base shadow-md transition-all active:scale-[0.98]"
       >
-        تقويم الآيفون / الجهاز (.ics)
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span id="rsvp-label">تأكيد الحضور</span>
       </button>
+
+      <div id="rsvp-undo-wrap" class="hidden mt-2">
+        <button
+          type="button"
+          onclick="undoRSVP()"
+          class="text-xs text-ink-500 hover:text-ink-900 underline underline-offset-4 transition-colors"
+        >
+          تراجع عن التأكيد
+        </button>
+      </div>
     </div>
 
-    <button
-      type="button"
-      onclick="closeCalendarModal()"
-      class="mt-4 text-xs text-ink-500 hover:text-ink-900 underline underline-offset-4"
-    >
-      إغلاق
-    </button>
-  </div>
+    <!-- الخاتمة -->
+    <div class="mt-7 pt-5 border-t border-gold-400/25">
+      <p class="font-ruqaa text-xl sm:text-2xl text-saudi-600 font-bold">
+        بحضوركم تكتمل الفرحة والسرور
+      </p>
+      <p class="font-amiri text-base text-ink-600 mt-1">
+        أهلاً وسهلاً بكم
+      </p>
+    </div>
+  </section>
 </div>
 
 <!-- إشعار منبثق -->
@@ -762,8 +554,8 @@
       if (totalSec <= 0) {
         if (grid) grid.style.display = 'none';
         if (note) {
-          note.textContent = 'حان موعد الفرحة، نتشرّف بحضوركم الكريم';
-          note.className = 'font-ruqaa text-2xl header-gold-emboss mt-2';
+          note.textContent = 'حان موعد الفرحة، نتشرف بحضوركم';
+          note.className = 'font-ruqaa text-xl text-saudi-600 mt-2';
         }
         return;
       }
@@ -814,26 +606,7 @@
     targets.forEach((el) => observer.observe(el));
   })();
 
-  // 6. ميلان هادئ لصورة العريس
-  (function initArchParallax() {
-    const stage = document.getElementById('portrait-stage');
-    const card = document.getElementById('arch-card');
-    if (!stage || !card || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    window.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      const rect = stage.getBoundingClientRect();
-      const dx = (e.clientX - (rect.left + rect.width / 2)) / (window.innerWidth / 2);
-      const dy = (e.clientY - (rect.top + rect.height / 2)) / (window.innerHeight / 2);
-      const rotY = Math.max(-6, Math.min(6, dx * 6));
-      const rotX = Math.max(-5, Math.min(5, -dy * 5));
-      card.style.transform = `rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg)`;
-    }, { passive: true });
-
-    window.addEventListener('pointerleave', () => { card.style.transform = ''; });
-  })();
-
-  // 7. خلفية Canvas: وهج عنابي وأخضر مع ذرات ذهبية وعنابية وخضراء ناعمة
+  // 6. خلفية Canvas: وهج عنابي وأخضر ناعم
   (function initAmbientCanvas() {
     const canvas = document.getElementById('ambient-canvas');
     if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -898,77 +671,7 @@
     requestAnimationFrame(draw);
   })();
 
-  // 8. التقويم وتنزيل ملف .ics
-  function openCalendarModal() {
-    const modal = document.getElementById('cal-modal');
-    if (!modal) return;
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-  }
-
-  function closeCalendarModal() {
-    const modal = document.getElementById('cal-modal');
-    if (!modal) return;
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-  }
-
-  function downloadICS() {
-    const icsContent = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//Al-Humaidi Wedding//AR',
-      'BEGIN:VEVENT',
-      'DTSTART:20261216T150000Z',
-      'DTEND:20261216T200000Z',
-      'SUMMARY:حفل زواج المهندس حمزة الحميدي',
-      'DESCRIPTION:يتشرف السيد عبدالرحمن مقبل شايف الحميدي بدعوتكم لحضور حفل زواج نجله المهندس حمزة',
-      'LOCATION:قصر درة الخيالة، الرياض، المملكة العربية السعودية',
-      'END:VEVENT',
-      'END:VCALENDAR'
-    ].join('\r\n');
-
-    const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'hamza-wedding.ics';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    showToast('تم حفظ الموعد في التقويم بنجاح');
-  }
-
-  // 9. نسخ نص الدعوة
-  function copyInvitationText() {
-    const pageUrl = window.location.href;
-    const text = [
-      'أفراح آل الحميدي',
-      'يتشرف السيد / عبدالرحمن مقبل شايف الحميدي',
-      'بدعوتكم لحضور حفل زواج نجله المهندس / حمزة',
-      'وذلك بمشيئة الله يوم الأربعاء 16/12/2026م الموافق 7 رجب 1448هـ',
-      'الساعة السادسة مساءً في قصر درة الخيالة - الرياض',
-      'رابط الدعوة والموقع: ' + pageUrl
-    ].join('\n');
-
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.setAttribute('readonly', '');
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    document.body.appendChild(textarea);
-    textarea.select();
-    try {
-      document.execCommand('copy');
-      showToast('تم نسخ نص الدعوة بنجاح');
-    } catch (err) {
-      showToast('تعذّر النسخ، يمكنك نسخ الرابط من المتصفح');
-    }
-    document.body.removeChild(textarea);
-  }
-
-  // 10. تأكيد الحضور (عنابي قطري ← أخضر سعودي عند التأكيد)
+  // 7. تأكيد الحضور
   const RSVP_KEY = 'hamza_rsvp_confirmed_v2';
 
   function updateRsvpUI(isConfirmed) {
@@ -978,13 +681,13 @@
     if (!btn || !label || !undoWrap) return;
 
     if (isConfirmed) {
-      label.textContent = 'تم تأكيد حضوركم بكل سرور';
+      label.textContent = 'تم تأكيد الحضور';
       btn.classList.remove('from-qatar-600', 'to-qatar-500', 'hover:from-qatar-700', 'hover:to-qatar-600');
       btn.classList.add('from-saudi-600', 'to-saudi-500', 'cursor-default');
       btn.disabled = true;
       undoWrap.classList.remove('hidden');
     } else {
-      label.textContent = 'نتشرّف بتأكيد الحضور';
+      label.textContent = 'تأكيد الحضور';
       btn.classList.add('from-qatar-600', 'to-qatar-500', 'hover:from-qatar-700', 'hover:to-qatar-600');
       btn.classList.remove('from-saudi-600', 'to-saudi-500', 'cursor-default');
       btn.disabled = false;
@@ -996,20 +699,20 @@
     if (localStorage.getItem(RSVP_KEY) === '1') return;
     localStorage.setItem(RSVP_KEY, '1');
     updateRsvpUI(true);
-    showToast('حيّاكم الله، نتشرّف بحضوركم الكريم');
+    showToast('تم تأكيد الحضور، أهلاً وسهلاً بكم');
 
     if (window.goatcounter && typeof window.goatcounter.count === 'function') {
-      window.goatcounter.count({ path: 'rsvp-click', title: 'تأكيد الحضور', event: true });
+      window.goatcounter.count({ path: 'rsvp-hamza-confirm', title: 'تأكيد حضور - زواج المهندس حمزة', event: true });
     }
   }
 
   function undoRSVP() {
     localStorage.removeItem(RSVP_KEY);
     updateRsvpUI(false);
-    showToast('تم التراجع عن تأكيد الحضور');
+    showToast('تم التراجع عن التأكيد');
 
     if (window.goatcounter && typeof window.goatcounter.count === 'function') {
-      window.goatcounter.count({ path: 'rsvp-cancel', title: 'تراجع عن الحضور', event: true });
+      window.goatcounter.count({ path: 'rsvp-hamza-cancel', title: 'تراجع عن الحضور - زواج المهندس حمزة', event: true });
     }
   }
 
