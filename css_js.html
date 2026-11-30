@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#070a14">
+<title>دعوة حفل زواج المهندس حمزة | تجربة تفاعلية 3D</title>
+<meta name="description" content="يتشرف السيد عبدالرحمن مقبل شايف الحميدي بدعوتكم لحضور حفل زواج نجله المهندس حمزة، الأربعاء 16/12/2026م، قصر درة الخيالة، الرياض">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<link rel="preload" as="image" href="hamza.webp" fetchpriority="high">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Amiri:wght@400;700&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+/* ==========================================================================
+   1. المتغيرات الجذرية ونظام الألوان (Royal Midnight & Champagne Gold)
+   ========================================================================== */
+:root {
+  --bg-void: #05070f;
+  --bg-deep: #0b1021;
+  --card-surface: #10172e;
+  --card-elevated: #16203d;
+  --gold-light: #fae3c6;
+  --gold-main: #d8a46f;
+  --gold-dark: #8c5a2b;
+  --accent-glow: rgba(216, 164, 111, 0.35);
+  --text-primary: #f7f3eb;
+  --text-muted: #9aa5c4;
+
+  /* متغيرات ديناميكية يتم تحديثها عبر أحداث JavaScript */
+  --rx: 0deg;          /* زاوية الدوران حول محور X */
+  --ry: 0deg;          /* زاوية الدوران حول محور Y */
+  --gx: 50%;           /* إحداثي X للمعة الضوئية */
+  --gy: 30%;           /* إحداثي Y للمعة الضوئية */
+  --sh-x: 0px;         /* إزاحة الظل الأفقية */
+  --sh-y: 28px;        /* إزاحة الظل العمودية */
+  --scroll-prog: 0;    /* نسبة التمرير */
+  color-scheme: dark;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: "Cairo", "Amiri", sans-serif;
+  background: radial-gradient(circle at 50% 0%, #162142 0%, var(--bg-deep) 48%, var(--bg-void) 100%);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  perspective: 1400px;
+}
+
+body.locked {
+  overflow: hidden;
+}
+
+/* خلفية شبكية هندسية باستخدام ::before و ::after على الـ body */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(216, 164, 111, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(216, 164, 111, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  transform: perspective(600px) rotateX(55deg) translateY(calc(var(--scroll-prog) * -80px));
+  transform-origin: center top;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--gx) var(--gy), rgba(216, 164, 111, 0.12), transparent 55%);
+}
+
+/* ==========================================================================
+   2. شاشة البوابة ثلاثية الأبعاد (3D Double-Gate Vault Intro)
+   تعتمد على preserve-3d و rotateY و ::before / ::after للأبواب
+   ========================================================================== */
+.vault-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at center, #121a36 0%, #04060c 100%);
+  perspective: 1600px;
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.9s;
+}
+
+.vault-overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.gate-stage {
+  position: relative;
+  width: min(88vw, 360px);
+  height: min(68vh, 480px);
+  transform-style: preserve-3d;
+  display: grid;
+  place-items: center;
+}
+
+/* مصراعا البوابة الأيمن والأيسر */
+.gate-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: linear-gradient(145deg, #162142 0%, #0b1022 100%);
+  border: 1px solid rgba(216, 164, 111, 0.35);
+  box-shadow:
+    inset 0 0 35px rgba(0, 0, 0, 0.85),
+    0 25px 50px rgba(0, 0, 0, 0.9);
+  transition: transform 1.25s cubic-bezier(0.65, 0, 0.35, 1);
+  backface-visibility: visible;
+  overflow: hidden;
+}
+
+/* نقوش هندسية داخلية عبر ::before */
+.gate-door::before {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 1px dashed rgba(216, 164, 111, 0.3);
+  pointer-events: none;
+}
+
+/* حافة معدنية لامعة عبر ::after */
+.gate-door::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, transparent, var(--gold-light), var(--gold-main), transparent);
+}
+
+.gate-right {
+  right: 0;
+  border-radius: 0 24px 24px 0;
+  transform-origin: right center;
+}
+.gate-right::after { left: 0; }
+
+.gate-left {
+  left: 0;
+  border-radius: 24px 0 0 24px;
+  transform-origin: left center;
+}
+.gate-left::after { right: 0; }
+
+/* حالة فتح البوابة بزاوية 135 درجة ثلاثية الأبعاد */
+.gate-stage.is-open .gate-right {
+  transform: rotateY(135deg);
+}
+.gate-stage.is-open .gate-left {
+  transform: rotateY(-135deg);
+}
+
+/* الخاتم المغناطيسي المركزي */
+.magnetic-seal {
+  position: relative;
+  z-index: 10;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 2px solid var(--gold-light);
+  background: radial-gradient(circle at 35% 30%, #fae3c6 0%, #c88d55 55%, #6e4219 100%);
+  color: #1a1006;
+  font-family: "Aref Ruqaa", serif;
+  font-size: 24px;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  box-shadow:
+    0 0 0 8px rgba(216, 164, 111, 0.12),
+    0 20px 40px rgba(0, 0, 0, 0.85),
+    inset 0 3px 8px rgba(255, 255, 255, 0.7);
+  transition: transform 0.25s ease-out, opacity 0.5s ease, box-shadow 0.3s ease;
+}
+
+/* حلقتان دوارتان حول الخاتم باستخدام ::before و ::after */
+.magnetic-seal::before,
+.magnetic-seal::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.magnetic-seal::before {
+  inset: -14px;
+  border: 1.5px dashed var(--gold-main);
+  animation: spinCW 14s linear infinite;
+}
+
+.magnetic-seal::after {
+  inset: -24px;
+  border: 1px solid rgba(250, 227, 198, 0.25);
+  border-top-color: var(--gold-light);
+  border-bottom-color: var(--gold-light);
+  animation: spinCCW 9s linear infinite;
+}
+
+.gate-stage.is-open .magnetic-seal {
+  opacity: 0;
+  transform: scale(0.4) translateZ(-100px);
+  pointer-events: none;
+}
+
+.gate-caption {
+  position: absolute;
+  bottom: -52px;
+  width: 100%;
+  text-align: center;
+  font-size: 14px;
+  color: var(--gold-light);
+  letter-spacing: 0.05em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+@keyframes spinCW { to { transform: rotate(360deg); } }
+@keyframes spinCCW { to { transform: rotate(-360deg); } }
+
+/* ==========================================================================
+   3. الحاوية الرئيسية والبطاقة ثلاثية الأبعاد (3D Interactive Card)
+   ========================================================================== */
+.stage-wrapper {
+  position: relative;
+  z-index: 2;
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 28px 16px 96px;
+  perspective: 1500px;
+}
+
+.kinetic-card {
+  position: relative;
+  border-radius: 28px;
+  padding: 36px 24px 40px;
+  background: linear-gradient(165deg, rgba(22, 32, 61, 0.92) 0%, rgba(11, 16, 33, 0.97) 100%);
+  transform-style: preserve-3d;
+  /* تطبيق الدوران ثلاثي الأبعاد المستجيب لحركة المؤشر */
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.14s ease-out, box-shadow 0.14s ease-out;
+  /* ظلال متعددة الطبقات تتحرك ديناميكياً عكس مصدر الضوء */
+  box-shadow:
+    var(--sh-x) var(--sh-y) 65px -15px rgba(0, 0, 0, 0.92),
+    0 0 0 1px rgba(216, 164, 111, 0.35),
+    inset 0 1px 1px rgba(250, 227, 198, 0.35),
+    inset 0 -15px 35px rgba(5, 7, 15, 0.7);
+  overflow: hidden;
+}
+
+/* طبقة اللمعان الضوئي المتحرك (Specular Glare) عبر ::before */
+.kinetic-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--gx) var(--gy),
+    rgba(250, 227, 198, 0.16),
+    rgba(216, 164, 111, 0.04) 40%,
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+}
+
+/* إطار داخلي مزدوج مع زوايا هندسية عبر ::after */
+.kinetic-card::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 20px;
+  border: 1px solid rgba(216, 164, 111, 0.22);
+  box-shadow: inset 0 0 20px rgba(216, 164, 111, 0.05);
+}
+
+/* طبقات العمق ثلاثية الأبعاد (Z-Depth Layers) */
+.layer-z1 { transform: translateZ(18px); position: relative; z-index: 2; }
+.layer-z2 { transform: translateZ(34px); position: relative; z-index: 2; }
+.layer-z3 { transform: translateZ(50px); position: relative; z-index: 3; }
+
+/* ==========================================================================
+   4. إطار صورة العريس الهندسي الدوّار (Octagonal Rotating Frame)
+   ========================================================================== */
+.portrait-hub {
+  position: relative;
+  width: 196px;
+  height: 196px;
+  margin: 4px auto 24px;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+}
+
+/* المربع الذهبي الأول (يدور ببطء) عبر ::before */
+.portrait-hub::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 26px;
+  border: 1.5px solid var(--gold-main);
+  box-shadow: 0 0 25px rgba(216, 164, 111, 0.25);
+  animation: spinCW 24s linear infinite;
+}
+
+/* المربع الذهبي الثاني المائل بزاوية 45 درجة (يدور عكسياً) عبر ::after */
+.portrait-hub::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 26px;
+  border: 1px dashed var(--gold-light);
+  opacity: 0.65;
+  transform: rotate(45deg);
+  animation: spinCCW 18s linear infinite;
+}
+
+.portrait-frame {
+  position: relative;
+  z-index: 2;
+  width: 158px;
+  height: 158px;
+  border-radius: 50%;
+  padding: 5px;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold-dark), var(--gold-main));
+  box-shadow:
+    0 18px 35px rgba(0, 0, 0, 0.8),
+    0 0 25px rgba(216, 164, 111, 0.3);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.portrait-hub:hover .portrait-frame {
+  transform: scale(1.06) translateZ(15px);
+}
+
+.portrait-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+  border-radius: 50%;
+  display: block;
+  background: #0f162c;
+}
+
+/* ==========================================================================
+   5. النصوص والعناوين مع تأثيرات الظلال والتدرج المعدني
+   ========================================================================== */
+.header-block {
+  text-align: center;
+}
+
+.badge-pill {
+  display: inline-block;
+  padding: 4px 18px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--gold-light);
+  background: rgba(216, 164, 111, 0.12);
+  border: 1px solid rgba(216, 164, 111, 0.35);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+}
+
+.main-title {
+  margin: 10px 0 4px;
+  font-family: "Aref Ruqaa", serif;
+  font-size: clamp(32px, 8vw, 42px);
+  color: var(--text-primary);
+  text-shadow:
+    0 2px 0 #090d1a,
+    0 8px 20px rgba(0, 0, 0, 0.85),
+    0 0 30px rgba(216, 164, 111, 0.25);
+}
+
+/* فاصل زخرفي يعتمد كلياً على ::before و ::after */
+.divider-ornament {
+  position: relative;
+  height: 18px;
+  width: 220px;
+  margin: 12px auto 16px;
+  display: grid;
+  place-items: center;
+}
+
+.divider-ornament::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-main), transparent);
+}
+
+.divider-ornament::after {
+  content: "❖";
+  position: relative;
+  padding: 0 12px;
+  background: var(--card-surface);
+  color: var(--gold-light);
+  font-size: 14px;
+  text-shadow: 0 0 12px var(--gold-main);
+}
+
+.invite-sub {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+.host-name {
+  margin: 4px 0 8px;
+  font-family: "Amiri", serif;
+  font-size: clamp(20px, 5vw, 24px);
+  font-weight: 700;
+  color: var(--gold-light);
+  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
+}
+
+.groom-showcase {
+  margin: 14px 0 22px;
+  padding: 14px 10px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(216, 164, 111, 0.08), rgba(216, 164, 111, 0.02));
+  border: 1px solid rgba(216, 164, 111, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.groom-role {
+  display: block;
+  font-size: 14px;
+  color: var(--gold-main);
+  letter-spacing: 0.18em;
+}
+
+.groom-name {
+  display: inline-block;
+  font-family: "Aref Ruqaa", serif;
+  font-size: clamp(44px, 12vw, 58px);
+  line-height: 1.3;
+  background: linear-gradient(110deg, #b57c43 0%, #fae3c6 35%, #ffffff 50%, #d8a46f 70%, #8c5a2b 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.9));
+  animation: metalShimmer 5s linear infinite;
+}
+
+@keyframes metalShimmer {
+  to { background-position: 220% center; }
+}
+
+/* ==========================================================================
+   6. بطاقات التفاصيل ثلاثية الأبعاد (3D Hover Tilt Info Cards)
+   ========================================================================== */
+.info-grid {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.info-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(11, 16, 33, 0.72);
+  border: 1px solid rgba(216, 164, 111, 0.22);
+  box-shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.8);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s, box-shadow 0.3s;
+  overflow: hidden;
+}
+
+/* شريط جانبي مضيء يظهر عند التمرير عبر ::before */
+.info-tile::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 15%;
+  bottom: 15%;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--gold-light);
+  transform: scaleY(0);
+  transition: transform 0.3s ease;
+}
+
+.info-tile:hover {
+  transform: translateX(-4px) translateZ(12px);
+  border-color: rgba(216, 164, 111, 0.55);
+  box-shadow: 0 14px 30px -10px rgba(216, 164, 111, 0.22);
+}
+
+.info-tile:hover::before {
+  transform: scaleY(1);
+}
+
+.tile-icon {
+  flex: 0 0 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, rgba(216, 164, 111, 0.22), rgba(216, 164, 111, 0.05));
+  border: 1px solid rgba(216, 164, 111, 0.35);
+  color: var(--gold-light);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.tile-body strong {
+  display: block;
+  font-size: 16px;
+  color: var(--text-primary);
+}
+
+.tile-body span {
+  display: block;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   7. العداد التنازلي ثلاثي الأبعاد (3D Flip/Pop Counters)
+   ========================================================================== */
+.countdown-section {
+  margin-top: 26px;
+  text-align: center;
+}
+
+.section-label {
+  font-size: 14px;
+  color: var(--gold-light);
+  margin: 0 0 12px;
+}
+
+.cd-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.cd-box {
+  position: relative;
+  padding: 12px 4px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #182344 0%, #0c1226 100%);
+  border: 1px solid rgba(216, 164, 111, 0.3);
+  box-shadow:
+    0 12px 24px -8px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transform-style: preserve-3d;
+}
+
+/* خط أفقي في منتصف العداد لمحاكاة الساعة الميكانيكية عبر ::after */
+.cd-box::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 46%;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+}
+
+.cd-val {
+  display: block;
+  font-size: clamp(24px, 6.5vw, 30px);
+  font-weight: 800;
+  color: var(--gold-light);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 10px rgba(216, 164, 111, 0.35);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cd-val.flip {
+  animation: flipDigit 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+@keyframes flipDigit {
+  0% { transform: rotateX(-75deg) scale(0.85); opacity: 0.4; }
+  100% { transform: rotateX(0deg) scale(1); opacity: 1; }
+}
+
+.cd-unit {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   8. قسم الباركود وزر تأكيد الحضور التفاعلي (QR & RSVP with Ripple)
+   ========================================================================== */
+.actions-area {
+  margin-top: 28px;
+  text-align: center;
+}
+
+.qr-card {
+  position: relative;
+  display: inline-block;
+  padding: 12px;
+  border-radius: 18px;
+  background: #ffffff;
+  text-decoration: none;
+  box-shadow:
+    0 0 0 2px var(--gold-main),
+    0 0 0 7px rgba(216, 164, 111, 0.14),
+    0 20px 38px -12px rgba(0, 0, 0, 0.9);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s;
+}
+
+/* خط مسح ليزري متحرك فوق الباركود عبر ::after */
+.qr-card::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 12px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #d8a46f, #ff3b3b, #d8a46f, transparent);
+  box-shadow: 0 0 8px rgba(216, 164, 111, 0.9);
+  animation: qrScan 3s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes qrScan {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(106px); }
+}
+
+.qr-card:hover {
+  transform: translateY(-4px) scale(1.04) rotateZ(-1.5deg);
+  box-shadow:
+    0 0 0 2px var(--gold-light),
+    0 0 0 10px rgba(216, 164, 111, 0.22),
+    0 26px 45px -12px rgba(0, 0, 0, 0.95);
+}
+
+.qr-card img {
+  display: block;
+  width: 112px;
+  height: 112px;
+}
+
+.qr-hint {
+  margin: 12px 0 22px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+/* زر تأكيد الحضور مع تأثير التموج واللمعان */
+.rsvp-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 36px;
+  border: 0;
+  border-radius: 999px;
+  font-family: "Cairo", sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: #1c1207;
+  background: linear-gradient(135deg, #fae3c6 0%, #d8a46f 55%, #b37a42 100%);
+  cursor: pointer;
+  box-shadow:
+    0 14px 30px -8px rgba(216, 164, 111, 0.65),
+    inset 0 2px 1px rgba(255, 255, 255, 0.75);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s, background 0.35s, color 0.35s;
+}
+
+/* وميض عابر عبر ::before */
+.rsvp-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 45%;
+  left: -60%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  transform: skewX(-25deg);
+  transition: left 0.65s ease;
+}
+
+.rsvp-btn:hover::before {
+  left: 130%;
+}
+
+.rsvp-btn:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow:
+    0 18px 36px -8px rgba(216, 164, 111, 0.85),
+    inset 0 2px 1px rgba(255, 255, 255, 0.85);
+}
+
+.rsvp-btn:active {
+  transform: scale(0.96);
+}
+
+.rsvp-btn.confirmed {
+  background: linear-gradient(135deg, #1b6b50 0%, #0f4432 100%);
+  color: #e8fbf3;
+  box-shadow:
+    0 12px 26px -8px rgba(27, 107, 80, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  cursor: default;
+}
+
+/* دائرة التموج الناتجة عن حدث النقر (JS Ripple) */
+.ripple-wave {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  transform: scale(0);
+  animation: rippleAnim 0.6s linear;
+  pointer-events: none;
+}
+
+@keyframes rippleAnim {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+.undo-link {
+  display: none;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.undo-link:hover { color: var(--gold-light); }
+
+.footer-note {
+  margin: 26px 0 0;
+  text-align: center;
+  font-family: "Aref Ruqaa", serif;
+  font-size: 21px;
+  color: var(--gold-light);
+  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
+}
+.footer-note span {
+  display: block;
+  font-family: "Cairo", sans-serif;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   9. شريط مراقبة الخصائص التقنية المباشر (Live 3D & Events Telemetry Pill)
+   ========================================================================== */
+.telemetry-bar {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(11, 16, 33, 0.85);
+  border: 1px solid rgba(216, 164, 111, 0.4);
+  backdrop-filter: blur(8px);
+  font-size: 11px;
+  color: var(--gold-light);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  direction: ltr;
+}
+
+.telemetry-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade80;
+}
+
+/* الحاوية الخاصة بجزيئات الاحتفال ثلاثية الأبعاد */
+#fx-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  overflow: hidden;
+}
+
+.spark-particle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+/* حركات الظهور التدريجي عند التمرير */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px) scale(0.97);
+  transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .reveal { opacity: 1 !important; transform: none !important; }
+}
+</style>
+</head>
+<body class="locked">
+
+<!-- حاوية المؤثرات البصرية عند التفاعل -->
+<div id="fx-container" aria-hidden="true"></div>
+
+<!-- ========================================================================
+     1. شاشة البوابة ثلاثية الأبعاد (3D Vault Gate)
+     ======================================================================== -->
+<div class="vault-overlay" id="vaultOverlay">
+  <div class="gate-stage" id="gateStage">
+    <div class="gate-door gate-right"></div>
+    <div class="gate-door gate-left"></div>
+    <button class="magnetic-seal" id="magneticSeal" type="button" aria-label="افتح البوابة">
+      حمزة
+    </button>
+    <p class="gate-caption">حرّك المؤشر لاختبار الجاذبية ثم اضغط لفتح البوابة</p>
+  </div>
+</div>
+
+<!-- ========================================================================
+     2. البطاقة التفاعلية ثلاثية الأبعاد (3D Kinetic Card)
+     ======================================================================== -->
+<div class="stage-wrapper" id="stageWrapper">
+  <main class="kinetic-card" id="kineticCard">
+
+    <!-- صورة العريس داخل الإطار الهندسي الدوّار -->
+    <div class="portrait-hub layer-z3 reveal">
+      <div class="portrait-frame">
+        <img
+          src="hamza.webp"
+          alt="صورة العريس المهندس حمزة"
+          fetchpriority="high"
+          decoding="async"
+          onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22><rect width=%22200%22 height=%22200%22 fill=%22%23162142%22/><text x=%2250%25%22 y=%2254%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23fae3c6%22 font-family=%22serif%22 font-size=%2246%22>حمزة</text></svg>';"
+        >
+      </div>
+    </div>
+
+    <!-- الترويسة والعناوين -->
+    <header class="header-block layer-z2 reveal">
+      <span class="badge-pill">دعوة زفاف ملكية</span>
+      <h1 class="main-title">أفراح آل الحميدي</h1>
+      <div class="divider-ornament" aria-hidden="true"></div>
+
+      <p class="invite-sub">يتشرّف</p>
+      <p class="host-name">السيد / عبدالرحمن مقبل شايف الحميدي</p>
+      <p class="invite-sub">بدعوتكم لحضور حفل زواج نجله</p>
+
+      <div class="groom-showcase">
+        <span class="groom-role">المهندس</span>
+        <span class="groom-name">حمزة</span>
+      </div>
+    </header>
+
+    <!-- تفاصيل الزمان والمكان -->
+    <section class="info-grid layer-z1 reveal" aria-label="تفاصيل الحفل">
+      <div class="info-tile">
+        <div class="tile-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="4" width="18" height="18" rx="3"/>
+            <path d="M16 2v4M8 2v4M3 10h18"/>
+          </svg>
+        </div>
+        <div class="tile-body">
+          <strong>الأربعاء 16 ديسمبر 2026م</strong>
+          <span>الموافق 7 رجب 1448هـ</span>
+        </div>
+      </div>
+
+      <div class="info-tile">
+        <div class="tile-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+          </svg>
+        </div>
+        <div class="tile-body">
+          <strong>الساعة الثامنة مساءً</strong>
+          <span>بتوقيت مكة المكرمة والرياض</span>
+        </div>
+      </div>
+
+      <div class="info-tile">
+        <div class="tile-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z"/>
+            <circle cx="12" cy="10" r="2.5"/>
+          </svg>
+        </div>
+        <div class="tile-body">
+          <strong>قصر درة الخيالة</strong>
+          <span>الرياض – المملكة العربية السعودية</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- العداد التنازلي -->
+    <section class="countdown-section layer-z2 reveal" aria-label="العد التنازلي">
+      <p class="section-label" id="cdNote">العد التنازلي لليلة العمر</p>
+      <div class="cd-grid" id="cdGrid" role="timer">
+        <div class="cd-box"><span class="cd-val" id="D">--</span><span class="cd-unit">يوم</span></div>
+        <div class="cd-box"><span class="cd-val" id="H">--</span><span class="cd-unit">ساعة</span></div>
+        <div class="cd-box"><span class="cd-val" id="M">--</span><span class="cd-unit">دقيقة</span></div>
+        <div class="cd-box"><span class="cd-val" id="S">--</span><span class="cd-unit">ثانية</span></div>
+      </div>
+    </section>
+
+    <!-- الباركود وتأكيد الحضور -->
+    <section class="actions-area layer-z3 reveal">
+      <a class="qr-card"
+         href="https://www.google.com/maps/search/?api=1&amp;query=%D9%82%D8%B5%D8%B1%20%D8%AF%D8%B1%D8%A9%20%D8%A7%D9%84%D8%AE%D9%8A%D8%A7%D9%84%D8%A9%20%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6"
+         target="_blank"
+         rel="noopener noreferrer"
+         aria-label="موقع قصر درة الخيالة على الخرائط">
+        <img
+          src="qr.svg"
+          width="112"
+          height="112"
+          alt="رمز الوصول للموقع"
+          loading="lazy"
+          onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23ffffff%22/><rect x=%2212%22 y=%2212%22 width=%2226%22 height=%2226%22 fill=%22none%22 stroke=%22%230b1021%22 stroke-width=%226%22/><rect x=%2262%22 y=%2212%22 width=%2226%22 height=%2226%22 fill=%22none%22 stroke=%22%230b1021%22 stroke-width=%226%22/><rect x=%2212%22 y=%2262%22 width=%2226%22 height=%2226%22 fill=%22none%22 stroke=%22%230b1021%22 stroke-width=%226%22/><rect x=%2248%22 y=%2248%22 width=%2214%22 height=%2214%22 fill=%22%23d8a46f%22/><rect x=%2268%22 y=%2268%22 width=%2218%22 height=%2218%22 fill=%22%230b1021%22/></svg>';"
+        >
+      </a>
+      <p class="qr-hint">امسح الرمز أو اضغط عليه للانتقال إلى موقع القصر</p>
+
+      <div>
+        <button id="rsvpBtn" class="rsvp-btn" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5"/>
+          </svg>
+          <span id="rsvpText">تأكيد الحضور</span>
+        </button>
+        <div id="undoBtn" class="undo-link" role="button" tabindex="0">تراجع عن التأكيد</div>
+      </div>
+
+      <p class="footer-note">
+        بحضوركم تكتمل الفرحة والسرور
+        <span>أهلاً وسهلاً بكم</span>
+      </p>
+    </section>
+
+  </main>
+</div>
+
+<!-- مؤشر حي لقيم التحويلات ثلاثية الأبعاد (اختبار تقني) -->
+<div class="telemetry-bar" id="telemetryBar" aria-hidden="true">
+  <span class="telemetry-dot"></span>
+  <span id="telemetryText">3D: 0.0° / 0.0°</span>
+</div>
+
+<script>
+/* ==========================================================================
+   1. نظام البوابة ثلاثية الأبعاد والخاتم المغناطيسي (Magnetic Seal & 3D Gate)
+   ========================================================================== */
+(function initVaultGate() {
+  const overlay = document.getElementById('vaultOverlay');
+  const stage   = document.getElementById('gateStage');
+  const seal    = document.getElementById('magneticSeal');
+  let isOpened  = false;
+
+  // تأثير الجذب المغناطيسي للخاتم عند اقتراب المؤشر
+  overlay.addEventListener('pointermove', (e) => {
+    if (isOpened) return;
+    const rect = seal.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = e.clientX - cx;
+    const dy = e.clientY - cy;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist < 180) {
+      const pull = (1 - dist / 180) * 0.38;
+      seal.style.transform = `translate3d(${dx * pull}px, ${dy * pull}px, 30px) scale(1.06)`;
+    } else {
+      seal.style.transform = 'translate3d(0, 0, 0) scale(1)';
+    }
+  });
+
+  function openVault(e) {
+    if (isOpened) return;
+    isOpened = true;
+
+    // إطلاق شرارات احتفالية من موقع النقر
+    const x = e && e.clientX ? e.clientX : window.innerWidth / 2;
+    const y = e && e.clientY ? e.clientY : window.innerHeight / 2;
+    spawnSparkles(x, y, 28);
+
+    stage.classList.add('is-open');
+    setTimeout(() => {
+      overlay.classList.add('hidden');
+      document.body.classList.remove('locked');
+      triggerInitialReveal();
+    }, 1150);
+  }
+
+  seal.addEventListener('click', openVault);
+  document.addEventListener('keydown', (e) => {
+    if (!isOpened && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      openVault();
+    }
+  });
+})();
+
+/* ==========================================================================
+   2. محرك الإمالة ثلاثية الأبعاد والظلال الديناميكية (3D Tilt & Dynamic Shadows)
+   ========================================================================== */
+(function initKineticPhysics() {
+  const root      = document.documentElement;
+  const card      = document.getElementById('kineticCard');
+  const telemetry = document.getElementById('telemetryText');
+
+  function updateTransform(clientX, clientY) {
+    const rect = card.getBoundingClientRect();
+    // حساب الموقع النسبي للمؤشر من -0.5 إلى +0.5
+    const nx = (clientX - rect.left) / rect.width - 0.5;
+    const ny = (clientY - rect.top) / rect.height - 0.5;
+
+    // حصر القيم لضمان سلاسة الحركة
+    const clampedX = Math.max(-0.6, Math.min(0.6, nx));
+    const clampedY = Math.max(-0.6, Math.min(0.6, ny));
+
+    const rotateY = (clampedX * 16).toFixed(2);
+    const rotateX = (-clampedY * 16).toFixed(2);
+
+    // تحريك الظل في الاتجاه المعاكس لمصدر الضوء
+    const shadowX = (-clampedX * 42).toFixed(1);
+    const shadowY = (28 - clampedY * 32).toFixed(1);
+
+    // إحداثيات اللمعة الضوئية داخل ::before
+    const glareX = ((clampedX + 0.5) * 100).toFixed(1);
+    const glareY = ((clampedY + 0.5) * 100).toFixed(1);
+
+    root.style.setProperty('--rx', `${rotateX}deg`);
+    root.style.setProperty('--ry', `${rotateY}deg`);
+    root.style.setProperty('--sh-x', `${shadowX}px`);
+    root.style.setProperty('--sh-y', `${shadowY}px`);
+    root.style.setProperty('--gx', `${glareX}%`);
+    root.style.setProperty('--gy', `${glareY}%`);
+
+    if (telemetry) {
+      telemetry.textContent = `3D: ${rotateX}° / ${rotateY}° | SH: ${shadowX}px`;
+    }
+  }
+
+  // الاستماع لحركة المؤشر أو اللمس
+  window.addEventListener('pointermove', (e) => {
+    if (document.body.classList.contains('locked')) return;
+    requestAnimationFrame(() => updateTransform(e.clientX, e.clientY));
+  });
+
+  // إعادة البطاقة لوضعها المتوازن عند مغادرة المؤشر
+  window.addEventListener('pointerleave', () => {
+    root.style.setProperty('--rx', '0deg');
+    root.style.setProperty('--ry', '0deg');
+    root.style.setProperty('--sh-x', '0px');
+    root.style.setProperty('--sh-y', '28px');
+  });
+
+  // تحديث نسبة التمرير لتحريك الشبكة الهندسية في الخلفية
+  window.addEventListener('scroll', () => {
+    const maxScroll = Math.max(1, document.body.scrollHeight - window.innerHeight);
+    const progress = (window.scrollY / maxScroll).toFixed(3);
+    root.style.setProperty('--scroll-prog', progress);
+  }, { passive: true });
+})();
+
+/* ==========================================================================
+   3. مؤثرات الجزيئات والتموجات عند النقر (Particles & Ripple Events)
+   ========================================================================== */
+function spawnSparkles(x, y, count = 18) {
+  const container = document.getElementById('fx-container');
+  const colors = ['#fae3c6', '#d8a46f', '#ffffff', '#b37a42'];
+
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('span');
+    p.className = 'spark-particle';
+    p.style.left = `${x}px`;
+    p.style.top = `${y}px`;
+    p.style.background = colors[i % colors.length];
+    p.style.boxShadow = `0 0 8px ${colors[i % colors.length]}`;
+    container.appendChild(p);
+
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+    const velocity = 55 + Math.random() * 110;
+    const tx = Math.cos(angle) * velocity;
+    const ty = Math.sin(angle) * velocity;
+    const rot = (Math.random() - 0.5) * 540;
+
+    const anim = p.animate([
+      { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)', opacity: 1 },
+      { transform: `translate3d(${tx}px, ${ty}px, 60px) rotate(${rot}deg) scale(0)`, opacity: 0 }
+    ], {
+      duration: 750 + Math.random() * 450,
+      easing: 'cubic-bezier(0.16, 1, 0.3, 1)'
+    });
+
+    anim.onfinish = () => p.remove();
+  }
+}
+
+function createRipple(event, button) {
+  const rect = button.getBoundingClientRect();
+  const circle = document.createElement('span');
+  const diameter = Math.max(rect.width, rect.height);
+  circle.style.width = circle.style.height = `${diameter}px`;
+  circle.style.left = `${(event.clientX || rect.left + rect.width / 2) - rect.left - diameter / 2}px`;
+  circle.style.top = `${(event.clientY || rect.top + rect.height / 2) - rect.top - diameter / 2}px`;
+  circle.classList.add('ripple-wave');
+
+  const oldRipple = button.querySelector('.ripple-wave');
+  if (oldRipple) oldRipple.remove();
+  button.appendChild(circle);
+}
+
+/* ==========================================================================
+   4. العداد التنازلي التفاعلي (Countdown Timer)
+   ========================================================================== */
+(function initCountdown() {
+  const targetTime = Date.parse('2026-12-16T20:00:00+03:00');
+  const nodes = {
+    D: document.getElementById('D'),
+    H: document.getElementById('H'),
+    M: document.getElementById('M'),
+    S: document.getElementById('S')
+  };
+  const grid = document.getElementById('cdGrid');
+  const note = document.getElementById('cdNote');
+
+  function updateDigit(el, val) {
+    if (el.textContent === val) return;
+    el.textContent = val;
+    el.classList.remove('flip');
+    void el.offsetWidth;
+    el.classList.add('flip');
+  }
+
+  function tick() {
+    const diff = targetTime - Date.now();
+    const totalSec = Math.floor(diff / 1000);
+
+    if (totalSec <= 0) {
+      grid.style.display = 'none';
+      note.textContent = 'حان موعد الفرحة، نتشرف بحضوركم';
+      return;
+    }
+
+    const d = Math.floor(totalSec / 86400);
+    const h = Math.floor((totalSec % 86400) / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+
+    updateDigit(nodes.D, String(d));
+    updateDigit(nodes.H, String(h).padStart(2, '0'));
+    updateDigit(nodes.M, String(m).padStart(2, '0'));
+    updateDigit(nodes.S, String(s).padStart(2, '0'));
+
+    setTimeout(tick, (diff % 1000) || 1000);
+  }
+  tick();
+})();
+
+/* ==========================================================================
+   5. الظهور التدريجي وتأكيد الحضور (IntersectionObserver & RSVP)
+   ========================================================================== */
+const triggerInitialReveal = (function initReveal() {
+  const items = Array.from(document.querySelectorAll('.reveal'));
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    items.forEach((el) => observer.observe(el));
+  } else {
+    items.forEach((el) => el.classList.add('visible'));
+  }
+
+  return function () {
+    items.forEach((el, idx) => {
+      setTimeout(() => el.classList.add('visible'), idx * 110);
+    });
+  };
+})();
+
+(function initRSVP() {
+  const rsvpBtn  = document.getElementById('rsvpBtn');
+  const rsvpText = document.getElementById('rsvpText');
+  const undoBtn  = document.getElementById('undoBtn');
+  const STORAGE_KEY = 'hamza_rsvp_done';
+
+  function trackEvent(path, title) {
+    try {
+      if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+        window.goatcounter.count({ path, title, event: true });
+      }
+    } catch (e) {}
+  }
+
+  function applyConfirmedState() {
+    rsvpText.textContent = 'تم تأكيد الحضور بنجاح';
+    rsvpBtn.classList.add('confirmed');
+    undoBtn.style.display = 'inline-block';
+  }
+
+  function applyDefaultState() {
+    rsvpText.textContent = 'تأكيد الحضور';
+    rsvpBtn.classList.remove('confirmed');
+    undoBtn.style.display = 'none';
+  }
+
+  if (localStorage.getItem(STORAGE_KEY) === '1') {
+    applyConfirmedState();
+  }
+
+  rsvpBtn.addEventListener('click', (e) => {
+    createRipple(e, rsvpBtn);
+    const rect = rsvpBtn.getBoundingClientRect();
+    spawnSparkles(e.clientX || rect.left + rect.width / 2, e.clientY || rect.top + rect.height / 2, 24);
+
+    if (localStorage.getItem(STORAGE_KEY) === '1') return;
+    localStorage.setItem(STORAGE_KEY, '1');
+    trackEvent('rsvp-hamza-confirm', 'تأكيد حضور - زواج المهندس حمزة');
+    applyConfirmedState();
+  });
+
+  undoBtn.addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_KEY);
+    trackEvent('rsvp-hamza-cancel', 'تراجع عن الحضور - زواج المهندس حمزة');
+    applyDefaultState();
+  });
+})();
+</script>
+
+<script data-goatcounter="https://omarald.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
+<!-- زر العودة لقائمة التصاميم مع الحفاظ على اسم الملف الأصلي choose.html -->
+<a href="choose.html" title="العودة لقائمة التصاميم" style="
+  position: fixed;
+  bottom: 18px;
+  left: 18px;
+  z-index: 99999;
+  background: rgba(11, 16, 33, 0.9);
+  color: #fae3c6;
+  border: 1px solid #d8a46f;
+  padding: 10px 16px;
+  border-radius: 50px;
+  font-family: 'Cairo', Tahoma, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+  backdrop-filter: blur(8px);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+">
+  <span>&#9776;</span>
+  <span>اختر تصميماً آخر</span>
+</a>
+</body>
+</html>
