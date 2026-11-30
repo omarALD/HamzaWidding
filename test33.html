@@ -95,7 +95,7 @@
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
-    background-color: #1F0B13;
+    background-color: #4A0B1F;
     overflow-x: hidden;
   }
 
@@ -104,12 +104,10 @@
     min-height: 100dvh;
     color: #F7F2EA;
     font-family: "Amiri", "Traditional Arabic", serif;
-    /* خلفية ملكية داكنة تمزج العنابي القطري الغامق مع الأخضر السعودي الغامق */
+    /* خلفية منقسمة عمودياً بالتساوي من المنتصف: نصف يمين عنابي غامق ونصف يسار أخضر غامق بانتقال ناعم بدون سواد */
     background:
-      radial-gradient(ellipse at 92% 8%, rgba(138, 21, 56, 0.72) 0%, transparent 55%),
-      radial-gradient(ellipse at 8% 92%, rgba(0, 108, 53, 0.68) 0%, transparent 55%),
-      radial-gradient(circle at 50% 45%, rgba(197, 160, 89, 0.14) 0%, transparent 62%),
-      linear-gradient(145deg, #2D0713 0%, #1C1318 48%, #042917 100%);
+      radial-gradient(ellipse at 50% 50%, rgba(197, 160, 89, 0.14) 0%, transparent 58%),
+      linear-gradient(90deg, #00381C 0%, #004F27 34%, #383B28 50%, #68102B 66%, #4A0B1F 100%);
     overflow-x: hidden;
     padding-top: env(safe-area-inset-top, 0px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -867,14 +865,14 @@
     function draw() {
       ctx.clearRect(0, 0, width, height);
 
-      const glowQatar = ctx.createRadialGradient(width, 0, 10, width, height * 0.25, width * 0.85);
-      glowQatar.addColorStop(0, 'rgba(138, 21, 56, 0.24)');
+      const glowQatar = ctx.createRadialGradient(width, height * 0.5, 10, width * 0.75, height * 0.5, width * 0.75);
+      glowQatar.addColorStop(0, 'rgba(138, 21, 56, 0.22)');
       glowQatar.addColorStop(1, 'rgba(138, 21, 56, 0)');
       ctx.fillStyle = glowQatar;
       ctx.fillRect(0, 0, width, height);
 
-      const glowSaudi = ctx.createRadialGradient(0, height, 10, 0, height * 0.75, width * 0.85);
-      glowSaudi.addColorStop(0, 'rgba(0, 108, 53, 0.24)');
+      const glowSaudi = ctx.createRadialGradient(0, height * 0.5, 10, width * 0.25, height * 0.5, width * 0.75);
+      glowSaudi.addColorStop(0, 'rgba(0, 108, 53, 0.22)');
       glowSaudi.addColorStop(1, 'rgba(0, 108, 53, 0)');
       ctx.fillStyle = glowSaudi;
       ctx.fillRect(0, 0, width, height);
