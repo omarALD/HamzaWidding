@@ -567,19 +567,32 @@ function setDefaultUI(){
   btn.disabled = false;
   undo.style.display = 'none';
 }
-function confirmRSVP(){
-  if (localStorage.getItem('hamza_rsvp_done') === '1') return;
-  if (window.goatcounter && window.goatcounter.count) {
-    window.goatcounter.count({ path:'rsvp-click', title:'تأكيد الحضور', event:true });
+/* ===== إرسال الحدث بأمان حتى لو تأخر تحميل GoatCounter ===== */
+function trackEvent(eventPath, eventTitle, retries) {
+  retries = retries || 0;
+  if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+    window.goatcounter.count({
+      path: eventPath,
+      title: eventTitle,
+      event: true
+    });
+  } else if (retries < 10) {
+    setTimeout(function () {
+      trackEvent(eventPath, eventTitle, retries + 1);
+    }, 500);
   }
-  localStorage.setItem('hamza_rsvp_done','1');
+}
+
+function confirmRSVP() {
+  if (localStorage.getItem('hamza_rsvp_done') === '1') return;
+  trackEvent('rsvp-hamza-confirm', 'تأكيد حضور - زواج المهندس حمزة');
+  localStorage.setItem('hamza_rsvp_done', '1');
   setConfirmedUI();
 }
-function undoRSVP(){
+
+function undoRSVP() {
   if (localStorage.getItem('hamza_rsvp_done') !== '1') return;
-  if (window.goatcounter && window.goatcounter.count) {
-    window.goatcounter.count({ path:'rsvp-cancel', title:'تراجع عن الحضور', event:true });
-  }
+  trackEvent('rsvp-hamza-cancel', 'تراجع عن الحضور - زواج المهندس حمزة');
   localStorage.removeItem('hamza_rsvp_done');
   setDefaultUI();
 }
