@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PNG to WebP Converter</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 8px 30px #00000012;
+        }
+
+        h2 {
+            color: #222;
+        }
+
+        .upload {
+            border: 2px dashed #999;
+            padding: 35px 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            margin: 20px 0;
+            color: #666;
+        }
+
+        .upload:hover {
+            border-color: #16875d;
+            background: #f5faf7;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .preview {
+            background-color: #eee;
+            background-image:
+                linear-gradient(45deg, #ddd 25%, transparent 25%),
+                linear-gradient(-45deg, #ddd 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #ddd 75%),
+                linear-gradient(-45deg, transparent 75%, #ddd 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .preview img {
+            max-width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+        }
+
+        .quality {
+            margin: 20px 0;
+            text-align: right;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: #16875d;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: #16875d;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #106b48;
+        }
+
+        button:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 20px;
+            color: #16875d;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>PNG → WebP Converter</h2>
+    <p>حوّل صورك مع الحفاظ على شفافية الخلفية</p>
+
+    <label class="upload" for="file">
+        <strong>+ اختر صورة PNG</strong>
+        <p>اضغط هنا لرفع الصورة</p>
+    </label>
+
+    <input type="file" id="file" accept="image/png,image/jpeg,image/webp">
+
+    <div class="preview" id="preview">
+        <img id="imagePreview" alt="معاينة الصورة">
+    </div>
+
+    <div class="quality">
+        <label>
+            جودة الصورة:
+            <strong id="qualityValue">95%</strong>
+        </label>
+        <input type="range" id="quality" min="10" max="100" value="95">
+    </div>
+
+    <button id="convert" disabled>
+        تحويل إلى WebP
+    </button>
+
+    <div class="result" id="result"></div>
+
+</div>
+
+<script>
+    const fileInput = document.getElementById("file");
+    const preview = document.getElementById("preview");
+    const imagePreview = document.getElementById("imagePreview");
+    const quality = document.getElementById("quality");
+    const qualityValue = document.getElementById("qualityValue");
+    const convertBtn = document.getElementById("convert");
+    const result = document.getElementById("result");
+
+    let image = new Image();
+
+    quality.addEventListener("input", () => {
+        qualityValue.textContent = quality.value + "%";
+    });
+
+    fileInput.addEventListener("change", () => {
+        const file = fileInput.files[0];
+
+        if (!file) return;
+
+        const url = URL.createObjectURL(file);
+
+        image.onload = () => {
+            imagePreview.src = url;
+            preview.style.display = "block";
+            convertBtn.disabled = false;
+            result.textContent = "";
+        };
+
+        image.onerror = () => {
+            URL.revokeObjectURL(url);
+            result.textContent = "تعذر قراءة الصورة.";
+        };
+
+        image.src = url;
+    });
+
+    convertBtn.addEventListener("click", () => {
+
+        if (!image.complete || !image.naturalWidth) return;
+
+        const canvas = document.createElement("canvas");
+
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+
+        const ctx = canvas.getContext("2d");
+
+        // الحفاظ على الشفافية
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(image, 0, 0);
+
+        const qualityValue = Number(quality.value) / 100;
+
+        canvas.toBlob((blob) => {
+
+            if (!blob || blob.type !== "image/webp") {
+                result.textContent = "المتصفح لا يدعم تحويل WebP.";
+                return;
+            }
+
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+
+            link.href = url;
+            link.download = "converted-image.webp";
+            link.click();
+
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            const originalSize = fileInput.files[0].size;
+            const newSize = blob.size;
+
+            result.innerHTML = `
+                ✓ تم التحويل بنجاح!
+                <br><br>
+                الحجم الأصلي: ${(originalSize / 1024).toFixed(2)} KB
+                <br>
+                الحجم الجديد: ${(newSize / 1024).toFixed(2)} KB
+            `;
+
+        }, "image/webp", qualityValue);
+    });
+</script>
+
+</body>
+</html>

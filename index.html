@@ -55,8 +55,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23b3873e' stroke-width='.6' stroke-opacity='.12'%3E%3Cpath d='M36 0L72 36L36 72L0 36Z'/%3E%3Ccircle cx='36' cy='36' r='10'/%3E%3Cpath d='M36 14L58 36L36 58L14 36Z'/%3E%3C/g%3E%3C/svg%3E") 0 0/72px 72px;
   -webkit-mask-image:radial-gradient(ellipse at 50% 35%,#000 10%,rgba(0,0,0,.25) 75%,transparent 100%);
   mask-image:radial-gradient(ellipse at 50% 35%,#000 10%,rgba(0,0,0,.25) 75%,transparent 100%)}
-#bg,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-#bg{z-index:0}#fx{z-index:60}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 .thread{position:fixed;top:0;right:0;height:3px;width:0;z-index:50;background:linear-gradient(90deg,var(--gold-d),var(--gold-l),var(--gold))}
 
 .wrap{position:relative;z-index:1;max-width:512px;margin:0 auto;padding:24px 16px 56px}
@@ -84,15 +83,13 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
 
 /* الصورة */
 .stage{position:relative;width:min(62vw,224px);margin:16px auto 0}
-.frame{position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);color:rgba(179,135,62,.45);pointer-events:none}
-.arch{position:relative;aspect-ratio:3/3.65;padding:7px;border-radius:999px 999px 24px 24px;
-  background:linear-gradient(180deg,#fff,#F7EFE2 75%,#EDE0CA);
-  box-shadow:0 18px 40px -15px rgba(42,31,24,.18),0 4px 12px rgba(179,135,62,.12),inset 0 0 0 1px rgba(179,135,62,.45);
-  transition:transform .25s var(--ease)}
-.arch-in{width:100%;height:100%;overflow:hidden;border-radius:999px 999px 18px 18px;border:1px solid rgba(179,135,62,.32);
-  background:radial-gradient(circle at 50% 35%,#fff,#F5EDE0 80%,#EAE0CE)}
+.stage::before{content:"";position:absolute;inset:-12% -22%;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 46%,rgba(223,190,123,.30) 0%,rgba(236,224,204,.35) 45%,rgba(246,239,226,0) 72%)}
+.arch{position:relative;z-index:1;aspect-ratio:3/3.65;transition:transform .25s var(--ease)}
+.arch-in{width:100%;height:100%;overflow:hidden}
 .arch-in img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 10%;
-  -webkit-mask-image:linear-gradient(180deg,#000 76%,transparent);mask-image:linear-gradient(180deg,#000 76%,transparent)}
+  -webkit-mask-image:radial-gradient(ellipse 68% 72% at 50% 42%,#000 52%,transparent 100%);
+  mask-image:radial-gradient(ellipse 68% 72% at 50% 42%,#000 52%,transparent 100%)}
 .tag{display:inline-block;margin-top:20px;padding:2px 16px;border-radius:99px;font-size:14px;font-weight:500;color:var(--gold-dd);
   background:rgba(230,203,148,.25);border:1px solid rgba(207,168,99,.4)}
 .brand{font-size:clamp(38px,11vw,50px);font-weight:700;line-height:1.5;padding:2px 0}
@@ -181,13 +178,12 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
 @media (max-width:360px){.when strong{font-size:18px}.row2{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-  .js .rv{opacity:1;transform:none}.draw{stroke-dashoffset:0}#bg,#fx{display:none}
+  .js .rv{opacity:1;transform:none}.draw{stroke-dashoffset:0}#fx{display:none}
 }
 </style>
 </head>
 <body>
 <div class="lattice" aria-hidden="true"></div>
-<canvas id="bg" aria-hidden="true"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="thread" id="thread" aria-hidden="true"></div>
 
@@ -204,9 +200,6 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
 
   <section class="c rv">
     <div class="stage" id="stage">
-      <svg class="frame" viewBox="0 0 260 320" fill="none" aria-hidden="true">
-        <path class="draw" pathLength="1" d="M130 8C64 8 16 62 16 132V302H244V132C244 62 196 8 130 8Z" stroke="currentColor" stroke-width="1"/>
-      </svg>
       <div class="arch" id="arch"><div class="arch-in">
         <img src="hamza.webp" alt="صورة العريس المهندس حمزة بن عبدالرحمن الحميدي" fetchpriority="high" decoding="async" onerror="this.style.display='none'">
       </div></div>
@@ -365,43 +358,6 @@ document.addEventListener('click',function(e){var el=e.target.closest&&e.target.
     ar.style.transform='perspective(1000px) rotateY('+Math.max(-6,Math.min(6,dx*6)).toFixed(2)+'deg) rotateX('+Math.max(-5,Math.min(5,-dy*5)).toFixed(2)+'deg)';
   },{passive:true});
   document.documentElement.addEventListener('mouseleave',function(){ar.style.transform=''});
-})();
-
-/* ===== كانفاس الخلفية: أشعة شمس + ذرات ذهب + نجوم تلمع ===== */
-(function(){
-  if(rm)return;
-  var c=$('bg'),x=c.getContext('2d'),W,H,D,raf,P=[],S=[],R=Math.random;
-  function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0)}
-  size();addEventListener('resize',size,{passive:true});
-  var n=W<600?22:40,i;
-  for(i=0;i<n;i++)P.push({x:R()*W,y:R()*H,r:.7+R()*1.8,vy:.05+R()*.18,ph:R()*6.28,sp:.005+R()*.012});
-  for(i=0;i<7;i++)S.push({x:.06+R()*.88,y:.05+R()*.9,s:5+R()*7,ph:R()*6.28,sp:.008+R()*.014});
-  function star(cx,cy,s,a){
-    x.save();x.translate(cx,cy);x.globalAlpha=a;x.fillStyle='#CFA863';x.beginPath();
-    x.moveTo(0,-s);x.quadraticCurveTo(0,0,s,0);x.quadraticCurveTo(0,0,0,s);x.quadraticCurveTo(0,0,-s,0);x.quadraticCurveTo(0,0,0,-s);
-    x.fill();x.restore();
-  }
-  function draw(t){
-    x.clearRect(0,0,W,H);
-    var g=x.createRadialGradient(W/2,0,10,W/2,H*.25,W*.85);
-    g.addColorStop(0,'rgba(223,190,123,.14)');g.addColorStop(.6,'rgba(223,190,123,.04)');g.addColorStop(1,'rgba(223,190,123,0)');
-    x.fillStyle=g;x.fillRect(0,0,W,H);
-    for(i=0;i<3;i++){ // أشعة ضوء متمايلة
-      x.save();x.translate(W*(.2+.3*i),-20);x.rotate(.28-i*.28+Math.sin(t*.0003+i*2)*.05);
-      var lg=x.createLinearGradient(0,0,0,H*.9);lg.addColorStop(0,'rgba(223,190,123,.11)');lg.addColorStop(1,'rgba(223,190,123,0)');
-      x.fillStyle=lg;x.fillRect(-30-i*10,0,60+i*20,H*.9);x.restore();
-    }
-    for(i=0;i<P.length;i++){
-      var m=P[i];m.y-=m.vy;m.ph+=m.sp;
-      if(m.y<-10){m.y=H+10;m.x=R()*W}
-      x.beginPath();x.arc(m.x+Math.sin(m.ph)*8,m.y,m.r,0,6.283);
-      x.fillStyle='rgba(179,135,62,'+(.15+.3*Math.abs(Math.sin(m.ph))).toFixed(3)+')';x.fill();
-    }
-    for(i=0;i<S.length;i++){var s=S[i];s.ph+=s.sp;var a=Math.max(0,Math.sin(s.ph));star(s.x*W,s.y*H,s.s*(.5+.5*a),a*.55)}
-    raf=requestAnimationFrame(draw);
-  }
-  function go(){cancelAnimationFrame(raf);if(!document.hidden)raf=requestAnimationFrame(draw)}
-  document.addEventListener('visibilitychange',go);go();
 })();
 
 /* ===== كانفاس التأثيرات: نجوم عند اللمس + احتفال عند تأكيد الحضور ===== */
