@@ -87,13 +87,23 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
   background:radial-gradient(ellipse at 50% 46%,rgba(223,190,123,.30) 0%,rgba(236,224,204,.35) 45%,rgba(246,239,226,0) 72%)}
 .arch{position:relative;z-index:1;aspect-ratio:3/3.65;transition:transform .25s var(--ease)}
 .arch-in{width:100%;height:100%;overflow:hidden}
-.arch-in img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 10%;
-  -webkit-mask-image:radial-gradient(ellipse 68% 72% at 50% 42%,#000 52%,transparent 100%);
-  mask-image:radial-gradient(ellipse 68% 72% at 50% 42%,#000 52%,transparent 100%)}
+.arch-in img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 10%;
+  -webkit-mask-image: radial-gradient(ellipse 66% 55% at 50% 40%, #000 48%, transparent 98%);
+  mask-image: radial-gradient(ellipse 66% 55% at 50% 40%, #000 48%, transparent 98%);
+}
 .tag{display:inline-block;margin-top:20px;padding:2px 16px;border-radius:99px;font-size:14px;font-weight:500;color:var(--gold-dd);
   background:rgba(230,203,148,.25);border:1px solid rgba(207,168,99,.4)}
-.brand{font-size:clamp(38px,11vw,50px);font-weight:700;line-height:1.5;padding:2px 0}
-
+.brand {
+  font-size: clamp(38px, 11vw, 50px);
+  font-weight: 700;
+  line-height: 1.75;
+  padding: 6px 0 2px;
+}
 /* البطاقات */
 .card{background:var(--card);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line);
   box-shadow:0 14px 35px -12px rgba(42,31,24,.1),inset 0 1px 0 rgba(255,255,255,.85);border-radius:24px}
@@ -204,9 +214,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
         <img src="hamza.webp" alt="صورة العريس المهندس حمزة بن عبدالرحمن الحميدي" fetchpriority="high" decoding="async" onerror="this.style.display='none'">
       </div></div>
     </div>
+    <br>
     <h1 class="brand rq gold">أفراح آل الحميدي</h1>
-        <br>
-
   </section>
 
   <section class="card invite c rv">
