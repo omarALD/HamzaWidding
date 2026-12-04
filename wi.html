@@ -505,26 +505,39 @@ function waveGlow(px,py,isRose){
   requestAnimationFrame(step);
 }
 var FX=(function(){
-  if(rm)return{burst:function(){}};
+  if(rm)return{burst:function(){},spark:function(){}};
   var c=$('fx'),x=c.getContext('2d'),A=[],W,H,D,on=false,R=Math.random,
-      COL=['#DFBE7B','#B3873E','#F6E8C4','#C99D94'];
+      COL=['#DFBE7B','#D9958D','#F6E8C4','#E8B4AD','#B3873E'];
   function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0)}
   size();addEventListener('resize',size,{passive:true});
   function add(px,py,n,o){for(var i=0;i<n;i++){var a=R()*6.283,v=(o.v||2.5)*(.4+R()*.8);
-    A.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(o.up||0),g:o.g,l:0,m:o.m*(.75+R()*.45),s:o.s*(.65+R()*.65),r:R()*6.28,vr:(R()-.5)*.16,c:COL[R()*COL.length|0]})}
+    A.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(o.up||0),g:o.g,l:0,m:o.m*(.75+R()*.45),s:o.s*(.65+R()*.65),r:R()*6.28,vr:(R()-.5)*.14,k:R()<.45?'petal':'star',c:COL[R()*COL.length|0]})}
     if(!on){on=true;requestAnimationFrame(loop)}}
   function loop(){
     x.clearRect(0,0,W,H);
     for(var i=A.length-1;i>=0;i--){var p=A[i];p.l++;if(p.l>p.m){A.splice(i,1);continue}
-      p.vy+=p.g;p.vx*=.98;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+      p.vy+=p.g;p.vx*=.97;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
       var f=1-p.l/p.m,s=p.s;
       x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=f*.85;x.fillStyle=p.c;x.beginPath();
-      x.moveTo(0,-s);x.quadraticCurveTo(0,0,s,0);x.quadraticCurveTo(0,0,0,s);x.quadraticCurveTo(0,0,-s,0);x.quadraticCurveTo(0,0,0,-s);x.fill();
+      if(p.k==='petal'){
+        x.moveTo(0,-s);x.bezierCurveTo(s*.78,-s*.35,s*.68,s*.72,0,s);x.bezierCurveTo(-s*.68,s*.72,-s*.78,-s*.35,0,-s);
+      }else{
+        x.moveTo(0,-s);x.quadraticCurveTo(0,0,s,0);x.quadraticCurveTo(0,0,0,s);x.quadraticCurveTo(0,0,-s,0);x.quadraticCurveTo(0,0,0,-s);
+      }
+      x.fill();
       x.restore()}
     if(A.length)requestAnimationFrame(loop);else{on=false;x.clearRect(0,0,W,H)}
   }
-  return{burst:function(px,py){add(px,py,20,{v:4.2,g:.05,m:68,s:7.5,up:1.6})}};
+  return{
+    burst:function(px,py){add(px,py,22,{v:4.2,g:.05,m:68,s:7.5,up:1.6})},
+    spark:function(px,py){add(px,py,8,{v:2.8,g:.035,m:40,s:5.5,up:.9})}
+  };
 })();
+document.addEventListener('pointerdown',function(e){
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  if(e.target.closest&&e.target.closest('.ctx'))return;
+  FX.spark(e.clientX,e.clientY);
+},{passive:true});
 
 /* ===== نبض الزخارف باللون الوردي عند الضغط على الباركود ===== */
 (function(){
