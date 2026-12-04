@@ -411,13 +411,18 @@ document.addEventListener('click',function(e){var el=e.target.closest&&e.target.
 
 /* ===== العد التنازلي ===== */
 (function(){
-  var T=Date.parse(START),cd=$('cd'),note=$('note'),el={D:$('D'),H:$('H'),M:$('M'),S:$('S')};
+  var T=Date.parse(START),cd=$('cd'),note=$('note'),el={D:$('D'),H:$('H'),M:$('M'),S:$('S')},lastM=null;
   function set(n,v){if(n.textContent===v)return;n.textContent=v;if(rm)return;n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop')}
   function p(n){return n<10?'0'+n:''+n}
   function tick(){
     var ms=T-Date.now(),s=Math.floor(ms/1000);
     if(s<=0){cd.style.display='none';note.textContent='حان موعد الفرحة، نتشرّف بحضوركم الكريم';note.className='note rq done';return}
     var d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+    if(lastM!==null&&m!==lastM&&!document.hidden){
+      var r=cd.getBoundingClientRect();
+      waveGlow(r.left+r.width/2,r.top+r.height/2);
+    }
+    lastM=m;
     set(el.D,''+d);set(el.H,p(h));set(el.M,p(m));set(el.S,p(s%60));
     cd.setAttribute('aria-label','متبقي '+d+' يوم و'+h+' ساعة و'+m+' دقيقة');
     setTimeout(tick,ms%1000||1000);
