@@ -808,21 +808,33 @@
       });
     }
 
-    function save(fmt) {
-      const k = Number(S.scale) || 1;
-      const c = document.createElement('canvas');
-      c.width = W * k;
-      c.height = H * k;
-      render(c.getContext('2d'), k);
-      const a = E('a', {
-        download: `دعوة_زفاف.${fmt}`,
-        href: c.toDataURL(fmt === 'jpg' ? 'image/jpeg' : 'image/png', 0.95)
-      });
-      document.body.append(a);
-      a.click();
-      a.remove();
-      showToast(`تم تصدير البطاقة (${fmt.toUpperCase()}) بنجاح`);
+  function save(fmt) {
+  const k = Number(S.scale) || 1;
+  const c = document.createElement('canvas');
+  c.width = W * k;
+  c.height = H * k;
+  render(c.getContext('2d'), k);
+
+  const mime = fmt === 'jpg' ? 'image/jpeg' : 'image/png';
+  c.toBlob((blob) => {
+    if (!blob) {
+      showToast('تعذر إنشاء الصورة', true);
+      return;
     }
+    const url = URL.createObjectURL(blob);
+    const a = E('a', {
+      download: `دعوة_زفاف.${fmt}`,
+      href: url
+    });
+    document.body.append(a);
+    a.click();
+    setTimeout(() => {
+      a.remove();
+      URL.revokeObjectURL(url);
+    }, 1500);
+    showToast(`تم تصدير البطاقة (${fmt.toUpperCase()}) بنجاح`);
+  }, mime, 0.95);
+}
 
     /* ---------- مزامنة الواجهة الأساسية والمتقدمة ---------- */
     const SYNC = [];
