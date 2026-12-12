@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CMPS 310 Final Exam 2025 — بنك الأسئلة المصحّح</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Segoe UI', 'Tahoma', 'Arial', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', 'Segoe UI', 'Tahoma', 'Arial', sans-serif; }
+    .ltr { direction: ltr; unicode-bidi: isolate; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white font-bold shadow-lg shadow-indigo-500/20">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+            <span>بنك أسئلة اختبار CMPS 310 (2025)</span>
+            <span class="ltr text-xs font-mono px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300">43 Qs • Verified</span>
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">نسخة نظيفة ومصححة بالكامل مع رصد الأخطاء المنطقية في علامات الورقة</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Mode Toggle -->
+        <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+          <button id="mode-study" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">وضع المراجعة والحلول</button>
+          <button id="mode-quiz" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-300 transition">وضع الاختبار التفاعلي</button>
+        </div>
+
+        <button id="theme-toggle" title="تبديل الوضع الليلي والنهاري" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <svg class="w-4 h-4 text-amber-400 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <svg class="w-4 h-4 text-slate-700 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+
+    <!-- Summary Stats Row -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="text-xs text-slate-500">إجمالي الأسئلة</div>
+        <div class="text-2xl font-extrabold font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">43</div>
+        <div class="text-[11px] text-slate-400">موزعة على 5 محاور</div>
+      </div>
+      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 shadow-sm">
+        <div class="text-xs text-rose-600 dark:text-rose-400 font-bold">أخطاء مصحّحة من الورقة</div>
+        <div class="text-2xl font-extrabold font-mono text-rose-600 dark:text-rose-400 mt-0.5">7</div>
+        <div class="text-[11px] text-slate-400 ltr">Q2, Q3, Q4, Q5, Q6, Q16, Q18</div>
+      </div>
+      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/60 shadow-sm">
+        <div class="text-xs text-amber-600 dark:text-amber-400 font-bold">أسئلة بدون علامة / غير واضحة</div>
+        <div class="text-2xl font-extrabold font-mono text-amber-600 dark:text-amber-400 mt-0.5">3</div>
+        <div class="text-[11px] text-slate-400 ltr">Q32 (?), Q34, Q35</div>
+      </div>
+      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/60 shadow-sm">
+        <div class="text-xs text-emerald-600 dark:text-emerald-400 font-bold">نتيجتك في وضع الاختبار</div>
+        <div id="quiz-score" class="text-2xl font-extrabold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5 ltr">0 / 43</div>
+        <button id="reset-quiz-btn" class="text-[11px] text-indigo-500 hover:underline font-bold">إعادة تعيين الإجابات</button>
+      </div>
+    </div>
+
+    <!-- Filter & Search Bar -->
+    <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+      <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-1.5" id="section-filters">
+          <button data-sec="all" class="sec-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">الكل (43)</button>
+          <button data-sec="UML Diagrams" class="sec-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">UML Diagrams (7)</button>
+          <button data-sec="Software Testing" class="sec-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">Software Testing (14)</button>
+          <button data-sec="Design Patterns" class="sec-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">Design Patterns (7)</button>
+          <button data-sec="Architectural Styles" class="sec-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">Architectural Styles (7)</button>
+          <button data-sec="Software Quality" class="sec-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">Software Quality (8)</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="only-errors-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition whitespace-nowrap">
+            أخطاء الورقة فقط (7)
+          </button>
+          <input id="search-input" type="text" placeholder="ابحث برقم السؤال أو كلمة..." class="w-full md:w-56 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Questions Container -->
+    <div id="questions-list" class="space-y-4"></div>
+
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800 mt-8">
+    CMPS 310 Software Engineering Final Exam 2025 — Clean Verified Question Bank
+  </footer>
+
+  <script>
+    const QUESTIONS = [
+      // ===================== UML DIAGRAMS (1-7) =====================
+      {
+        id: 1,
+        section: 'UML Diagrams',
+        q: 'What is a true statement about the following packages?',
+        extraHtml: `
+          <div class="my-3 p-3 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex justify-center ltr">
+            <svg viewBox="0 0 460 72" class="w-full max-w-md h-auto">
+              <defs>
+                <marker id="q1-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#38bdf8" stroke-width="1.8" />
+                </marker>
+              </defs>
+              <!-- Package A -->
+              <rect x="20" y="10" width="38" height="12" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
+              <rect x="20" y="22" width="90" height="40" fill="rgba(99,102,241,0.15)" stroke="#94a3b8" stroke-width="1.8"/>
+              <text x="65" y="47" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="700">A</text>
+              <!-- Arrow A -> B -->
+              <line x1="110" y1="42" x2="176" y2="42" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#q1-arr)"/>
+              <!-- Package B -->
+              <rect x="182" y="10" width="38" height="12" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
+              <rect x="182" y="22" width="90" height="40" fill="rgba(99,102,241,0.15)" stroke="#94a3b8" stroke-width="1.8"/>
+              <text x="227" y="47" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="700">B</text>
+              <!-- Arrow B -> C -->
+              <line x1="272" y1="42" x2="338" y2="42" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#q1-arr)"/>
+              <!-- Package C -->
+              <rect x="344" y="10" width="38" height="12" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
+              <rect x="344" y="22" width="90" height="40" fill="rgba(99,102,241,0.15)" stroke="#94a3b8" stroke-width="1.8"/>
+              <text x="389" y="47" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="700">C</text>
+            </svg>
+          </div>
+        `,
+        options: [
+          'If package C changes, package B must be inspected for necessary changes, and if there are any, package A may have to be adapted as well.',
+          'If package B changes, package A and package C must be inspected for necessary changes.',
+          'If package A changes, package B must be inspected for necessary changes, and if there are any, package C may have to be adapted as well.',
+          'If package C changes, package A has to be examined (as well as B), because dependencies are transitive.',
+          'If package C changes, package B may not be inspected.'
+        ],
+        ans: 0,
+        paperMark: 'A',
+        paperError: false,
+        reason: 'السهم المتقطع A ---> B يعني أن A تعتمد على B، و B تعتمد على C. والاعتمادية في UML ليست متعدية (Not transitive) تلقائياً؛ لذا عند تغيّر C نفحص B، وإذا تأثرت B قد نحتاج لتعديل A.'
+      },
+      {
+        id: 2,
+        section: 'UML Diagrams',
+        q: 'Which of the following statements is true about Package Diagrams?',
+        options: [
+          'Package is a grouping mechanism that can be applied to classes only',
+          'Package is a grouping mechanism that can be applied to use cases only',
+          'A package may contain class(es), list of classes, another package',
+          'Dependency is indicated by a solid line with arrow head at one end',
+          'None of the above'
+        ],
+        ans: 2,
+        paperMark: 'D',
+        paperError: true,
+        reason: 'خطأ منطقي في علامة الورقة (اختارت D): سهم الاعتمادية (Dependency) في UML يكون خطاً متقطعاً (Dashed) وليس خطاً متصلاً (Solid). الصحيح هو C لأن الـ Package يمكن أن تحتوي على فئات أو حزم أخرى.'
+      },
+      {
+        id: 3,
+        section: 'UML Diagrams',
+        q: 'Package A imports package B using <<access>>. Package C imports A using <<access>>. Which is TRUE?',
+        options: [
+          'C can access all B elements',
+          'Access is transitive',
+          'C cannot see elements of B',
+          'Only public classes of B are visible in C',
+          'C can see only interfaces in B'
+        ],
+        ans: 2,
+        paperMark: 'D',
+        paperError: true,
+        reason: 'خطأ منطقي في علامة الورقة (اختارت D): علاقة <<access>> هي استيراد خاص (Private import) وغير متعدية (Not transitive)؛ لذلك عناصر B التي تستوردها A لا تصبح مرئية لـ C.'
+      },
+      {
+        id: 4,
+        section: 'UML Diagrams',
+        q: 'Which arrow expresses that a component realizes an interface?',
+        options: [
+          'Solid arrow',
+          'Dependency arrow',
+          'Dashed line with white triangle',
+          'Composition arrow',
+          'Uses arrow with open head'
+        ],
+        ans: 2,
+        paperMark: 'D',
+        paperError: true,
+        reason: 'خطأ منطقي في علامة الورقة (اختارت D): علاقة التحقيق (Realization) في UML تُرسم بخط متقطع ينتهي بمثلث أبيض مفرّغ (Dashed line with white triangle)، وليس سهم Composition.'
+      },
+      {
+        id: 5,
+        section: 'UML Diagrams',
+        q: 'In a UML component diagram, a component exposes functionality through which of the following mechanisms?',
+        options: [
+          'Required interface',
+          'Provided interface',
+          'Source code inheritance',
+          'Deployment artifacts',
+          'Node-to-node communication'
+        ],
+        ans: 1,
+        paperMark: 'C',
+        paperError: true,
+        reason: 'خطأ منطقي في علامة الورقة (اختارت C): المكوّن (Component) يقدّم ويعرض خدماته ووظائفه للخارج عبر الواجهة المقدّمة (Provided interface)، أما Required interface فهي ما يحتاجه من غيره.'
+      },
+      {
+        id: 6,
+        section: 'UML Diagrams',
+        q: 'What does an artifact typically represent in UML?',
+        options: [
+          'A replaceable software element',
+          'A physical piece of information such as a file',
+          'A design template',
+          'A class with abstract behavior',
+          'A runtime thread'
+        ],
+        ans: 1,
+        paperMark: 'C',
+        paperError: true,
+        reason: 'خطأ منطقي في علامة الورقة (اختارت C): الـ Artifact في UML يمثل قطعة معلومات مادية ملموسة مثل ملف تنفيذي أو ملف كود أو قاعدة بيانات (Physical piece of information such as a file).'
+      },
+      {
+        id: 7,
+        section: 'UML Diagrams',
+        q: "Component A depends on Component B's internal class (not its provided interface). The dependency arrow is drawn directly from A to B's internal class. What is the modeling problem?",
+        options: [
+          'Components are not allowed to contain internal classifiers.',
+          'Dependencies must target provided interfaces or public elements, not internal implementation classes.',
+          'Components with dependencies must be placed in the same package.',
+          'Internal classes automatically become provided interfaces.',
+          'There is no problem here.'
+        ],
+        ans: 1,
+        paperMark: 'B',
+        paperError: false,
+        reason: 'ربط مكوّن مباشرةً بفئة داخلية لمكوّن آخر يكسر التغليف (Encapsulation)؛ يجب أن تتجه الاعتماديات إلى الواجهة المقدّمة (Provided interface) أو العناصر العامة فقط.'
+      },
+
+      // ===================== SOFTWARE TESTING (8-21) =====================
+      {
+        id: 8,
+        section: 'Software Testing',
+        q: 'Which of the following is a typical defect that equivalence partitioning would identify?',
+        options: [
+          'Improper handling of classes of inputs',
+          'Improper handling of large and small values',
+          'Improper handling of combinations of conditions',
+          'Improper handling of sequences of events',
+          'None of the above'
+        ],
+        ans: 0,
+        paperMark: 'A',
+        paperError: false,
+        reason: 'التقسيم المتكافئ (EP) يستهدف فئات/مجموعات المدخلات (Classes of inputs). أما B فتخص BVA، و C تخص Decision Tables، و D تخص State Transition.'
+      },
+      {
+        id: 9,
+        section: 'Software Testing',
+        q: 'If a test suite is said to have achieved 100% branch coverage for a module, what does this indicate?',
+        options: [
+          'That every path through that module was executed at least once by those tests',
+          'That every dataflow in that module was executed at least once by those tests',
+          'That every control-flow branch had been executed at least once by those tests',
+          'That all bugs present in that module were necessarily revealed by those tests',
+          'None of them'
+        ],
+        ans: 2,
+        paperMark: 'C',
+        paperError: false,
+        reason: 'تحقيق 100% Branch Coverage يعني تنفيذ كل فرع في مخطط تدفق التحكم (Control-Flow Branch) مرة واحدة على الأقل، ولا يعني تغطية كل المسارات أو اكتشاف جميع الأخطاء.'
+      },
+      {
+        id: 10,
+        section: 'Software Testing',
+        q: 'Consider an ATM. Depending on the number of invalid PINs entered, the system may behave improperly. Which of the following test design techniques is specifically targeted at such failures?',
+        options: [
+          'Decision tree-based testing',
+          'Boundary value analysis',
+          'State-based testing',
+          'Equivalence partitioning',
+          'None of them'
+        ],
+        ans: 2,
+        paperMark: 'C',
+        paperError: false,
+        reason: 'سلوك الصراف الآلي يعتمد على عدد المحاولات السابقة (أي الحالة الحالية للنظام)، ولذلك فإن التقنية المخصصة لذلك هي State-based / State Transition Testing.'
+      },
+      {
+        id: 11,
+        section: 'Software Testing',
+        q: 'A software system is designed to run on any computer with an x86 CPU. Assume that you execute a series of tests to check whether the software works properly on different computers. What kind of testing are you performing?',
+        options: [
+          'Performance testing',
+          'Processor testing',
+          'Functional testing',
+          'Portability testing',
+          'None of them'
+        ],
+        ans: 3,
+        paperMark: 'D',
+        paperError: false,
+        reason: 'التحقق من عمل البرمجية بشكل سليم عبر أجهزة وبيئات مختلفة يُصنّف ضمن اختبار قابلية النقل (Portability Testing).'
+      },
+      {
+        id: 12,
+        section: 'Software Testing',
+        q: 'An airline reward program offers a ticket upgrade at 1,000 miles, a free ticket at 10,000 miles, and a card upgrade at 100,000 miles, with mileage recorded to the nearest 10 miles. Which of the following represents suitable boundary value tests?',
+        options: [
+          '990, 1000, 9990, 10000, 99990, 100000',
+          '999, 1000, 9999, 10000, 99999, 100000',
+          '999, 1001, 9999, 10001, 99999, 100001',
+          '900, 1000, 9900, 10000, 99900, 100000',
+          'None of them'
+        ],
+        ans: 0,
+        paperMark: 'A',
+        paperError: false,
+        reason: 'بما أن الأميال تُسجّل لأقرب 10 أميال (Step = 10)، فإن القيمة الحدية السابقة مباشرة لكل حدّ هي بطرح 10: أي 990 و 9990 و 99990.'
+      },
+      {
+        id: 13,
+        section: 'Software Testing',
+        q: 'Consider the variable DayOfWeek, whose domain is: {Mon, Tue, Wed, Thu, Fri, Sat, Sun}. Which of the following is NOT a correct equivalence partitioning of this domain, no matter what error hypothesis is considered by a tester? Assume each class is written in brackets {...}.',
+        options: [
+          '{Mon}, {Tue}, {Wed}, {Thu}, {Fri}, {Sat}, {Sun}',
+          '{Mon, Tue, Wed, Thu, Fri, Sat, Sun}',
+          '{Mon, Tue, Wed}, {Mon, Thu, Fri}, {Tue, Sat, Sun}',
+          '{Mon, Tue, Sat}, {Sun, Thu}, {Wed, Fri}',
+          'All of them are correct'
+        ],
+        ans: 2,
+        paperMark: 'C',
+        paperError: false,
+        reason: 'يشترط في التقسيم المتكافئ الصحيح أن تكون المجموعات منفصلة تماماً دون تقاطع (Disjoint)؛ في C تكرر يوما Mon و Tue في أكثر من مجموعة.'
+      },
+      {
+        id: 14,
+        section: 'Software Testing',
+        q: 'What is the difference between static and dynamic techniques, with respect to their objectives?',
+        options: [
+          'Static techniques directly detect defects, while dynamic techniques directly detect failures.',
+          'Static techniques are usually applied at the early SDLC phases, while dynamic techniques at the later phases.',
+          'There is no difference, because they both try to detect defects as early as possible.',
+          "Static techniques require programming skills, while dynamic techniques don't.",
+          'None of them'
+        ],
+        ans: 0,
+        paperMark: 'A',
+        paperError: false,
+        reason: 'وفق معايير ISTQB، الاختبار الساكن يفحص الكود/الوثائق فيكتشف العيوب (Defects) مباشرةً، أما الاختبار الديناميكي فيشغّل البرنامج ويكتشف حالات الفشل (Failures) الناتجة عنها.'
+      },
+      {
+        id: 15,
+        section: 'Software Testing',
+        q: 'A source that is used to determine the expected results to compare with the actual results of the system under test is called:',
+        options: [
+          'Comparator',
+          'Test oracle',
+          'Test specification',
+          'Test basis',
+          'None of them'
+        ],
+        ans: 1,
+        paperMark: 'B',
+        paperError: false,
+        reason: 'الـ Test Oracle هو المرجع أو الآلية المستخدمة لتحديد النتيجة المتوقعة ومقارنتها بالنتيجة الفعلية للحكم على نجاح أو فشل الاختبار.'
+      },
+      {
+        id: 16,
+        section: 'Software Testing',
+        q: "Which test technique is used to predict the occurrence of failures, based on the tester's knowledge, including how the application worked in the past and what kinds of failures occurred in similar applications?",
+        options: [
+          'Exploratory testing',
+          'Checklist-based testing',
+          'Use case testing',
+          'Error guessing',
+          'None of them'
+        ],
+        ans: 3,
+        paperMark: 'E',
+        paperError: true,
+        reason: 'خطأ منطقي في علامة الورقة (اختارت E): التنبؤ بحدوث الأخطاء بناءً على خبرة المختبِر ومعرفته بالأعطال السابقة في تطبيقات مشابهة هو التعريف الدقيق لتقنية Error Guessing (الخيار D).'
+      },
+      {
+        id: 17,
+        section: 'Software Testing',
+        q: 'You refactor a function by replacing a nested if with a guard clause. How does the cyclomatic complexity change?',
+        extraHtml: `
+          <div class="my-3 grid grid-cols-1 sm:grid-cols-2 gap-3 ltr font-mono text-xs">
+            <div class="p-3 rounded-xl bg-slate-900 text-slate-100 border border-slate-700">
+              <div class="text-cyan-400 font-bold mb-1">Before (Nested if):</div>
+              <pre class="m-0">void process(int x) {
+  if (x > 0) {
+    if (x % 2 == 0) {
+      A();
+    }
+  }
+}</pre>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900 text-slate-100 border border-slate-700">
+              <div class="text-emerald-400 font-bold mb-1">After (Guard clause):</div>
+              <pre class="m-0">void process(int x) {
+  if (x <= 0) return;
+  if (x % 2 == 0) {
+    A();
+  }
+}</pre>
+            </div>
+          </div>
+        `,
+        options: [
+          'Decreases by 1',
+          'Stays the same',
+          'Increases by 1',
+          'Decreases by 2',
+          'Increases by 2'
+        ],
+        ans: 1,
+        paperMark: 'B',
+        paperError: false,
+        reason: 'كلا الكودين يحتويان على نقطتي قرار (2 if statements)، فتبقى قيمة التعقيد السيكلوماتي V(F) = 3 كما هي دون تغيير (تحسن القراءة فقط دون تقليل التعقيد المنطقي).'
+      },
+      {
+        id: 18,
+        section: 'Software Testing',
+        q: 'Basic blocks in code are:',
+        options: [
+          'Isolated statements',
+          'Sequential statements with no internal branching',
+          'Loop entries only',
+          'Branch nodes',
+          'All statements inside functions'
+        ],
+        ans: 1,
+        paperMark: 'C',
+        paperError: true,
+        reason: 'خطأ منطقي في علامة الورقة (اختارت C): الكتلة الأساسية (Basic Block) هي تسلسل جمل برمجية متتالية لا تحتوي على أي تفرع أو قفز داخلي (Sequential statements with no internal branching).'
+      },
+      {
+        id: 19,
+        section: 'Software Testing',
+        q: 'Which scenario yields 100% branch coverage but <100% condition coverage?',
+        options: [
+          'All branches taken at least once, but one atomic condition never FALSE',
+          'All atoms evaluated TRUE and FALSE at least once',
+          'All edges and paths covered',
+          'Loop executed 0 and 1 times',
+          'Dead code removed'
+        ],
+        ans: 0,
+        paperMark: 'A',
+        paperError: false,
+        reason: 'يمكن أن يتفرع الشرط المركب إلى True و False (فتتحقق 100% Branch Coverage)، بينما يبقى أحد الشروط الذرية (Atomic Condition) داخله لا يأخذ القيمة False أبداً فتقل Condition Coverage عن 100%.'
+      },
+      {
+        id: 20,
+        section: 'Software Testing',
+        q: 'In the CK Metrics suite, what does DIT (Depth of Inheritance Tree) represent in a class diagram?',
+        options: [
+          'Number of methods implemented in a class',
+          'Number of attributes shared by all subclasses',
+          'The number of ancestor classes above a class in the inheritance hierarchy',
+          'The number of classes this class depends on',
+          'The number of public and private methods combined'
+        ],
+        ans: 2,
+        paperMark: 'C',
+        paperError: false,
+        reason: 'مقياس DIT يقيس عمق الفئة في شجرة الوراثة أي عدد الفئات الأسلاف (Ancestor classes) فوقها حتى الجذر. (الخيار D يعرّف مقياس CBO).'
+      },
+      {
+        id: 21,
+        section: 'Software Testing',
+        q: 'Consider the following pseudocode. Which minimal test suite achieves 100% statement coverage?',
+        extraHtml: `
+          <div class="my-3 p-3 rounded-xl bg-slate-900 text-slate-100 border border-slate-700 ltr font-mono text-xs">
+            <pre class="m-0">void process(int x, int y) {
+  int sum = x + y;
+  if (sum > 10) {
+    print("High");
+  }
+  if (x > y) {
+    print("X greater");
+  } else {
+    print("Y greater or equal");
+  }
+}</pre>
+          </div>
+        `,
+        options: [
+          '(0,0)',
+          '(6,6), (2,1)',
+          '(5,7), (1,9), (3,3)',
+          '(10,1), (4,5), (2,2), (8,9)',
+          '(6,5), (6,6), (7,2)'
+        ],
+        ans: 1,
+        paperMark: 'B',
+        paperError: false,
+        reason: 'الحالة (6,6) تحقق sum=12 > 10 فتطبع "High" وتحقق else فتطبع "Y greater or equal"، والحالة (2,1) تحقق x > y فتطبع "X greater". وبحالتين فقط تتحقق 100% Statement Coverage (وهي الأصغر Minimal).'
+      },
+
+      // ===================== DESIGN PATTERNS (22-28) =====================
+      {
+        id: 22,
+        section: 'Design Patterns',
+        q: 'A logistics platform in Qatar integrates with three external shipment providers. Each provider returns data in a different format, but your system requires a unified "ShipmentRecord" interface. You must NOT alter external APIs. What pattern fits best?',
+        options: ['Façade', 'Adapter', 'Proxy', 'Singleton', 'Factory'],
+        ans: 1,
+        paperMark: 'B',
+        paperError: false,
+        reason: 'نمط Adapter يحوّل الواجهات غير المتوافقة لمزودي الخدمة الخارجيين إلى واجهة موحدة متوقعة (ShipmentRecord) دون تعديل الـ APIs الأصلية.'
+      },
+      {
+        id: 23,
+        section: 'Design Patterns',
+        q: 'A global hotel chain operating in Qatar wants only one centralized logging service for all distributed microservices. The service may need lazy initialization to avoid unnecessary startup delay. Which pattern satisfies both requirements?',
+        options: ['Proxy', 'Adapter', 'Singleton', 'Façade', 'Factory'],
+        ans: 2,
+        paperMark: 'C',
+        paperError: false,
+        reason: 'نمط Singleton يضمن وجود نسخة واحدة فقط (Single centralized instance) على مستوى النظام ويدعم الإنشاء الكسول (Lazy initialization) عند أول استخدام.'
+      },
+      {
+        id: 24,
+        section: 'Design Patterns',
+        q: 'In a transportation application, dynamic object creation is required based on user roles (DriverView, PassengerView, AdminView). Performance is critical: unnecessary instances must not be created. Which design provides both controlled creation and small memory footprint?',
+        options: ['Singleton', 'Factory', 'Proxy', 'Adapter', 'Façade'],
+        ans: 1,
+        paperMark: 'B',
+        paperError: false,
+        reason: 'نمط Factory يتحكم في إنشاء الكائن المناسب ديناميكياً وقت التشغيل حسب دور المستخدم فقط دون إنشاء نسخ غير ضرورية في الذاكرة.'
+      },
+      {
+        id: 25,
+        section: 'Design Patterns',
+        q: 'A manufacturing plant uses multiple machines, each with its own complex startup and shutdown sequences. You want to provide engineers a single "startMachine()" and "stopMachine()" interface no matter the machine type. What design pattern must be used?',
+        options: ['Adapter', 'Façade', 'Factory', 'Proxy', 'Singleton'],
+        ans: 1,
+        paperMark: 'B',
+        paperError: false,
+        reason: 'نمط Façade يوفّر واجهة مبسّطة وموحدة (startMachine / stopMachine) تخفي وراءها تعقيد خطوات التشغيل والإيقاف الداخلية.'
+      },
+      {
+        id: 26,
+        section: 'Design Patterns',
+        q: 'A water-consumption monitoring system in Qatar has multiple device drivers with radically different APIs. You need one unified driver interface for consumption data, but also need to hide complex initialization steps from the main application. What combination works best?',
+        options: ['Singleton + Factory', 'Adapter + Façade', 'Proxy + Singleton', 'Factory + Proxy', 'Façade only'],
+        ans: 1,
+        paperMark: 'B',
+        paperError: false,
+        reason: 'نستخدم Adapter لتوحيد واجهات الـ APIs المختلفة جذرياً، ونستخدم Façade لإخفاء خطوات التهيئة المعقدة عن التطبيق الرئيسي.'
+      },
+      {
+        id: 27,
+        section: 'Design Patterns',
+        q: 'Your cybersecurity system requires that every network request pass through an object that checks for tampering before forwarding it to the real handler. Which pattern matches this?',
+        options: ['Façade', 'Singleton', 'Proxy', 'Factory', 'Adapter'],
+        ans: 2,
+        paperMark: 'C',
+        paperError: false,
+        reason: 'نمط Proxy (تحديداً Protection Proxy) يعمل كوسيط يعترض الطلبات ويفحص التلاعب والأمان قبل تمريرها إلى المعالج الحقيقي (Real handler).'
+      },
+      {
+        id: 28,
+        section: 'Design Patterns',
+        q: 'In the Factory pattern, what is the PRIMARY drawback?',
+        options: [
+          'It creates too many object instances',
+          'Adding new types requires modifying the factory logic',
+          'Client code becomes tightly coupled',
+          'It limits flexibility during runtime',
+          'It prevents inheritance'
+        ],
+        ans: 1,
+        paperMark: 'B',
+        paperError: false,
+        reason: 'العيب الرئيسي في نمط Factory (البسيط) أن إضافة نوع جديد يتطلب تعديل الكود الداخلي للمصنع (Factory logic)، مما يخالف مبدأ Open-Closed.'
+      },
+
+      // ===================== ARCHITECTURAL STYLES (29-35) =====================
+      {
+        id: 29,
+        section: 'Architectural Styles',
+        q: 'Qatar University is developing a new student portal where the UI, business logic, and database must be replaceable independently. They also want security modules isolated from UI code. Which architectural style best fits?',
+        options: ['Client–Server', 'Layered', 'Repository', 'Peer-to-Peer', 'Interpreter'],
+        ans: 1,
+        paperMark: 'B',
+        paperError: false,
+        reason: 'المعمارية الطبقية (Layered Architecture) تفصل الواجهة عن منطق الأعمال والأمان وقاعدة البيانات، مما يسمح باستبدال كل طبقة بشكل مستقل.'
+      },
+      {
+        id: 30,
+        section: 'Architectural Styles',
+        q: 'A tax-processing system runs nightly jobs: import → validate → calculate tax → issue receipts. Each step must complete before the next begins, and no concurrency is required. Which architecture fits?',
+        options: ['Pipes & Filters', 'Batch Sequential', 'Client–Server', 'Layered', 'Interpreter'],
+        ans: 1,
+        paperMark: 'B',
+        paperError: false,
+        reason: 'في Batch Sequential تكتمل كل مرحلة بالكامل قبل بدء المرحلة التالية دون تزامن (Concurrency)، على عكس Pipes & Filters التي تعالج التدفقات بالتوازي.'
+      },
+      {
+        id: 31,
+        section: 'Architectural Styles',
+        q: "Qatar's National Innovation Lab wants to support a domain-specific scripting language that users can write to automate analysis tasks. The system must parse and execute commands step-by-step with internal state updates. Which style applies?",
+        options: ['Interpreter', 'Layered', 'Publish–Subscribe', 'Repository', 'Client–Server'],
+        ans: 0,
+        paperMark: 'A',
+        paperError: false,
+        reason: 'تحليل وتنفيذ لغة برمجة نصية مخصصة (DSL) خطوة بخطوة مع تحديث الحالة الداخلية هو الاستخدام النموذجي لمعمارية Interpreter.'
+      },
+      {
+        id: 32,
+        section: 'Architectural Styles',
+        q: 'A new Qatar digital ID verification process needs multiple services such as Object-Character Recognition, face matching, fraud detection that run independently but must sequentially update the same central identity record. What style matches?',
+        options: ['Repository', 'Blackboard', 'Layered', 'Peer-to-Peer', 'Batch Sequential'],
+        ans: 0,
+        paperMark: 'A (?)',
+        paperError: false,
+        noteOnly: 'كان بجانبه علامة استفهام (?) في الورقة — الإجابة A مؤكدة.',
+        reason: 'معمارية Repository هي الأنسب هنا لأن الخدمات المستقلة تحدّث سجلاً مركزياً مشتركاً بشكل تسلسلي محدد (Sequentially)، بينما Blackboard مخصصة للحلول غير الحتمية التي تتفاعل فيها الوحدات تلقائياً.'
+      },
+      {
+        id: 33,
+        section: 'Architectural Styles',
+        q: "Qatar's Ministry of Transport wants real-time traffic data processing but also the ability to reconfigure processing stages (e.g., reorder steps or insert noise-filtering). What architecture supports such flexibility?",
+        options: ['Repository', 'Pipes & Filters', 'Layered', 'Batch Sequential', 'Interpreter'],
+        ans: 1,
+        paperMark: 'B',
+        paperError: false,
+        reason: 'معمارية Pipes & Filters تدعم معالجة تدفقات البيانات لحظياً (Real-time) وتسمح بإعادة ترتيب المرشّحات (Filters) أو إدراج مرشّح جديد بسهولة.'
+      },
+      {
+        id: 34,
+        section: 'Architectural Styles',
+        q: 'Engineers in Lusail run multiple independent simulation modules that post new results onto a shared data board. Other modules react automatically when relevant information appears. Which style is this?',
+        options: ['Pipes & Filters', 'Blackboard', 'Repository', 'Layered', 'Event-Based'],
+        ans: 1,
+        paperMark: 'غير محلول',
+        paperError: false,
+        noteOnly: 'لم تكن عليه علامة في الورقة وكان مشوّشاً قليلاً في الصورة.',
+        reason: 'نشر النتائج من وحدات مستقلة على لوح بيانات مشترك (Shared data board) وتفاعل الوحدات الأخرى تلقائياً عند ظهور معلومات مناسبة هو التعريف الدقيق لنمط Blackboard.'
+      },
+      {
+        id: 35,
+        section: 'Architectural Styles',
+        q: 'A healthcare diagnosis support system evaluates patient symptoms against hundreds of medical conditions using expert-defined logic. New medical rules are frequently added without modifying the main workflow code. Which architectural style is MOST appropriate?',
+        options: ['Pipe & Filter', 'Batch Sequential', 'MVC', 'Rule-based', 'Repository'],
+        ans: 3,
+        paperMark: 'غير محلول',
+        paperError: false,
+        noteOnly: 'لم تكن عليه علامة في الورقة وكان مشوّشاً قليلاً في الصورة.',
+        reason: 'الأنظمة الخبيرة للتشخيص الطبي التي تفصل القواعد المنطقية (Medical rules) عن كود سير العمل لتسهيل إضافة قواعد جديدة تستخدم المعمارية القائمة على القواعد (Rule-based).'
+      },
+
+      // ===================== SOFTWARE QUALITY (36-43) =====================
+      {
+        id: 36,
+        section: 'Software Quality',
+        q: 'A Qatar fintech startup is designing a payment-processing system that must handle 2,000 transactions per second during peak hours. Which quality attribute is the architect primarily addressing?',
+        options: ['Availability', 'Usability', 'Performance', 'Maintainability', 'Interoperability'],
+        ans: 2,
+        paperMark: 'C',
+        paperError: false,
+        reason: 'القدرة على معالجة 2,000 معاملة في الثانية (Throughput) هي مقياس مباشر لسمة الأداء (Performance).'
+      },
+      {
+        id: 37,
+        section: 'Software Quality',
+        q: 'A logistics tracking application must run on Linux servers today, but may need to run on Windows or cloud containers later without major rewrites. Which attribute is this?',
+        options: ['Scalability', 'Maintainability', 'Portability', 'Usability', 'Reliability'],
+        ans: 2,
+        paperMark: 'C',
+        paperError: false,
+        reason: 'القدرة على تشغيل النظام عبر بيئات وأنظمة تشغيل مختلفة (Linux / Windows / Cloud) دون إعادة كتابة كبيرة هي سمة قابلية النقل (Portability).'
+      },
+      {
+        id: 38,
+        section: 'Software Quality',
+        q: 'A Qatar-based autonomous-driving research lab is developing a real-time emergency-braking system. Engineers must minimize latency to under 5 ms, but the system requires encryption of sensor data before transmission. Encryption adds ~3 ms of delay. Which architectural decision BEST satisfies both performance and security?',
+        options: [
+          'Remove encryption to ensure maximum real-time performance',
+          'Use a stronger encryption algorithm with bigger keys',
+          'Move encryption to a separate hardware module running in parallel',
+          'Execute encryption after braking decisions are made',
+          'Cache encrypted sensor data to avoid repeated encryption'
+        ],
+        ans: 2,
+        paperMark: 'C',
+        paperError: false,
+        reason: 'نقل التشفير إلى وحدة عتادية منفصلة تعمل بالتوازي (Hardware Offloading in Parallel) يحافظ على الأمان ويقلل زمن التأخير لتلبية شرط أقل من 5ms.'
+      },
+      {
+        id: 39,
+        section: 'Software Quality',
+        q: 'A Qatar bank’s mobile app adds a new "budget advisor" module developed by a third-party vendor. The module interacts with transaction data through a standardized API. The architects want to ensure that this integration does NOT force changes in existing modules. Which quality attribute is being protected?',
+        options: ['Interoperability', 'Functional Scalability', 'Availability', 'Performance', 'Accuracy'],
+        ans: 0,
+        paperMark: 'A',
+        paperError: false,
+        reason: 'استخدام واجهة برمجية قياسية (Standardized API) لتمكين تكامل وحدة من طرف ثالث مع النظام بسلاسة دون تعديل الوحدات القائمة يحقق قابلية التشغيل البيني (Interoperability).'
+      },
+      {
+        id: 40,
+        section: 'Software Quality',
+        q: 'A cloud video-streaming service must distribute load across servers in multiple regions to reduce latency. Which performance technique is being applied?',
+        options: ['Load Abstraction', 'Load Caching', 'Load Balancing', 'Load Logging', 'Load Encryption'],
+        ans: 2,
+        paperMark: 'C',
+        paperError: false,
+        reason: 'توزيع الضغط والطلبات على عدة خوادم في مناطق متعددة لتقليل زمن الاستجابة هو تقنية موازنة الأحمال (Load Balancing).'
+      },
+      {
+        id: 41,
+        section: 'Software Quality',
+        q: 'An engineering team chooses a simpler algorithm instead of a high-speed one because the simpler algorithm improves maintainability. What is this an example of?',
+        options: ['System constraint', 'Quality trade-off', 'Poor design', 'Non-functional regression', 'False optimization'],
+        ans: 1,
+        paperMark: 'B',
+        paperError: false,
+        reason: 'التضحية بجزء من السرعة (Performance) مقابل كسب سهولة الصيانة (Maintainability) هو مثال كلاسيكي للمقايضة بين سمات الجودة (Quality trade-off).'
+      },
+      {
+        id: 42,
+        section: 'Software Quality',
+        q: 'A digital ticketing system for Lusail Stadium must maintain accurate seat availability even during heavy load. If tickets are sold concurrently, double-booking must never occur. Which quality attribute is MOST critical here?',
+        options: ['Scalability', 'Consistency', 'Portability', 'Usability', 'Robustness'],
+        ans: 1,
+        paperMark: 'B',
+        paperError: false,
+        reason: 'منع الحجز المزدوج (Double-booking) والحفاظ على دقة توفر المقاعد أثناء الطلبات المتزامنة يتطلب اتساق البيانات (Consistency).'
+      },
+      {
+        id: 43,
+        section: 'Software Quality',
+        q: 'A company wants to integrate with multiple external government APIs. Which architectural focus BEST supports this requirement?',
+        options: ['High cohesion', 'Strict modularity', 'Interoperability', 'Caching design', 'Cost reduction'],
+        ans: 2,
+        paperMark: 'C',
+        paperError: false,
+        reason: 'التكامل وتبادل البيانات مع واجهات برمجية حكومية خارجية متعددة يعتمد أساساً على سمة قابلية التشغيل البيني (Interoperability).'
+      }
+    ];
+
+    const state = {
+      mode: 'study', // 'study' | 'quiz'
+      section: 'all',
+      onlyErrors: false,
+      search: '',
+      userAnswers: {} // qId -> optionIndex
+    };
+
+    const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+    function render() {
+      const list = document.getElementById('questions-list');
+      const query = state.search.trim().toLowerCase();
+
+      const filtered = QUESTIONS.filter(item => {
+        if (state.section !== 'all' && item.section !== state.section) return false;
+        if (state.onlyErrors && !item.paperError) return false;
+        if (query) {
+          const hay = `q${item.id} ${item.id} ${item.section} ${item.q} ${item.options.join(' ')} ${item.reason}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      const correctCount = QUESTIONS.filter(q => state.userAnswers[q.id] === q.ans).length;
+      document.getElementById('quiz-score').textContent = `${correctCount} / 43`;
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-sm text-slate-500">لا توجد أسئلة مطابقة لمعايير البحث الحالية.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(q => {
+        const chosen = state.userAnswers[q.id];
+        const showAnswer = state.mode === 'study' || chosen !== undefined;
+
+        const paperBadge = q.paperError
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30">⚠️ تصحيح خطأ في الورقة (كانت ${q.paperMark} ← الصحيح ${LETTERS[q.ans]})</span>`
+          : q.noteOnly
+            ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">📝 ${q.noteOnly}</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">✓ علامة الورقة صحيحة (${q.paperMark})</span>`;
+
+        return `
+          <article class="p-5 rounded-2xl bg-white dark:bg-slate-900 border ${q.paperError && showAnswer ? 'border-rose-300 dark:border-rose-800/70' : 'border-slate-200 dark:border-slate-800'} shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="ltr font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-indigo-600 text-white">Q${q.id}</span>
+                <span class="ltr font-mono text-[11px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${q.section}</span>
+              </div>
+              ${showAnswer ? paperBadge : '<span class="text-[11px] text-slate-400">اختر إجابة لكشف الحل</span>'}
+            </div>
+
+            <h3 class="ltr text-left text-sm sm:text-base font-bold leading-relaxed text-slate-900 dark:text-slate-100">${q.q}</h3>
+            ${q.extraHtml || ''}
+
+            <div class="grid grid-cols-1 gap-2 ltr text-left">
+              ${q.options.map((opt, idx) => {
+                let cls = 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 hover:border-indigo-500';
+                let tag = '';
+                if (showAnswer) {
+                  if (idx === q.ans) {
+                    cls = 'bg-emerald-500/15 border-emerald-500 text-emerald-900 dark:text-emerald-100 font-bold';
+                    tag = '<span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-600 text-white ml-auto shrink-0">Correct ✓</span>';
+                  } else if (state.mode === 'quiz' && idx === chosen && chosen !== q.ans) {
+                    cls = 'bg-rose-500/15 border-rose-500 text-rose-900 dark:text-rose-100 font-bold';
+                    tag = '<span class="text-[11px] font-mono px-2 py-0.5 rounded bg-rose-600 text-white ml-auto shrink-0">Your Choice ✗</span>';
+                  } else if (q.paperError && LETTERS[idx] === q.paperMark) {
+                    cls = 'bg-rose-500/10 border-rose-400/60 text-rose-700 dark:text-rose-300 line-through opacity-85';
+                    tag = '<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-600 dark:text-rose-300 ml-auto shrink-0 no-underline">Wrong on Paper</span>';
+                  } else {
+                    cls = 'bg-slate-50/50 dark:bg-slate-800/30 border-slate-200 dark:border-slate-800 opacity-70';
+                  }
+                }
+                return `
+                  <button data-qid="${q.id}" data-idx="${idx}" class="opt-btn flex items-center gap-2.5 w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition ${cls}">
+                    <span class="font-mono font-extrabold text-indigo-600 dark:text-indigo-400 shrink-0">${LETTERS[idx]}.</span>
+                    <span>${opt}</span>
+                    ${tag}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${showAnswer ? `
+              <div class="p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed ${q.paperError ? 'bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 text-rose-900 dark:text-rose-200' : 'bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 text-slate-800 dark:text-slate-200'}">
+                <strong>التبرير:</strong> ${q.reason}
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qId = Number(btn.dataset.qid);
+          const idx = Number(btn.dataset.idx);
+          state.userAnswers[qId] = idx;
+          if (state.mode === 'study') {
+            // Allow interactive clicking even in study mode by recording score
+          }
+          render();
+        });
+      });
+    }
+
+    // Event Listeners
+    document.getElementById('mode-study').addEventListener('click', () => {
+      state.mode = 'study';
+      document.getElementById('mode-study').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition';
+      document.getElementById('mode-quiz').className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-300 transition';
+      render();
+    });
+
+    document.getElementById('mode-quiz').addEventListener('click', () => {
+      state.mode = 'quiz';
+      document.getElementById('mode-quiz').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition';
+      document.getElementById('mode-study').className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-300 transition';
+      render();
+    });
+
+    document.querySelectorAll('.sec-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.section = btn.dataset.sec;
+        document.querySelectorAll('.sec-btn').forEach(b => {
+          const active = b.dataset.sec === state.section;
+          b.className = `sec-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+            active ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+          }`;
+        });
+        render();
+      });
+    });
+
+    document.getElementById('only-errors-btn').addEventListener('click', () => {
+      state.onlyErrors = !state.onlyErrors;
+      const btn = document.getElementById('only-errors-btn');
+      btn.className = state.onlyErrors
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold border border-rose-600 bg-rose-600 text-white transition whitespace-nowrap'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition whitespace-nowrap';
+      render();
+    });
+
+    document.getElementById('search-input').addEventListener('input', e => {
+      state.search = e.target.value;
+      render();
+    });
+
+    document.getElementById('reset-quiz-btn').addEventListener('click', () => {
+      state.userAnswers = {};
+      render();
+    });
+
+    (function initTheme() {
+      try {
+        if (localStorage.getItem('cmps310_bank_theme') === 'light') document.documentElement.classList.remove('dark');
+      } catch (_) {}
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('cmps310_bank_theme', isDark ? 'dark' : 'light'); } catch (_) {}
+      });
+    })();
+
+    render();
+  </script>
+</body>
+</html>

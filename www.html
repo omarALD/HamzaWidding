@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CMPS 310 Final Exam 2025 — بنك الأسئلة المصحّح</title>
+  <title>CMPS 310 Final Exam Bank — اختبار 2025 المصحّح + التوقعي 2026</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = {
@@ -34,21 +34,21 @@
   <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white font-bold shadow-lg shadow-indigo-500/20">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white font-bold shadow-lg shadow-indigo-500/20 shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
           </svg>
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
-            <span>بنك أسئلة اختبار CMPS 310 (2025)</span>
-            <span class="ltr text-xs font-mono px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300">43 Qs • Verified</span>
+          <h1 class="text-base sm:text-lg font-extrabold flex flex-wrap items-center gap-2">
+            <span>بنك أسئلة CMPS 310 الشامل</span>
+            <span class="ltr text-xs font-mono px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300">93 Qs Total</span>
           </h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400">نسخة نظيفة ومصححة بالكامل مع رصد الأخطاء المنطقية في علامات الورقة</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">اختبار 2025 المصحّح (43 سؤال) + الاختبار التوقعي 2026 للمحاضرات 8–14 (50 سؤال)</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <!-- Mode Toggle -->
         <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
           <button id="mode-study" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">وضع المراجعة والحلول</button>
@@ -69,47 +69,45 @@
 
   <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-5">
 
-    <!-- Summary Stats Row -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-        <div class="text-xs text-slate-500">إجمالي الأسئلة</div>
-        <div class="text-2xl font-extrabold font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">43</div>
-        <div class="text-[11px] text-slate-400">موزعة على 5 محاور</div>
-      </div>
-      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 shadow-sm">
-        <div class="text-xs text-rose-600 dark:text-rose-400 font-bold">أخطاء مصحّحة من الورقة</div>
-        <div class="text-2xl font-extrabold font-mono text-rose-600 dark:text-rose-400 mt-0.5">7</div>
-        <div class="text-[11px] text-slate-400 ltr">Q2, Q3, Q4, Q5, Q6, Q16, Q18</div>
-      </div>
-      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/60 shadow-sm">
-        <div class="text-xs text-amber-600 dark:text-amber-400 font-bold">أسئلة بدون علامة / غير واضحة</div>
-        <div class="text-2xl font-extrabold font-mono text-amber-600 dark:text-amber-400 mt-0.5">3</div>
-        <div class="text-[11px] text-slate-400 ltr">Q32 (?), Q34, Q35</div>
-      </div>
-      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/60 shadow-sm">
-        <div class="text-xs text-emerald-600 dark:text-emerald-400 font-bold">نتيجتك في وضع الاختبار</div>
-        <div id="quiz-score" class="text-2xl font-extrabold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5 ltr">0 / 43</div>
-        <button id="reset-quiz-btn" class="text-[11px] text-indigo-500 hover:underline font-bold">إعادة تعيين الإجابات</button>
-      </div>
+    <!-- Exam Switcher Tabs -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <button id="tab-mock2026" class="p-4 rounded-2xl border-2 text-right transition flex items-center justify-between gap-3 bg-indigo-600/10 border-indigo-500 shadow-sm">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-500 text-white">جديد 2026</span>
+            <span class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">الاختبار التوقعي الشامل (Fall 2026)</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">50 سؤالاً جديداً بأسلوب أ.د. شاتاي كاتال — يغطي المحاضرات 8 إلى 14 (بما فيها إدارة المشاريع)</p>
+        </div>
+        <span class="ltr font-mono text-lg font-extrabold text-indigo-600 dark:text-indigo-400 shrink-0">50 Qs</span>
+      </button>
+
+      <button id="tab-exam2025" class="p-4 rounded-2xl border-2 text-right transition flex items-center justify-between gap-3 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">أرشيف 2025</span>
+            <span class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">اختبار 2025 الأصلي المصحّح</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">43 سؤالاً من ورقة الاختبار السابقة مع رصد وتصحيح الأخطاء السبعة</p>
+        </div>
+        <span class="ltr font-mono text-lg font-extrabold text-slate-600 dark:text-slate-300 shrink-0">43 Qs</span>
+      </button>
     </div>
+
+    <!-- Exam Context Banner -->
+    <div id="exam-banner" class="p-3.5 rounded-2xl bg-gradient-to-l from-indigo-500/10 via-emerald-500/5 to-transparent border border-indigo-200 dark:border-indigo-900/60 text-xs sm:text-sm text-slate-700 dark:text-slate-300 flex flex-wrap items-center justify-between gap-2"></div>
+
+    <!-- Summary Stats Row -->
+    <div id="stats-row" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
     <!-- Filter & Search Bar -->
     <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-      <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-        <div class="flex flex-wrap gap-1.5" id="section-filters">
-          <button data-sec="all" class="sec-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">الكل (43)</button>
-          <button data-sec="UML Diagrams" class="sec-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">UML Diagrams (7)</button>
-          <button data-sec="Software Testing" class="sec-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">Software Testing (14)</button>
-          <button data-sec="Design Patterns" class="sec-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">Design Patterns (7)</button>
-          <button data-sec="Architectural Styles" class="sec-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">Architectural Styles (7)</button>
-          <button data-sec="Software Quality" class="sec-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">Software Quality (8)</button>
-        </div>
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-1.5" id="section-filters"></div>
 
-        <div class="flex items-center gap-2">
-          <button id="only-errors-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition whitespace-nowrap">
-            أخطاء الورقة فقط (7)
-          </button>
-          <input id="search-input" type="text" placeholder="ابحث برقم السؤال أو كلمة..." class="w-full md:w-56 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+          <button id="special-filter-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition whitespace-nowrap"></button>
+          <input id="search-input" type="text" placeholder="ابحث برقم السؤال أو كلمة..." class="w-full sm:w-56 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
       </div>
     </div>
@@ -120,11 +118,14 @@
   </main>
 
   <footer class="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800 mt-8">
-    CMPS 310 Software Engineering Final Exam 2025 — Clean Verified Question Bank
+    CMPS 310 Software Engineering — Verified 2025 Final Exam &amp; Fall 2026 Predicted Mock Exam (Lectures 8–14)
   </footer>
 
   <script>
-    const QUESTIONS = [
+    /* =====================================================================
+     * 1. ORIGINAL 2025 VERIFIED EXAM QUESTIONS (43 Questions)
+     * ===================================================================== */
+    const EXAM_2025 = [
       // ===================== UML DIAGRAMS (1-7) =====================
       {
         id: 1,
@@ -138,22 +139,17 @@
                   <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#38bdf8" stroke-width="1.8" />
                 </marker>
               </defs>
-              <!-- Package A -->
               <rect x="20" y="10" width="38" height="12" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
               <rect x="20" y="22" width="90" height="40" fill="rgba(99,102,241,0.15)" stroke="#94a3b8" stroke-width="1.8"/>
-              <text x="65" y="47" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="700">A</text>
-              <!-- Arrow A -> B -->
+              <text x="65" y="47" text-anchor="middle" fill="currentColor" font-size="14" font-weight="700">A</text>
               <line x1="110" y1="42" x2="176" y2="42" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#q1-arr)"/>
-              <!-- Package B -->
               <rect x="182" y="10" width="38" height="12" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
               <rect x="182" y="22" width="90" height="40" fill="rgba(99,102,241,0.15)" stroke="#94a3b8" stroke-width="1.8"/>
-              <text x="227" y="47" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="700">B</text>
-              <!-- Arrow B -> C -->
+              <text x="227" y="47" text-anchor="middle" fill="currentColor" font-size="14" font-weight="700">B</text>
               <line x1="272" y1="42" x2="338" y2="42" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#q1-arr)"/>
-              <!-- Package C -->
               <rect x="344" y="10" width="38" height="12" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
               <rect x="344" y="22" width="90" height="40" fill="rgba(99,102,241,0.15)" stroke="#94a3b8" stroke-width="1.8"/>
-              <text x="389" y="47" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="700">C</text>
+              <text x="389" y="47" text-anchor="middle" fill="currentColor" font-size="14" font-weight="700">C</text>
             </svg>
           </div>
         `,
@@ -772,23 +768,1096 @@
       }
     ];
 
+    /* =====================================================================
+     * 2. NEW FALL 2026 PREDICTED MOCK EXAM (50 Questions — Lectures 8 to 14)
+     *    Crafted in Prof. Dr. Cagatay Catal's exact style
+     * ===================================================================== */
+    const EXAM_2026_MOCK = [
+      // ===================== LECTURE 8: UML DIAGRAMS (1-7) =====================
+      {
+        id: 1,
+        section: 'Lec 8: UML Diagrams',
+        lecture: 'Lecture 8',
+        isAnalytical: true,
+        q: 'Package X imports Package Y using <<import>>, and Package Y imports Package Z using <<import>>. Meanwhile, Package Y imports Package W using <<access>>. Which statement is TRUE?',
+        options: [
+          'X can use elements in Z without qualifiers, and can also use elements in W.',
+          'X can use elements in Z without qualifiers, but CANNOT access elements in W.',
+          'X cannot use elements in Z because <<import>> is non-transitive.',
+          'X can only access elements in W, not in Z.',
+          'Neither Z nor W is accessible from Y.'
+        ],
+        ans: 1,
+        reason: 'علاقة <<import>> هي استيراد عام ومتعدٍ (Transitive)، لذلك يمكن لـ X استخدام عناصر Z. أما <<access>> فهي استيراد خاص وغير متعدٍ (Non-transitive)، فلا تستطيع X رؤية عناصر W.'
+      },
+      {
+        id: 2,
+        section: 'Lec 8: UML Diagrams',
+        lecture: 'Lecture 8',
+        isAnalytical: true,
+        q: 'Package "a" already contains a class named F. Now package "a" wants to import class b::F from package "b" using element import. How is this conflict resolved in UML?',
+        options: [
+          'b::F automatically overwrites a::F without any annotation.',
+          'Element import is forbidden whenever two packages share a class name.',
+          'b::F must be aliased (e.g., referred to as G) inside package "a".',
+          'Package "a" must use <<access>> instead of <<import>> to merge both F classes.',
+          'UML merges the attributes of both F classes into a single class.'
+        ],
+        ans: 2,
+        reason: 'بحسب شريحة Element Import في المحاضرة 8، إذا كانت الحزمة المستوردة تحتوي مسبقاً على فئة بنفس الاسم (F)، لا يمكن استيراد b::F إلا بإعطائها اسماً مستعاراً (Aliasing) مثل G داخل الحزمة a.'
+      },
+      {
+        id: 3,
+        section: 'Lec 8: UML Diagrams',
+        lecture: 'Lecture 8',
+        isAnalytical: false,
+        q: 'In UML Component Diagrams, how does an internal (white-box) view differ from an external (black-box) view of a component?',
+        options: [
+          'Black-box view shows realizing classes; white-box view shows only ball-and-socket interfaces.',
+          'White-box view shows private properties and realizing classifiers inside the component; black-box view shows only publicly visible provided/required interfaces.',
+          'White-box view is used only in Deployment Diagrams; black-box view is used only in Package Diagrams.',
+          'Black-box view cannot display ports, whereas white-box view can only display simple ports.',
+          'There is no difference; both views must show all internal classes.'
+        ],
+        ans: 1,
+        reason: 'المنظور الخارجي (Black-box) يُظهر فقط الواجهات المقدّمة والمطلوبة (ball-and-socket أو قائمة الواجهات)، بينما المنظور الداخلي (White-box) يكشف الفئات والعناصر الداخلية التي تحقّق سلوك المكوّن (Realizing classifiers).'
+      },
+      {
+        id: 4,
+        section: 'Lec 8: UML Diagrams',
+        lecture: 'Lecture 8',
+        isAnalytical: false,
+        q: 'Which of the following accurately contrasts a UML Class with a UML Component?',
+        options: [
+          'A Class is a physical runtime entity, while a Component is purely a conceptual design abstraction.',
+          'A Component has attributes and operations directly accessible, while a Class only exposes interfaces.',
+          'A Class is a logical abstraction with attributes and operations, whereas a Component is a physical packaging of logical elements whose operations are only reachable through interfaces.',
+          'Components cannot realize interfaces, whereas Classes always realize interfaces.',
+          'Packages exist at runtime, whereas Components exist only at development time.'
+        ],
+        ans: 2,
+        reason: 'الفئة (Class) تجريد منطقي يملك خصائص وعمليات، بينما المكوّن (Component) تغليف مادي (Physical packaging) لعناصر منطقية ويعرض عملياته فقط عبر واجهاته (Interfaces). كما أن Packages مفهومية وقت التطوير بينما Components مادية وقت التشغيل.'
+      },
+      {
+        id: 5,
+        section: 'Lec 8: UML Diagrams',
+        lecture: 'Lecture 8',
+        isAnalytical: false,
+        q: 'In a UML Deployment Diagram, which keyword on a dependency arrow indicates that a physical artifact (such as Order.jar) is constructed from a logical component (Order)?',
+        options: [
+          '<<deploy>>',
+          '<<import>>',
+          '<<manifest>>',
+          '<<realize>>',
+          '<<use>>'
+        ],
+        ans: 2,
+        reason: 'تُستخدم الكلمة المفتاحية <<manifest>> على سهم اعتمادية متقطع لبيان أن الـ Artifact المادي (مثل Order.jar) يجسّد المكوّن المنطقي (Order).'
+      },
+      {
+        id: 6,
+        section: 'Lec 8: UML Diagrams',
+        lecture: 'Lecture 8',
+        isAnalytical: true,
+        q: 'In a Deployment Diagram for a multiplayer game, artifact p1:PlayerInterface is deployed on node davesPC, and artifact oxo:GameEngine is deployed on node susannesMac. If p1 depends on oxo, what MUST be present in the diagram?',
+        options: [
+          'Both artifacts must be merged into a single node.',
+          'A physical communication link (association) between davesPC and susannesMac.',
+          'A <<manifest>> arrow between davesPC and susannesMac.',
+          'A generalization arrow from PlayerInterface to GameEngine.',
+          'No connection is needed between the hardware nodes.'
+        ],
+        ans: 1,
+        reason: 'القاعدة في شرائح المحاضرة 8: إذا كان أحد الـ Artifacts يعتمد على Artifact آخر، فلا بد من وجود رابط اتصال مادي (Physical link) بين العقدتين (Nodes) اللتين يعملان عليهما.'
+      },
+      {
+        id: 7,
+        section: 'Lec 8: UML Diagrams',
+        lecture: 'Lecture 8',
+        isAnalytical: false,
+        q: 'In UML Component Diagrams, what is the purpose of a delegation port?',
+        options: [
+          'It links two hardware nodes over TCP/IP.',
+          'It links the external contract of a component (its port) to the internal classifier realizing that behavior.',
+          'It replaces all required interfaces with provided interfaces.',
+          'It imports private classes from an enclosing package.',
+          'It converts a component into an executable artifact.'
+        ],
+        ans: 1,
+        reason: 'منفذ التفويض (Delegation port / connector) يربط العقد الخارجي للمكوّن (المحدد عبر منافذه) بالتنفيذ الداخلي الذي يحقق ذلك السلوك.'
+      },
+
+      // ===================== LECTURE 9: BLACK-BOX TESTING (8-15) =====================
+      {
+        id: 8,
+        section: 'Lec 9: Black-Box Testing',
+        lecture: 'Lecture 9',
+        isAnalytical: true,
+        q: 'In an Autonomous Drone Delivery system in Doha, the AIControl module is ready for unit testing. It calls NavigationModule and PayloadControl, which are still unimplemented, and it is invoked by a high-level MissionManager that is also not ready. What test doubles are needed?',
+        options: [
+          'Drivers for NavigationModule and PayloadControl; a Stub for MissionManager.',
+          'Stubs for NavigationModule and PayloadControl; a Driver for MissionManager.',
+          'Stubs for all three missing modules.',
+          'Drivers for all three missing modules.',
+          'Neither stubs nor drivers are needed in unit testing.'
+        ],
+        ans: 1,
+        reason: 'الـ Stub يحاكي الوحدات الدنيا التي يستدعيها المكوّن قيد الاختبار (NavigationModule و PayloadControl)، بينما الـ Driver يحاكي الوحدة العليا التي تستدعي المكوّن قيد الاختبار (MissionManager).'
+      },
+      {
+        id: 9,
+        section: 'Lec 9: Black-Box Testing',
+        lecture: 'Lecture 9',
+        isAnalytical: false,
+        q: 'Which horizontal integration testing strategy requires Drivers to feed test inputs to low-level clusters, requires NO Stubs, and tests terminal modules in isolation first?',
+        options: [
+          'Top-down integration',
+          'Bottom-up integration',
+          'Sandwich integration',
+          'Big-bang integration',
+          'Vertical integration'
+        ],
+        ans: 1,
+        reason: 'في التكامل التصاعدي (Bottom-Up Integration) نبدأ بالوحدات الطرفية الدنيا (Terminal modules) ونجمعها في Clusters، ونحتاج فقط إلى Drivers ولا نحتاج إلى Stubs.'
+      },
+      {
+        id: 10,
+        section: 'Lec 9: Black-Box Testing',
+        lecture: 'Lecture 9',
+        isAnalytical: false,
+        q: 'In Vertical Integration Testing using Acceptance Test-Driven Development (ATDD), what is the relationship between the outer and inner feedback loops?',
+        options: [
+          'The outer loop writes unit tests, and the inner loop runs stress tests.',
+          'The outer loop starts with a failing acceptance test for a user story, while the inner loop uses unit tests (write failing unit test → pass → refactor) until the acceptance test passes.',
+          'Both loops run only after the entire system is fully coded (Big-Bang).',
+          'The outer loop replaces acceptance testing with static code inspections.',
+          'The inner loop is executed exclusively by end customers at their site.'
+        ],
+        ans: 1,
+        reason: 'في ATDD (التكامل العمودي)، نبدأ بكتابة اختبار قبول فاشل (Outer feedback loop) يصف الميزة، ثم نعمل داخل حلقة داخلية (Inner loop) من اختبارات الوحدة حتى تنجح جميعها فيمر اختبار القبول.'
+      },
+      {
+        id: 11,
+        section: 'Lec 9: Black-Box Testing',
+        lecture: 'Lecture 9',
+        isAnalytical: false,
+        q: 'Components A, B, and C have been integrated into a single composite subsystem S. Test cases are designed specifically to test the external interface exposed by S rather than testing A, B, or C individually. What type of testing is this?',
+        options: [
+          'Unit testing',
+          'Interface testing',
+          'Alpha testing',
+          'Stress testing',
+          'Static analysis'
+        ],
+        ans: 1,
+        reason: 'اختبار الواجهات (Interface Testing) يطبّق حالات الاختبار على واجهة المكوّن المركّب الناتج من دمج عدة مكوّنات (A+B+C) لاكتشاف أخطاء الواجهة بينها.'
+      },
+      {
+        id: 12,
+        section: 'Lec 9: Black-Box Testing',
+        lecture: 'Lecture 9',
+        isAnalytical: false,
+        q: 'Why do testing experts recommend performing BOTH Equivalence Partitioning (EP) and Boundary Value Analysis (BVA) separately, rather than testing ONLY boundary values?',
+        options: [
+          'Because boundary values do not belong to any equivalence partition.',
+          'Because if a boundary test fails, testing only boundaries makes it unclear whether the entire partition logic is wrong or only the boundary placement is off.',
+          'Because BVA cannot be applied to numeric ranges.',
+          'Because EP automatically guarantees 100% path coverage.',
+          'Because BVA only tests valid partitions and ignores invalid partitions.'
+        ],
+        ans: 1,
+        reason: 'بحسب شريحة "Why do both EP and BVA?" في المحاضرة 9: عند اختبار الحدود فقط وفشل الاختبار، يصعب معرفة هل الخطأ في منطق القسم كله أم في موقع الحدّ فقط؛ لذا يُنصح باختيار قيم داخلية غير حدية للأقسام إلى جانب الحدود.'
+      },
+      {
+        id: 13,
+        section: 'Lec 9: Black-Box Testing',
+        lecture: 'Lecture 9',
+        isAnalytical: true,
+        q: 'A Qatar retail store has the following discount rules: (1) New customer opening a store card gets 15%; (2) Existing customer with a loyalty card gets 10%; (3) Coupon gives 20% off, but CANNOT be combined with the new customer discount; (4) Applicable discounts are added. Using a Decision Table, what is the discount for an EXISTING customer who has BOTH a loyalty card and a coupon?',
+        options: [
+          'Invalid combination (X)',
+          '10%',
+          '20%',
+          '30%',
+          '45%'
+        ],
+        ans: 3,
+        reason: 'العميل الحالي (New=F) يمكنه امتلاك بطاقة ولاء (10%) وكوبون (20%) معاً لأن المنع محصور بالعميل الجديد فقط، وبما أن الخصومات تُجمع (Added) فالمجموع هو 10% + 20% = 30% (القاعدة R5 في شريحة المحاضرة 9).'
+      },
+      {
+        id: 14,
+        section: 'Lec 9: Black-Box Testing',
+        lecture: 'Lecture 9',
+        isAnalytical: false,
+        q: 'When applying State Transition Testing, why is a State Table often constructed in addition to a State Transition Diagram (graph)?',
+        options: [
+          'Because a state diagram cannot show valid transitions.',
+          'Because a state table makes it much easier to identify invalid transitions for negative testing.',
+          'Because a state table automatically calculates cyclomatic complexity.',
+          'Because state diagrams are only used in white-box testing.',
+          'Because state tables eliminate the need for test cases.'
+        ],
+        ans: 1,
+        reason: 'مخطط الحالة (State graph) ممتاز لرؤية الانتقالات الصالحة (Valid transitions)، بينما جدول الحالة (State table) يبرز بوضوح الانتقالات غير الصالحة (Invalid transitions) لتصميم اختبارات سلبية (Negative tests).'
+      },
+      {
+        id: 15,
+        section: 'Lec 9: Black-Box Testing',
+        lecture: 'Lecture 9',
+        isAnalytical: false,
+        q: 'Which statement accurately distinguishes Alpha Testing from Beta Testing?',
+        options: [
+          'Alpha testing is performed by friendly customers at their own sites; Beta testing is performed by developers in-house.',
+          'Alpha testing is performed by users working with the development team at the developer’s site; Beta testing releases the software to external users to experiment and report problems.',
+          'Alpha testing is a white-box technique; Beta testing is a static analysis technique.',
+          'Alpha testing uses Apache JMeter; Beta testing uses LoadRunner.',
+          'Alpha testing is only for custom systems; Beta testing is only for unit tests.'
+        ],
+        ans: 1,
+        reason: 'اختبار ألفا (Alpha) يتم داخل موقع شركة التطوير مع فريق التطوير، أما اختبار بيتا (Beta) فيُتاح فيه إصدار لمجموعة من العملاء/المستخدمين الخارجيين لتجربته والإبلاغ عن المشاكل.'
+      },
+
+      // ===================== LECTURE 10: WHITE-BOX TESTING & METRICS (16-23) =====================
+      {
+        id: 16,
+        section: 'Lec 10: White-Box Testing',
+        lecture: 'Lecture 10',
+        isAnalytical: false,
+        q: 'Which of the following is TRUE about Gray-Box (Grey-Box) Testing?',
+        options: [
+          'It introduces a completely new set of coverage formulas separate from black-box and white-box testing.',
+          'The tester has zero knowledge of internal architecture, database schema, or API specs.',
+          'The tester has partial internal knowledge (e.g., design docs, API specs, DB structure) and reuses/combines black-box and white-box techniques.',
+          'It requires full line-by-line access to every third-party library’s source code.',
+          'It is only used for small single-file programs.'
+        ],
+        ans: 2,
+        reason: 'في الاختبار الرمادي (Gray-box)، يمتلك المختبِر معرفة جزئية بالنظام (وثائق التصميم، مواصفات API، بنية قاعدة البيانات)، ولا يقدم تقنيات جديدة بل يدمج تقنيات الصندوق الأسود والأبيض.'
+      },
+      {
+        id: 17,
+        section: 'Lec 10: White-Box Testing',
+        lecture: 'Lecture 10',
+        isAnalytical: false,
+        q: 'An automated testing pipeline compares the outputs of a newly updated software build against previously verified baseline outputs from an earlier release to detect unintended changes. Which type of Test Oracle is this?',
+        options: [
+          'Crash oracle',
+          'Usability oracle',
+          'Regression oracle',
+          'Manual oracle',
+          'Statistical oracle'
+        ],
+        ans: 2,
+        reason: 'الـ Regression Oracle يقارن مخرجات الاختبار الجديدة مع المخرجات المعروفة والمعتمدة سابقاً (Baseline) لاكتشاف أي تراجع أو خطأ مستحدث.'
+      },
+      {
+        id: 18,
+        section: 'Lec 10: White-Box Testing',
+        lecture: 'Lecture 10',
+        isAnalytical: true,
+        q: 'Consider the following code and the test set T = { (x = -1, y = -2), (x = 1, y = 1) }. Which coverage level(s) does T achieve?',
+        extraHtml: `
+          <div class="my-3 p-3 rounded-xl bg-slate-900 text-slate-100 border border-slate-700 ltr font-mono text-xs">
+            <pre class="m-0">void check(int x, int y) {
+  if (x < 0 || y < x) {
+    y = -y;
+    x = -x;
+  }
+  z = x;
+}</pre>
+          </div>
+        `,
+        options: [
+          '100% Statement coverage only, NOT Branch coverage.',
+          '100% Statement and Branch coverage, NOT Condition coverage.',
+          '100% Statement, Branch, and Condition coverage, but NOT Multiple Condition coverage.',
+          '100% Multiple Condition coverage.',
+          'None of the coverage criteria are satisfied.'
+        ],
+        ans: 2,
+        reason: 'في الحالة (-1, -2): الشرط الأول T والثاني T (الفرع True). وفي (1, 1): الشرط الأول F والثاني F (الفرع False). إذن تحقق Statement و Branch و Condition Coverage (100%)، لكنها لم تغطِ حالتي (T,F) و (F,T) فلم تحقق Multiple Condition Coverage.'
+      },
+      {
+        id: 19,
+        section: 'Lec 10: White-Box Testing',
+        lecture: 'Lecture 10',
+        isAnalytical: true,
+        q: 'Look at the Control Flow Graph below (1 exit node). What is its McCabe Cyclomatic Complexity V(F)?',
+        extraHtml: `
+          <div class="my-3 p-3 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col items-center ltr">
+            <svg viewBox="0 0 460 170" class="w-full max-w-md h-auto">
+              <defs>
+                <marker id="cfg-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#38bdf8" stroke-width="2" />
+                </marker>
+              </defs>
+              <!-- Edges: 11 edges total -->
+              <!-- 1->2 -->
+              <line x1="48" y1="85" x2="82" y2="85" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#cfg-arr)"/>
+              <!-- 2->3, 2->4 -->
+              <line x1="108" y1="74" x2="152" y2="42" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#cfg-arr)"/>
+              <line x1="108" y1="96" x2="152" y2="128" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#cfg-arr)"/>
+              <!-- 3->5, 4->5 -->
+              <line x1="178" y1="42" x2="222" y2="74" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#cfg-arr)"/>
+              <line x1="178" y1="128" x2="222" y2="96" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#cfg-arr)"/>
+              <!-- 5->6 (loop body) -->
+              <line x1="250" y1="85" x2="294" y2="85" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#cfg-arr)"/>
+              <!-- 6->7 (true), 6->8 (false) -->
+              <line x1="318" y1="74" x2="352" y2="42" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#cfg-arr)"/>
+              <line x1="318" y1="96" x2="352" y2="128" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#cfg-arr)"/>
+              <!-- 7->8 -->
+              <line x1="365" y1="48" x2="365" y2="118" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#cfg-arr)"/>
+              <!-- 8->5 (loop back) -->
+              <path d="M 353 142 Q 295 168 238 100" fill="none" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#cfg-arr)"/>
+              <!-- 5->9 (exit) -->
+              <path d="M 244 70 Q 320 5 412 72" fill="none" stroke="#10b981" stroke-width="1.8" marker-end="url(#cfg-arr)"/>
+
+              <!-- Nodes: 9 nodes total -->
+              <g font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">
+                <circle cx="34" cy="85" r="14" fill="#ef4444"/><text x="34" y="89">1</text>
+                <circle cx="98" cy="85" r="14" fill="#6366f1"/><text x="98" y="89">2</text>
+                <circle cx="165" cy="34" r="14" fill="#475569"/><text x="165" y="38">3</text>
+                <circle cx="165" cy="136" r="14" fill="#475569"/><text x="165" y="140">4</text>
+                <circle cx="235" cy="85" r="14" fill="#6366f1"/><text x="235" y="89">5</text>
+                <circle cx="308" cy="85" r="14" fill="#6366f1"/><text x="308" y="89">6</text>
+                <circle cx="365" cy="34" r="14" fill="#475569"/><text x="365" y="38">7</text>
+                <circle cx="365" cy="136" r="14" fill="#475569"/><text x="365" y="140">8</text>
+                <circle cx="424" cy="85" r="14" fill="#0ea5e9"/><text x="424" y="89">9</text>
+              </g>
+            </svg>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Nodes (n) = 9 | Edges (e) = 11 | Exit nodes (p) = 1</div>
+          </div>
+        `,
+        options: ['2', '3', '4', '5', '6'],
+        ans: 2,
+        reason: 'بتطبيق معادلة ماكيب: V(F) = e - n + 2p = 11 - 9 + 2(1) = 4. (كما توجد 3 عقد قرار: العقد 2 و 5 و 6، وبالتالي 3 + 1 = 4 مسارات مستقلة).'
+      },
+      {
+        id: 20,
+        section: 'Lec 10: White-Box Testing',
+        lecture: 'Lecture 10',
+        isAnalytical: false,
+        q: 'In the Chidamber & Kemerer (CK) Object-Oriented Metrics suite, which metric measures the number of methods that can potentially be executed in response to a message received by an object of a class (including its own methods plus methods invoked by them)?',
+        options: [
+          'WMC (Weighted Methods per Class)',
+          'CBO (Coupling Between Objects)',
+          'RFC (Response For a Class)',
+          'NOC (Number of Children)',
+          'LCOM (Lack of Cohesion of Methods)'
+        ],
+        ans: 2,
+        reason: 'مقياس RFC (Response For a Class) يحسب مجموع الدوال المصرّح بها داخل الفئة مضافاً إليها جميع الدوال التي يمكن استدعاؤها منها استجابةً لرسالة ما (والحد الموصى به RFC ≤ 100).'
+      },
+      {
+        id: 21,
+        section: 'Lec 10: White-Box Testing',
+        lecture: 'Lecture 10',
+        isAnalytical: false,
+        q: 'A static analysis tool in Visual Studio reports a Maintainability Index (MI) of 42 (on a 0–100 scale) for a legacy billing module. How should the engineering team interpret this score?',
+        options: [
+          'Excellent maintainability — ideal and easy to modify.',
+          'Moderate maintainability — acceptable, just monitor growth.',
+          'Very poor maintainability — high risk, likely "spaghetti code" requiring refactoring.',
+          'Perfect cohesion with zero defects.',
+          'The score cannot be interpreted without knowing the number of test cases.'
+        ],
+        ans: 2,
+        reason: 'وفق جدول Maintainability Index في المحاضرة 10: القيمة أقل من 50 تعني قابلية صيانة ضعيفة جداً (Very poor) ومخاطرة عالية واحتمال وجود Spaghetti code (بينما الموصى به MI ≥ 70–80).'
+      },
+      {
+        id: 22,
+        section: 'Lec 10: White-Box Testing',
+        lecture: 'Lecture 10',
+        isAnalytical: true,
+        q: 'Consider a program with: if (score < 45) print("Fail"); else print("Pass"); followed immediately by: if (score > 80) print("Distinction");. Why is the execution path that prints BOTH "Fail" and "Distinction" called an infeasible path?',
+        options: [
+          'Because it contains a loop that runs infinitely.',
+          'Because no possible input value for score can simultaneously satisfy (score < 45) and (score > 80).',
+          'Because it violates 100% statement coverage.',
+          'Because the compiler deletes the second if statement.',
+          'Because cyclomatic complexity excludes else branches.'
+        ],
+        ans: 1,
+        reason: 'المسار غير الممكن (Infeasible path) هو مسار موجود نظرياً في مخطط تدفق التحكم لكن لا يمكن لأي قيمة مدخلة تنفيذه فعلياً (لا يوجد رقم أصغر من 45 وأكبر من 80 في آن واحد).'
+      },
+      {
+        id: 23,
+        section: 'Lec 10: White-Box Testing',
+        lecture: 'Lecture 10',
+        isAnalytical: false,
+        q: 'According to the structured programming complexity metrics guidelines covered in Lecture 10, what is considered the ideal Comment Density range for general software applications?',
+        options: [
+          '0%–5%',
+          '10%–25%',
+          '50%–75%',
+          '80%–100%',
+          'Comments are discouraged because they increase Cyclomatic Complexity'
+        ],
+        ans: 1,
+        reason: 'بحسب شريحة Structured Programming Complexity Metrics في المحاضرة 10، النسبة المثالية لكثافة التعليقات (Comment Density) تتراوح بين 10% و 25%.'
+      },
+
+      // ===================== LECTURE 11: SOFTWARE QUALITY (24-30) =====================
+      {
+        id: 24,
+        section: 'Lec 11: Software Quality',
+        lecture: 'Lecture 11',
+        isAnalytical: false,
+        q: 'A Qatar University capstone team is told: "The server hardware cost must be less than QR 5,000" and "Two programmers and one tester are allocated to this project." Respectively, what types of system constraints are these?',
+        options: [
+          'Technical constraint and Business constraint',
+          'Practical constraint and Resource constraint',
+          'Schedule constraint and Development constraint',
+          'Business constraint and Schedule constraint',
+          'Resource constraint and Practical constraint'
+        ],
+        ans: 1,
+        reason: 'في جدول أنواع القيود بالمحاضرة 11: تكلفة الخادم (< 5000 ريال) تُصنّف ضمن القيود العملية (Practical constraint)، وتخصيص مبرمجَين ومختبِر يُصنّف ضمن قيود الموارد (Resource constraint).'
+      },
+      {
+        id: 25,
+        section: 'Lec 11: Software Quality',
+        lecture: 'Lecture 11',
+        isAnalytical: false,
+        q: 'During the FIFA World Cup traffic surge, a streaming platform automatically spins up additional compute and cache servers behind a load balancer without manual intervention, and scales them down when traffic drops. Which two concepts BEST describe adding more servers and adjusting resources automatically?',
+        options: [
+          'Vertical scalability and Portability',
+          'Horizontal scalability (Scale-out) and Elasticity',
+          'Functional scalability and Modifiability',
+          'Vertical scalability (Scale-up) and Reliability',
+          'Geographical scalability and Interoperability'
+        ],
+        ans: 1,
+        reason: 'إضافة خوادم جديدة لتوزيع الحمل هي التوسع الأفقي (Horizontal Scalability / Scale-out)، والتعديل التلقائي للموارد صعوداً وهبوطاً حسب الطلب هو المرونة السحابية (Elasticity).'
+      },
+      {
+        id: 26,
+        section: 'Lec 11: Software Quality',
+        lecture: 'Lecture 11',
+        isAnalytical: false,
+        q: 'An attacker tricks a logged-in bank customer into clicking a hidden link that silently submits an unintended money transfer request using the customer’s active session. Which security threat is this?',
+        options: [
+          'SQL Injection',
+          'Cross-Site Request Forgery (CSRF)',
+          'Denial of Service (DoS)',
+          'Insecure Data Storage',
+          'Buffer Overflow'
+        ],
+        ans: 1,
+        reason: 'خداع مستخدم مسجّل الدخول لتنفيذ إجراء غير مقصود (مثل تحويل مالي) هو هجوم تزوير الطلبات عبر المواقع (CSRF — Cross-Site Request Forgery).'
+      },
+      {
+        id: 27,
+        section: 'Lec 11: Software Quality',
+        lecture: 'Lecture 11',
+        isAnalytical: false,
+        q: 'When a database error occurs in a hospital portal, the system shows a generic "Operation could not be completed" message instead of printing SQL stack traces or table names. Which security principle is being applied?',
+        options: [
+          'Least Privilege',
+          'Fail Securely',
+          'Defense in Depth',
+          'Keep It Simple',
+          'Non-repudiation'
+        ],
+        ans: 1,
+        reason: 'مبدأ Fail Securely يقتضي أن يبقى النظام آمناً حتى عند حدوث أخطاء، وألا تكشف رسائل الخطأ أي تفاصيل تقنية داخلية عن النظام.'
+      },
+      {
+        id: 28,
+        section: 'Lec 11: Software Quality',
+        lecture: 'Lecture 11',
+        isAnalytical: false,
+        q: 'To evaluate the usability of an evacuation training VR game, researchers walk through a university corridor and ask randomly selected students passing by to try the interface and rate it on a 7-point Likert scale. What usability testing method is this?',
+        options: [
+          'Expert review',
+          'Remote usability testing',
+          'Hallway testing',
+          'Stress testing',
+          'Regression testing'
+        ],
+        ans: 2,
+        reason: 'اختبار الممرات (Hallway Testing) يعتمد على اختيار مستخدمين بشكل عشوائي لتجربة النظام وتقييم سهولة استخدامه (وهو مذكور بالاسم في شرائح المحاضرة 11 مع دراسة د. كاتال 2020).'
+      },
+      {
+        id: 29,
+        section: 'Lec 11: Software Quality',
+        lecture: 'Lecture 11',
+        isAnalytical: false,
+        q: 'How does Load Testing differ from Stress Testing when verifying performance NFRs?',
+        options: [
+          'Load testing tests under expected real-life concurrent users, whereas Stress testing pushes the system to extreme upper limits to see if/how it fails.',
+          'Load testing is static, whereas Stress testing is dynamic.',
+          'Load testing checks security vulnerabilities, whereas Stress testing checks usability.',
+          'Load testing can only be done manually, whereas Stress testing only checks memory leaks.',
+          'There is no difference; both terms are synonyms.'
+        ],
+        ans: 0,
+        reason: 'اختبار الحمل (Load Testing) يفحص الأداء تحت الحمل المتوقع في ظروف الاستخدام الحقيقية، بينما اختبار الإجهاد (Stress Testing) يدفع النظام إلى حدوده القصوى المتطرفة لمعرفة نقطة الانهيار.'
+      },
+      {
+        id: 30,
+        section: 'Lec 11: Software Quality',
+        lecture: 'Lecture 11',
+        isAnalytical: false,
+        q: 'Why is software design often described as a "Wicked Problem"?',
+        options: [
+          'Because software always contains security vulnerabilities.',
+          'Because design is not purely analytical, has multiple acceptable alternatives, and solving one aspect can create constraints or conflicts with another aspect.',
+          'Because software requirements never change after the analysis phase.',
+          'Because there is always a single mathematically optimal architecture for every problem.',
+          'Because developers cannot use design patterns for complex systems.'
+        ],
+        ans: 1,
+        reason: 'يُوصَف تصميم البرمجيات بـ "Wicked Problem" لأنه ليس تحليلياً بحتاً بل يضم بدائل مقبولة متعددة، وحل جانب معين قد يفرض قيوداً أو يخلق تعارضاً مع سمة جودة أخرى (No silver bullet).'
+      },
+
+      // ===================== LECTURE 12: DESIGN PATTERNS (31-36) =====================
+      {
+        id: 31,
+        section: 'Lec 12: Design Patterns',
+        lecture: 'Lecture 12',
+        isAnalytical: false,
+        q: 'According to the Gang of Four (GoF) classification, which of the following lists contains ONLY Structural design patterns covered in this course?',
+        options: [
+          'Factory Method, Singleton, Adapter',
+          'Proxy, Adapter, Façade',
+          'Singleton, Proxy, Façade',
+          'Factory Method, Proxy, Observer',
+          'Singleton, Builder, Prototype'
+        ],
+        ans: 1,
+        reason: 'ضمن الأنماط الخمسة المغطاة في المحاضرة 12: Factory و Singleton أنماط إنشائية (Creational)، بينما Proxy و Adapter و Façade أنماط هيكلية (Structural).'
+      },
+      {
+        id: 32,
+        section: 'Lec 12: Design Patterns',
+        lecture: 'Lecture 12',
+        isAnalytical: false,
+        q: 'In the Singleton design pattern, why must the constructor be declared private and getInstance() be declared static?',
+        options: [
+          'To allow subclasses to create multiple instances freely.',
+          'Private constructor prevents external classes from instantiating the class directly, while static getInstance() allows global access via the class name without an existing object.',
+          'Static getInstance() forces eager initialization at compile time.',
+          'Private constructor improves network throughput between microservices.',
+          'To ensure the class can be converted into an Adapter at runtime.'
+        ],
+        ans: 1,
+        reason: 'المُنشئ الخاص (private constructor) يمنع أي عميل من إنشاء نسخة مباشرةً (يعطي خطأ ترجمة)، والدالة الثابتة (static getInstance) توفر نقطة وصول عالمية باسم الفئة Singleton.getInstance().'
+      },
+      {
+        id: 33,
+        section: 'Lec 12: Design Patterns',
+        lecture: 'Lecture 12',
+        isAnalytical: false,
+        q: 'A Lusail smart-city map application displays thousands of high-resolution 3D building models. Loading all models at startup consumes gigabytes of RAM, so engineers use a lightweight placeholder object that loads the heavy 3D model from disk ONLY when the user zooms into that building. Which specific type of Proxy is this?',
+        options: [
+          'Remote proxy',
+          'Protective proxy',
+          'Virtual proxy',
+          'Class adapter',
+          'Façade proxy'
+        ],
+        ans: 2,
+        reason: 'الـ Virtual Proxy يعمل كعنصر نائب (Placeholder) للكائنات المكلفة في الإنشاء والتحميل، ولا ينشئ الكائن الحقيقي إلا عند أول طلب فعلي (On-demand loading).'
+      },
+      {
+        id: 34,
+        section: 'Lec 12: Design Patterns',
+        lecture: 'Lecture 12',
+        isAnalytical: false,
+        q: 'What is a key limitation of the Class Adapter pattern compared to the Object Adapter pattern?',
+        options: [
+          'Class Adapter requires modifying the client source code.',
+          'Class Adapter relies on multiple inheritance, so it is only possible in programming languages that support multiple inheritance (such as C++).',
+          'Class Adapter cannot call methods of the adaptee class.',
+          'Object Adapter cannot be implemented in Java.',
+          'Class Adapter can only wrap Singleton classes.'
+        ],
+        ans: 1,
+        reason: 'في المحاضرة 12: نمط Class Adapter يرث من الواجهة المستهدفة ومن الفئة المتكيّفة معاً، لذا فهو ممكن فقط في اللغات التي تدعم الوراثة المتعددة (Multiple inheritance)، بينما Object Adapter يستخدم التركيب (Composition).'
+      },
+      {
+        id: 35,
+        section: 'Lec 12: Design Patterns',
+        lecture: 'Lecture 12',
+        isAnalytical: false,
+        q: 'Which statement accurately compares the Façade pattern and the Adapter pattern?',
+        options: [
+          'Both define completely new interfaces and wrap only a single object.',
+          'Façade defines a new, simpler interface and routinely wraps multiple subsystem objects, whereas Adapter adapts an existing interface and typically wraps a single object.',
+          'Adapter is always a Singleton, whereas Façade can never be a Singleton.',
+          'Façade is a Creational pattern, whereas Adapter is a Behavioral pattern.',
+          'Adapter hides subsystem complexity, whereas Façade converts incompatible interfaces.'
+        ],
+        ans: 1,
+        reason: 'كلاهما Wrappers، لكن Façade ينشئ واجهة جديدة ومبسطة ويغلّف عادةً عدة كائنات في نظام فرعي (وغالباً يكون Singleton)، أما Adapter فيكيّف واجهة موجودة مسبقاً ويغلّف عادةً كائناً واحداً.'
+      },
+      {
+        id: 36,
+        section: 'Lec 12: Design Patterns',
+        lecture: 'Lecture 12',
+        isAnalytical: false,
+        q: 'Why are Singletons often preferred over global variables in object-oriented software design?',
+        options: [
+          'Global variables cannot be accessed from multiple functions.',
+          'Singletons do not pollute the global namespace and permit lazy allocation/initialization until the resource is actually needed.',
+          'Singletons automatically make an application thread-safe across distributed servers.',
+          'Global variables cannot store primitive data types.',
+          'Singletons allow creating an unlimited number of instances.'
+        ],
+        ans: 1,
+        reason: 'بحسب شريحة "When to Use Singleton Pattern" في المحاضرة 12: الـ Singleton لا يلوّث نطاق الأسماء العام (Global namespace) ويدعم التخصيص الكسول (Lazy allocation) لتقليل وقت الإقلاع وتوفير الموارد.'
+      },
+
+      // ===================== LECTURE 13: ARCHITECTURAL STYLES (37-42) =====================
+      {
+        id: 37,
+        section: 'Lec 13: Architectural Styles',
+        lecture: 'Lecture 13',
+        isAnalytical: false,
+        q: 'In software architecture terminology, how do Components differ from Connectors?',
+        options: [
+          'Components regulate interactions and are application-independent; Connectors encapsulate business data and are application-specific.',
+          'Components provide application-specific services/data via interfaces; Connectors regulate interactions among components and provide application-independent interaction facilities.',
+          'Connectors only exist in Client-Server architectures; Components only exist in Layered architectures.',
+          'Components are always hardware servers; Connectors are always fiber-optic cables.',
+          'There is no distinction between components and connectors.'
+        ],
+        ans: 1,
+        reason: 'المكوّنات (Components) تقدّم خدمات وبيانات خاصة بالتطبيق عبر واجهات محددة، بينما الموصلات (Connectors) تنظم التفاعل بين المكوّنات بآليات مستقلة عن التطبيق (مثل استدعاء الدوال، الأنابيب، تمرير الرسائل).'
+      },
+      {
+        id: 38,
+        section: 'Lec 13: Architectural Styles',
+        lecture: 'Lecture 13',
+        isAnalytical: false,
+        q: 'Which statement correctly distinguishes a Web Server from an Application Server in N-Tier Layered deployments?',
+        options: [
+          'A Web Server generates complex real-time transactions, while an Application Server only delivers static HTML pages.',
+          'A Web Server primarily delivers static web content (HTML, images, files) over HTTP, while an Application Server enables interaction with server-side application code to generate dynamic content.',
+          'Apache Tomcat and Nginx are strictly Application Servers, whereas JBoss and IBM WebSphere are strictly Web Servers.',
+          'An Application Server cannot deliver any web content.',
+          'A Web Server is required to run inside the database tier.'
+        ],
+        ans: 1,
+        reason: 'خادم الويب (Web Server) يسلّم المحتوى الثابت (HTML، صور، فيديو) عبر HTTP، بينما خادم التطبيقات (Application Server) يشغّل منطق التطبيق لتوليد المحتوى الديناميكي (ووفق التعريف الدقيق، خادم الويب مجموعة فرعية من خادم التطبيقات).'
+      },
+      {
+        id: 39,
+        section: 'Lec 13: Architectural Styles',
+        lecture: 'Lecture 13',
+        isAnalytical: false,
+        q: 'How does the Layered Architectural Style differ from the Model-View-Controller (MVC) pattern?',
+        options: [
+          'MVC is strictly for database persistence, while Layered is strictly for UI.',
+          'Layered architecture restricts communication to adjacent layers across the entire system, whereas MVC focuses mostly on presentation and allows its components (Model, View, Controller) to interact directly with each other.',
+          'Layered architecture cannot use MVC inside its presentation layer.',
+          'MVC eliminates the need for any framework support.',
+          'Layered architecture always has higher performance than MVC regardless of the number of layers.'
+        ],
+        ans: 1,
+        reason: 'المعمارية الطبقية تغطي النظام كله وتقيد التواصل بين الطبقات المتجاورة فقط، بينما نمط MVC يُستخدم غالباً لطبقة العرض ويسمح لتواصل مكوناته مع بعضها (ويمكن لطبقة العرض في نظام طبقي أن تستخدم MVC).'
+      },
+      {
+        id: 40,
+        section: 'Lec 13: Architectural Styles',
+        lecture: 'Lecture 13',
+        isAnalytical: false,
+        q: 'A Qatar e-commerce platform uses Message-Oriented Middleware (MOM) with Put/Fetch queues to decouple order placement from inventory and shipping services. Which of the following is a MAJOR DISADVANTAGE of this style?',
+        options: [
+          'Senders and receivers become tightly coupled.',
+          'MOM cannot scale across multiple messaging servers.',
+          'MOM can become a single point of failure, and system understandability is lower (no knowledge of which components will respond or in what order).',
+          'Messages must always be sent synchronously.',
+          'Components cannot be reused.'
+        ],
+        ans: 2,
+        reason: 'من أبرز عيوب MOM (المحاضرة 13): أن تعطل الـ MOM يوقف النظام كله (Single Point of Failure)، وتقل قابلية فهم النظام لأنه لا يُعرف مسبقاً أي المكوّنات ستستجيب للحدث أو بأي ترتيب.'
+      },
+      {
+        id: 41,
+        section: 'Lec 13: Architectural Styles',
+        lecture: 'Lecture 13',
+        isAnalytical: false,
+        q: 'Which architectural style is characterized by clients knowing the server’s identity, while the server does NOT know the number or identities of its clients?',
+        options: [
+          'Peer-to-Peer',
+          'Client–Server',
+          'Blackboard',
+          'Pipe and Filter',
+          'Interpreter'
+        ],
+        ans: 1,
+        reason: 'في نمط العميل-الخادم (Client-Server)، يعرف العملاء هوية وعنوان الخادم للاتصال به، بينما لا يعرف الخادم مسبقاً عدد العملاء أو هوياتهم.'
+      },
+      {
+        id: 42,
+        section: 'Lec 13: Architectural Styles',
+        lecture: 'Lecture 13',
+        isAnalytical: false,
+        q: 'What is the PRIMARY difference between the Blackboard style and the Repository style within Data-Centric architectures?',
+        options: [
+          'Blackboard has no shared database, whereas Repository has a central database.',
+          'In Blackboard (active repository), the shared data store notifies/alerts participating components when data of interest changes; in Repository, participating components actively check/query the data store for changes.',
+          'Repository is used only for AI systems, whereas Blackboard is used only for flight reservations.',
+          'Blackboard eliminates the risk of a single point of failure.',
+          'Repository does not allow independent operators to query the database.'
+        ],
+        ans: 1,
+        reason: 'في Blackboard (المستودع النشط) يقوم مخزن البيانات المشترك بتنبيه المشتركين تلقائياً عند تغير البيانات، أما في Repository فتقوم المكوّنات المشاركة بفحص والاستعلام من مخزن البيانات بنفسها.'
+      },
+
+      // ===================== LECTURE 14: PROJECT MANAGEMENT PLANNING (43-50) =====================
+      {
+        id: 43,
+        section: 'Lec 14: Project Management',
+        lecture: 'Lecture 14',
+        isAnalytical: false,
+        q: 'When creating a Work Breakdown Structure (WBS), how does a Process-based WBS differ from a Product-based WBS?',
+        options: [
+          'Process-based WBS is entity-oriented (e.g., DB, GUI) and used by engineering managers; Product-based WBS is activity-oriented (e.g., design, testing) and used by project managers.',
+          'Process-based WBS is activity-oriented (e.g., requirements, design, testing) and typically used by project managers; Product-based WBS is entity-oriented (e.g., DB, rule engine) and typically used by engineering managers.',
+          'Process-based WBS cannot be combined with Product-based WBS.',
+          'Product-based WBS focuses on "how" to code each algorithm rather than "what" deliverables exist.',
+          'Process-based WBS is only used after the project is completed.'
+        ],
+        ans: 1,
+        reason: 'في المحاضرة 14: الـ Process-based WBS موجه نحو الأنشطة (Activity-oriented) ويستخدمه مدير المشروع (PM)، بينما الـ Product-based WBS موجه نحو الكيانات/المكونات (Entity-oriented) ويستخدمه مدير الهندسة (Engineering Manager)، ودمجهما يعطي Hybrid WBS.'
+      },
+      {
+        id: 44,
+        section: 'Lec 14: Project Management',
+        lecture: 'Lecture 14',
+        isAnalytical: true,
+        q: 'In a project’s Dependency Table, Task T2 has an Effort of 8 person-days and a Duration of 15 days, while Task T8 has an Effort of 75 person-days and a Duration of 25 days. What does this indicate?',
+        options: [
+          'T2 has multiple team members working full-time; T8 has one person working part-time.',
+          'People allocated to T2 are NOT working full-time on it (effort < duration), whereas several team members are working concurrently on T8 (effort > duration).',
+          'Both T2 and T8 are on the critical path.',
+          'T2 has 7 days of slack time and T8 has 50 days of slack time.',
+          'The dependency table contains a calculation error because effort must always equal duration.'
+        ],
+        ans: 1,
+        reason: 'القاعدة المباشرة من شريحة Dependency Table (سومرفيل / المحاضرة 14): إذا كان الجهد أقل من المدة (Effort < Duration) فالفريق لا يعمل بدوام كامل على المهمة؛ وإذا زاد الجهد عن المدة (Effort > Duration) فهذا يعني أن عدة أعضاء يعملون عليها في نفس الوقت.'
+      },
+      {
+        id: 45,
+        section: 'Lec 14: Project Management',
+        lecture: 'Lecture 14',
+        isAnalytical: true,
+        q: 'Examine the Activity-on-Node (AoN) network diagram below (durations in days). What is the MINIMUM total project duration (Critical Path length)?',
+        extraHtml: `
+          <div class="my-3 p-3 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col items-center ltr">
+            <svg viewBox="0 0 540 185" class="w-full max-w-lg h-auto">
+              <defs>
+                <marker id="aon-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#94a3b8" stroke-width="2" />
+                </marker>
+              </defs>
+              <!-- Edges -->
+              <line x1="56" y1="92" x2="94" y2="52" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#aon-arr)"/>
+              <line x1="56" y1="92" x2="94" y2="132" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#aon-arr)"/>
+              <line x1="176" y1="45" x2="214" y2="45" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#aon-arr)"/>
+              <line x1="296" y1="45" x2="334" y2="45" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#aon-arr)"/>
+              <line x1="176" y1="138" x2="334" y2="58" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#aon-arr)"/>
+              <line x1="176" y1="138" x2="274" y2="138" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#aon-arr)"/>
+              <line x1="416" y1="45" x2="454" y2="82" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#aon-arr)"/>
+              <line x1="356" y1="138" x2="454" y2="100" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#aon-arr)"/>
+
+              <!-- Start -->
+              <rect x="8" y="72" width="48" height="40" rx="8" fill="#10b981"/>
+              <text x="32" y="96" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">Start</text>
+
+              <!-- A (4) -->
+              <rect x="98" y="25" width="78" height="40" rx="8" fill="#4f46e5"/>
+              <text x="137" y="43" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Task A</text>
+              <text x="137" y="58" text-anchor="middle" fill="#c7d2fe" font-size="10" font-family="monospace">dur = 4d</text>
+
+              <!-- B (6) -->
+              <rect x="218" y="25" width="78" height="40" rx="8" fill="#4f46e5"/>
+              <text x="257" y="43" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Task B</text>
+              <text x="257" y="58" text-anchor="middle" fill="#c7d2fe" font-size="10" font-family="monospace">dur = 6d</text>
+
+              <!-- D (5) -->
+              <rect x="338" y="25" width="78" height="40" rx="8" fill="#4f46e5"/>
+              <text x="377" y="43" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Task D</text>
+              <text x="377" y="58" text-anchor="middle" fill="#c7d2fe" font-size="10" font-family="monospace">dur = 5d</text>
+
+              <!-- C (7) -->
+              <rect x="98" y="118" width="78" height="40" rx="8" fill="#0284c7"/>
+              <text x="137" y="136" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Task C</text>
+              <text x="137" y="151" text-anchor="middle" fill="#bae6fd" font-size="10" font-family="monospace">dur = 7d</text>
+
+              <!-- E (3) -->
+              <rect x="278" y="118" width="78" height="40" rx="8" fill="#0284c7"/>
+              <text x="317" y="136" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Task E</text>
+              <text x="317" y="151" text-anchor="middle" fill="#bae6fd" font-size="10" font-family="monospace">dur = 3d</text>
+
+              <!-- F (2) -->
+              <rect x="458" y="72" width="74" height="40" rx="8" fill="#e11d48"/>
+              <text x="495" y="90" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Task F</text>
+              <text x="495" y="105" text-anchor="middle" fill="#fecdd3" font-size="10" font-family="monospace">dur = 2d</text>
+            </svg>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-mono">Dependencies: B←A | D←B,C | E←C | F←D,E</div>
+          </div>
+        `,
+        options: ['12 days', '14 days', '15 days', '17 days', '27 days'],
+        ans: 3,
+        reason: 'نحسب جميع المسارات: (1) A→B→D→F = 4+6+5+2 = 17 يوماً؛ (2) C→D→F = 7+5+2 = 14 يوماً؛ (3) C→E→F = 7+3+2 = 12 يوماً. أطول مسار (المسار الحرج) يحدد أقل مدة لإنجاز المشروع وهي 17 يوماً.'
+      },
+      {
+        id: 46,
+        section: 'Lec 14: Project Management',
+        lecture: 'Lecture 14',
+        isAnalytical: true,
+        q: 'Referring to the SAME AoN network diagram in Question 45 (where Critical Path A→B→D→F = 17 days), what is the Slack Time (Float) of Task C?',
+        options: ['0 days', '2 days', '3 days', '5 days', '7 days'],
+        ans: 2,
+        reason: 'المهمة C تنتهي مبكراً عند EF = 7. وهي تسبق D (التي تبدأ متأخرة عند LS(D) = 10) وتسبق E (التي تبدأ متأخرة عند LS(E) = 12). إذن LF(C) = min(10, 12) = 10، ووقت السماح Slack = LF - EF = 10 - 7 = 3 أيام.'
+      },
+      {
+        id: 47,
+        section: 'Lec 14: Project Management',
+        lecture: 'Lecture 14',
+        isAnalytical: false,
+        q: 'In an Activity-on-Arrow (AoA) network diagram, what is a "dummy activity" and why is it used?',
+        options: [
+          'An activity with the longest duration on the critical path.',
+          'A zero-time, zero-resource dashed arrow used for grammatical reasons (preventing two arrows from sharing the same start and end nodes) and logical reasons (showing true dependencies accurately).',
+          'A placeholder for unassigned staff members in a Gantt chart.',
+          'An optional task that can be deleted to shorten the project schedule.',
+          'A milestone that consumes resources but takes zero time.'
+        ],
+        ans: 1,
+        reason: 'النشاط الوهمي (Dummy activity) في مخططات AoA لا يستهلك وقتاً ولا موارد، ويُستخدم لغرضين: نحوي (منع سهمين من الاشتراك في نفس البداية والنهاية) ومنطقي (إظهار الاعتماديات الحقيقية بدقة).'
+      },
+      {
+        id: 48,
+        section: 'Lec 14: Project Management',
+        lecture: 'Lecture 14',
+        isAnalytical: false,
+        q: 'In a Simple Project Plan, which three tools respectively answer: (1) How will the project be divided? (2) When will the work be carried out? (3) Who does what?',
+        options: [
+          'Gantt Chart, Staff Allocation Chart, WBS',
+          'Work Breakdown Structure (WBS), Gantt Chart (Activity Bar Chart), Staff Allocation Chart',
+          'Dependency Table, Linear Responsibility Chart, AoA Diagram',
+          'PERT Chart, WBS, Cyclomatic Complexity',
+          'Staff Allocation Chart, WBS, Gantt Chart'
+        ],
+        ans: 1,
+        reason: 'وفق شريحة "The Project Plan – Simple Form" في المحاضرة 14: التقسيم عبر WBS، التوقيت عبر Gantt Chart، وتوزيع الأشخاص عبر Staff Allocation Chart.'
+      },
+      {
+        id: 49,
+        section: 'Lec 14: Project Management',
+        lecture: 'Lecture 14',
+        isAnalytical: false,
+        q: 'In a Linear Responsibility Chart (LRC), a Project Manager is assigned the entry "A" for the activity "Run weekly meeting", while the Team Leader is assigned "P". What does "A" mean?',
+        options: [
+          'Assigned to do the actual implementation work',
+          'Approval — not doing the work, but will approve the work',
+          'Assistance — committed to some portion of the result',
+          'Audit — receives the final output of the activity',
+          'Advisor — provides input data for the task'
+        ],
+        ans: 1,
+        reason: 'في مصفوفة المسؤوليات الخطية (LRC): الرمز P يعني المسؤولية الأساسية (Primary)، بينما الرمز A يعني الاعتماد/الموافقة (Approval: لا ينفذ العمل بنفسه لكنه يوافق عليه).'
+      },
+      {
+        id: 50,
+        section: 'Lec 14: Project Management',
+        lecture: 'Lecture 14',
+        isAnalytical: false,
+        q: 'Which statement is TRUE regarding Activity-on-Node (AoN) vs. Activity-on-Arrow (AoA) network diagrams?',
+        options: [
+          'In AoN, arrows represent activities and circles represent milestones.',
+          'AoN is more popular today and supported by most project management tools (such as Microsoft Project), where boxes represent activities and arrows represent dependencies.',
+          'AoN diagrams display resource allocations directly inside each activity box.',
+          'AoA eliminates the need for dummy activities.',
+          'PERT was invented in 2010 specifically for Agile sprints.'
+        ],
+        ans: 1,
+        reason: 'مخطط AoN هو الأكثر شيوعاً اليوم وتدعمه معظم أدوات إدارة المشاريع مثل MS Project (المربعات تمثل الأنشطة والأسهم تمثل الاعتماديات). كما أن الموارد لا تظهر داخل مخطط AoN، وPERT طُوّرت أواخر الخمسينيات لبرنامج صواريخ Polaris.'
+      }
+    ];
+
+    /* =====================================================================
+     * 3. APPLICATION STATE & RENDERING LOGIC
+     * ===================================================================== */
     const state = {
-      mode: 'study', // 'study' | 'quiz'
+      activeExam: 'mock2026', // 'mock2026' | 'exam2025'
+      mode: 'study',          // 'study' | 'quiz'
       section: 'all',
-      onlyErrors: false,
+      specialFilter: false,   // 2025: only paper errors | 2026: only analytical/code/diagram Qs
       search: '',
-      userAnswers: {} // qId -> optionIndex
+      answers: {
+        mock2026: {},
+        exam2025: {}
+      }
     };
 
     const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
-    function render() {
+    function getActiveQuestions() {
+      return state.activeExam === 'mock2026' ? EXAM_2026_MOCK : EXAM_2025;
+    }
+
+    function getActiveAnswers() {
+      return state.answers[state.activeExam];
+    }
+
+    function renderTabs() {
+      const btn2026 = document.getElementById('tab-mock2026');
+      const btn2025 = document.getElementById('tab-exam2025');
+      const activeCls = 'p-4 rounded-2xl border-2 text-right transition flex items-center justify-between gap-3 bg-indigo-600/10 border-indigo-500 shadow-sm';
+      const inactiveCls = 'p-4 rounded-2xl border-2 text-right transition flex items-center justify-between gap-3 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-400';
+
+      btn2026.className = state.activeExam === 'mock2026' ? activeCls : inactiveCls;
+      btn2025.className = state.activeExam === 'exam2025' ? activeCls : inactiveCls;
+    }
+
+    function renderBanner() {
+      const banner = document.getElementById('exam-banner');
+      if (state.activeExam === 'mock2026') {
+        banner.innerHTML = `
+          <div>
+            <strong class="text-indigo-600 dark:text-indigo-400">نطاق الاختبار التوقعي 2026:</strong>
+            يغطي جميع المحاضرات السبع المحددة في إيميل الدكتور (<strong>المحاضرة 8 إلى المحاضرة 14 شاملةً</strong>)، مع تركيز خاص على <strong>المحاضرة 14 (إدارة المشاريع)</strong> التي لم تظهر في اختبار 2025. <em>(تم استبعاد المحاضرة 7 وفق إعلان الدكتور).</em>
+          </div>
+        `;
+      } else {
+        banner.innerHTML = `
+          <div>
+            <strong class="text-indigo-600 dark:text-indigo-400">اختبار 2025 الأصلي المصحّح:</strong>
+            يضم 43 سؤالاً من ورقة الاختبار السابقة مع توضيح الأخطاء المنطقية السبعة في علامات الورقة والأسئلة التي لم تكن عليها علامة.
+          </div>
+        `;
+      }
+    }
+
+    function renderStats() {
+      const questions = getActiveQuestions();
+      const userAns = getActiveAnswers();
+      const total = questions.length;
+      const answeredCount = Object.keys(userAns).length;
+      const correctCount = questions.filter(q => userAns[q.id] === q.ans).length;
+
+      const statsRow = document.getElementById('stats-row');
+
+      if (state.activeExam === 'mock2026') {
+        const analyticalCount = questions.filter(q => q.isAnalytical).length;
+        const pmCount = questions.filter(q => q.lecture === 'Lecture 14').length;
+        statsRow.innerHTML = `
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="text-xs text-slate-500">إجمالي الأسئلة التوقعية</div>
+            <div class="text-2xl font-extrabold font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">${total}</div>
+            <div class="text-[11px] text-slate-400">موزعة على 7 محاضرات (8–14)</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-cyan-200 dark:border-cyan-900/60 shadow-sm">
+            <div class="text-xs text-cyan-600 dark:text-cyan-400 font-bold">أسئلة حساب / كود / رسوم</div>
+            <div class="text-2xl font-extrabold font-mono text-cyan-600 dark:text-cyan-400 mt-0.5">${analyticalCount}</div>
+            <div class="text-[11px] text-slate-400">CFG • AoN • Coverage • BVA</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/60 shadow-sm">
+            <div class="text-xs text-amber-600 dark:text-amber-400 font-bold">أسئلة إدارة المشاريع (Lec 14)</div>
+            <div class="text-2xl font-extrabold font-mono text-amber-600 dark:text-amber-400 mt-0.5">${pmCount}</div>
+            <div class="text-[11px] text-slate-400">WBS • Critical Path • AoA/AoN • LRC</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/60 shadow-sm">
+            <div class="text-xs text-emerald-600 dark:text-emerald-400 font-bold">نتيجتك (${answeredCount} مجاب)</div>
+            <div class="text-2xl font-extrabold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5 ltr">${correctCount} / ${total}</div>
+            <button id="reset-quiz-btn" class="text-[11px] text-indigo-500 hover:underline font-bold">إعادة تعيين الإجابات</button>
+          </div>
+        `;
+      } else {
+        statsRow.innerHTML = `
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="text-xs text-slate-500">إجمالي الأسئلة</div>
+            <div class="text-2xl font-extrabold font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">${total}</div>
+            <div class="text-[11px] text-slate-400">موزعة على 5 محاور</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 shadow-sm">
+            <div class="text-xs text-rose-600 dark:text-rose-400 font-bold">أخطاء مصحّحة من الورقة</div>
+            <div class="text-2xl font-extrabold font-mono text-rose-600 dark:text-rose-400 mt-0.5">7</div>
+            <div class="text-[11px] text-slate-400 ltr">Q2, Q3, Q4, Q5, Q6, Q16, Q18</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/60 shadow-sm">
+            <div class="text-xs text-amber-600 dark:text-amber-400 font-bold">أسئلة بدون علامة / غير واضحة</div>
+            <div class="text-2xl font-extrabold font-mono text-amber-600 dark:text-amber-400 mt-0.5">3</div>
+            <div class="text-[11px] text-slate-400 ltr">Q32 (?), Q34, Q35</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/60 shadow-sm">
+            <div class="text-xs text-emerald-600 dark:text-emerald-400 font-bold">نتيجتك (${answeredCount} مجاب)</div>
+            <div class="text-2xl font-extrabold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5 ltr">${correctCount} / ${total}</div>
+            <button id="reset-quiz-btn" class="text-[11px] text-indigo-500 hover:underline font-bold">إعادة تعيين الإجابات</button>
+          </div>
+        `;
+      }
+
+      document.getElementById('reset-quiz-btn').addEventListener('click', () => {
+        state.answers[state.activeExam] = {};
+        render();
+      });
+    }
+
+    function renderFilters() {
+      const questions = getActiveQuestions();
+      const sectionsMap = new Map();
+      questions.forEach(q => {
+        sectionsMap.set(q.section, (sectionsMap.get(q.section) || 0) + 1);
+      });
+
+      const container = document.getElementById('section-filters');
+      const buttons = [
+        { key: 'all', label: `الكل (${questions.length})` },
+        ...Array.from(sectionsMap.entries()).map(([sec, count]) => ({
+          key: sec,
+          label: `${sec} (${count})`
+        }))
+      ];
+
+      container.innerHTML = buttons.map(b => {
+        const active = state.section === b.key;
+        const cls = active
+          ? 'bg-indigo-600 text-white'
+          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+        return `<button data-sec="${b.key}" class="sec-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ${cls}">${b.label}</button>`;
+      }).join('');
+
+      container.querySelectorAll('.sec-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.section = btn.dataset.sec;
+          render();
+        });
+      });
+
+      const spBtn = document.getElementById('special-filter-btn');
+      if (state.activeExam === 'mock2026') {
+        const count = questions.filter(q => q.isAnalytical).length;
+        spBtn.textContent = `أسئلة الحساب والرسوم فقط (${count})`;
+        spBtn.className = state.specialFilter
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold border border-cyan-600 bg-cyan-600 text-white transition whitespace-nowrap'
+          : 'px-3 py-1.5 rounded-lg text-xs font-bold border border-cyan-300 dark:border-cyan-800 bg-cyan-50 dark:bg-cyan-950/30 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-100 dark:hover:bg-cyan-900/40 transition whitespace-nowrap';
+      } else {
+        spBtn.textContent = 'أخطاء الورقة فقط (7)';
+        spBtn.className = state.specialFilter
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold border border-rose-600 bg-rose-600 text-white transition whitespace-nowrap'
+          : 'px-3 py-1.5 rounded-lg text-xs font-bold border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition whitespace-nowrap';
+      }
+    }
+
+    function renderQuestions() {
       const list = document.getElementById('questions-list');
+      const questions = getActiveQuestions();
+      const userAns = getActiveAnswers();
       const query = state.search.trim().toLowerCase();
 
-      const filtered = QUESTIONS.filter(item => {
+      const filtered = questions.filter(item => {
         if (state.section !== 'all' && item.section !== state.section) return false;
-        if (state.onlyErrors && !item.paperError) return false;
+        if (state.specialFilter) {
+          if (state.activeExam === 'exam2025' && !item.paperError) return false;
+          if (state.activeExam === 'mock2026' && !item.isAnalytical) return false;
+        }
         if (query) {
           const hay = `q${item.id} ${item.id} ${item.section} ${item.q} ${item.options.join(' ')} ${item.reason}`.toLowerCase();
           if (!hay.includes(query)) return false;
@@ -796,32 +1865,48 @@
         return true;
       });
 
-      const correctCount = QUESTIONS.filter(q => state.userAnswers[q.id] === q.ans).length;
-      document.getElementById('quiz-score').textContent = `${correctCount} / 43`;
-
       if (filtered.length === 0) {
         list.innerHTML = `<div class="p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-sm text-slate-500">لا توجد أسئلة مطابقة لمعايير البحث الحالية.</div>`;
         return;
       }
 
       list.innerHTML = filtered.map(q => {
-        const chosen = state.userAnswers[q.id];
+        const chosen = userAns[q.id];
         const showAnswer = state.mode === 'study' || chosen !== undefined;
 
-        const paperBadge = q.paperError
-          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30">⚠️ تصحيح خطأ في الورقة (كانت ${q.paperMark} ← الصحيح ${LETTERS[q.ans]})</span>`
-          : q.noteOnly
-            ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">📝 ${q.noteOnly}</span>`
-            : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">✓ علامة الورقة صحيحة (${q.paperMark})</span>`;
+        let badgeHtml = '';
+        if (state.activeExam === 'exam2025') {
+          if (showAnswer) {
+            badgeHtml = q.paperError
+              ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30">⚠️ تصحيح خطأ في الورقة (كانت ${q.paperMark} ← الصحيح ${LETTERS[q.ans]})</span>`
+              : q.noteOnly
+                ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">📝 ${q.noteOnly}</span>`
+                : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">✓ علامة الورقة صحيحة (${q.paperMark})</span>`;
+          } else {
+            badgeHtml = '<span class="text-[11px] text-slate-400">اختر إجابة لكشف الحل</span>';
+          }
+        } else {
+          if (showAnswer) {
+            badgeHtml = q.isAnalytical
+              ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">🧮 سؤال تحليلي / رسم — الإجابة ${LETTERS[q.ans]}</span>`
+              : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">✓ الإجابة الصحيحة: ${LETTERS[q.ans]}</span>`;
+          } else {
+            badgeHtml = q.isAnalytical
+              ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">🧮 تحليلي — اختر إجابة</span>'
+              : '<span class="text-[11px] text-slate-400">اختر إجابة لكشف الحل</span>';
+          }
+        }
+
+        const isPaperErrCard = state.activeExam === 'exam2025' && q.paperError && showAnswer;
 
         return `
-          <article class="p-5 rounded-2xl bg-white dark:bg-slate-900 border ${q.paperError && showAnswer ? 'border-rose-300 dark:border-rose-800/70' : 'border-slate-200 dark:border-slate-800'} shadow-sm space-y-3">
+          <article class="p-5 rounded-2xl bg-white dark:bg-slate-900 border ${isPaperErrCard ? 'border-rose-300 dark:border-rose-800/70' : 'border-slate-200 dark:border-slate-800'} shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="ltr font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-indigo-600 text-white">Q${q.id}</span>
+                <span class="ltr font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg ${state.activeExam === 'mock2026' ? 'bg-emerald-600' : 'bg-indigo-600'} text-white">Q${q.id}</span>
                 <span class="ltr font-mono text-[11px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${q.section}</span>
               </div>
-              ${showAnswer ? paperBadge : '<span class="text-[11px] text-slate-400">اختر إجابة لكشف الحل</span>'}
+              ${badgeHtml}
             </div>
 
             <h3 class="ltr text-left text-sm sm:text-base font-bold leading-relaxed text-slate-900 dark:text-slate-100">${q.q}</h3>
@@ -835,10 +1920,10 @@
                   if (idx === q.ans) {
                     cls = 'bg-emerald-500/15 border-emerald-500 text-emerald-900 dark:text-emerald-100 font-bold';
                     tag = '<span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-600 text-white ml-auto shrink-0">Correct ✓</span>';
-                  } else if (state.mode === 'quiz' && idx === chosen && chosen !== q.ans) {
+                  } else if (chosen !== undefined && idx === chosen && chosen !== q.ans) {
                     cls = 'bg-rose-500/15 border-rose-500 text-rose-900 dark:text-rose-100 font-bold';
                     tag = '<span class="text-[11px] font-mono px-2 py-0.5 rounded bg-rose-600 text-white ml-auto shrink-0">Your Choice ✗</span>';
-                  } else if (q.paperError && LETTERS[idx] === q.paperMark) {
+                  } else if (state.activeExam === 'exam2025' && q.paperError && LETTERS[idx] === q.paperMark) {
                     cls = 'bg-rose-500/10 border-rose-400/60 text-rose-700 dark:text-rose-300 line-through opacity-85';
                     tag = '<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-600 dark:text-rose-300 ml-auto shrink-0 no-underline">Wrong on Paper</span>';
                   } else {
@@ -856,7 +1941,7 @@
             </div>
 
             ${showAnswer ? `
-              <div class="p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed ${q.paperError ? 'bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 text-rose-900 dark:text-rose-200' : 'bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 text-slate-800 dark:text-slate-200'}">
+              <div class="p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed ${isPaperErrCard ? 'bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 text-rose-900 dark:text-rose-200' : 'bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 text-slate-800 dark:text-slate-200'}">
                 <strong>التبرير:</strong> ${q.reason}
               </div>
             ` : ''}
@@ -868,16 +1953,36 @@
         btn.addEventListener('click', () => {
           const qId = Number(btn.dataset.qid);
           const idx = Number(btn.dataset.idx);
-          state.userAnswers[qId] = idx;
-          if (state.mode === 'study') {
-            // Allow interactive clicking even in study mode by recording score
-          }
+          state.answers[state.activeExam][qId] = idx;
           render();
         });
       });
     }
 
-    // Event Listeners
+    function render() {
+      renderTabs();
+      renderBanner();
+      renderStats();
+      renderFilters();
+      renderQuestions();
+    }
+
+    // Exam Switcher Events
+    document.getElementById('tab-mock2026').addEventListener('click', () => {
+      state.activeExam = 'mock2026';
+      state.section = 'all';
+      state.specialFilter = false;
+      render();
+    });
+
+    document.getElementById('tab-exam2025').addEventListener('click', () => {
+      state.activeExam = 'exam2025';
+      state.section = 'all';
+      state.specialFilter = false;
+      render();
+    });
+
+    // Mode Toggle Events
     document.getElementById('mode-study').addEventListener('click', () => {
       state.mode = 'study';
       document.getElementById('mode-study').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition';
@@ -892,25 +1997,9 @@
       render();
     });
 
-    document.querySelectorAll('.sec-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.section = btn.dataset.sec;
-        document.querySelectorAll('.sec-btn').forEach(b => {
-          const active = b.dataset.sec === state.section;
-          b.className = `sec-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-            active ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-          }`;
-        });
-        render();
-      });
-    });
-
-    document.getElementById('only-errors-btn').addEventListener('click', () => {
-      state.onlyErrors = !state.onlyErrors;
-      const btn = document.getElementById('only-errors-btn');
-      btn.className = state.onlyErrors
-        ? 'px-3 py-1.5 rounded-lg text-xs font-bold border border-rose-600 bg-rose-600 text-white transition whitespace-nowrap'
-        : 'px-3 py-1.5 rounded-lg text-xs font-bold border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition whitespace-nowrap';
+    // Special Filter & Search Events
+    document.getElementById('special-filter-btn').addEventListener('click', () => {
+      state.specialFilter = !state.specialFilter;
       render();
     });
 
@@ -919,18 +2008,18 @@
       render();
     });
 
-    document.getElementById('reset-quiz-btn').addEventListener('click', () => {
-      state.userAnswers = {};
-      render();
-    });
-
+    // Theme Initialization
     (function initTheme() {
       try {
-        if (localStorage.getItem('cmps310_bank_theme') === 'light') document.documentElement.classList.remove('dark');
+        if (localStorage.getItem('cmps310_bank_theme') === 'light') {
+          document.documentElement.classList.remove('dark');
+        }
       } catch (_) {}
       document.getElementById('theme-toggle').addEventListener('click', () => {
         const isDark = document.documentElement.classList.toggle('dark');
-        try { localStorage.setItem('cmps310_bank_theme', isDark ? 'dark' : 'light'); } catch (_) {}
+        try {
+          localStorage.setItem('cmps310_bank_theme', isDark ? 'dark' : 'light');
+        } catch (_) {}
       });
     })();
 
