@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مختبر المحاضرة 10: White-Box Testing & Complexity Metrics</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .code-font {
+      font-family: 'Fira Code', monospace;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    .cfg-node rect, .cfg-node polygon {
+      transition: fill 0.28s ease, stroke 0.28s ease, stroke-width 0.28s ease;
+    }
+    .cfg-edge {
+      transition: stroke 0.28s ease, stroke-width 0.28s ease, opacity 0.28s ease;
+    }
+    .tab-panel {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-extrabold text-sm shadow-sm code-font">L10</span>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">White-Box Testing & Complexity Studio</h1>
+          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">CMPS 310 • Lecture 10</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">شرح تفاعلي شامل: طرق الاختبار والـ Oracles، الكتل الأساسية والاختبار الشامل، مختبر CFG والتغطية، ومقاييس التعقيد والجودة.</p>
+      </div>
+
+      <!-- Main Navigation Tabs -->
+      <nav class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200" aria-label="أقسام المحاضرة 10">
+        <button type="button" data-tab="methods" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-indigo-700 shadow-sm">
+          1. الأساسيات و Oracles
+        </button>
+        <button type="button" data-tab="cfg-basics" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900">
+          2. Basic Blocks والانفجار
+        </button>
+        <button type="button" data-tab="coverage" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900">
+          3. مختبر CFG والتغطية ★
+        </button>
+        <button type="button" data-tab="metrics" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900">
+          4. التعقيد ومقاييس الجودة
+        </button>
+        <button type="button" data-tab="quiz" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900 flex items-center gap-1">
+          <span>5. اختبر فهمك</span>
+          <span id="quizBadge" class="px-1.5 py-0.2 rounded-md bg-emerald-100 text-emerald-700 text-[10px] code-font">0/7</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- ============================================================
+         TAB 1: TESTING METHODS (BLACK/GREY/WHITE) & TEST ORACLES
+         ============================================================ -->
+    <section id="tab-methods" class="tab-panel space-y-5">
+      <!-- Box Comparison Interactive Selector -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold mb-1">1. طرق الاختبار حسب مستوى المعرفة بالكود</span>
+            <h2 class="text-base font-extrabold text-slate-900">قارن بين الصندوق الأسود، الرمادي، والأبيض (اضغط على أي بطاقة)</h2>
+          </div>
+          <button type="button" onclick="switchTab('coverage')" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+            انتقل مباشرة لمختبر CFG والتغطية ←
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <button type="button" onclick="selectBoxType('black')" id="box-black" class="box-card text-right p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/60 hover:border-slate-400 transition space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold code-font">Black-Box</span>
+              <span class="text-[11px] font-bold text-slate-500">معرفة: 0%</span>
+            </div>
+            <h3 class="text-sm font-extrabold text-slate-900">الصندوق الأسود</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">لا يعرف المختبر شيئاً عن الكود الداخلي؛ يختبر فقط عبر الواجهات الخارجية، المدخلات/المخرجات، والمواصفات.</p>
+          </button>
+
+          <button type="button" onclick="selectBoxType('grey')" id="box-grey" class="box-card text-right p-4 rounded-2xl border-2 border-amber-300 bg-amber-50/50 hover:border-amber-500 transition space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-xs font-extrabold code-font">Grey-Box</span>
+              <span class="text-[11px] font-bold text-amber-800">معرفة جزئية</span>
+            </div>
+            <h3 class="text-sm font-extrabold text-slate-900">الصندوق الرمادي</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">يمتلك المختبر معرفة محدودة (مستندات التصميم، APIs، بنية قاعدة البيانات) ويدمج تقنيات الأسود والأبيض معاً.</p>
+          </button>
+
+          <button type="button" onclick="selectBoxType('white')" id="box-white" class="box-card text-right p-4 rounded-2xl border-2 border-indigo-500 bg-indigo-50/60 ring-2 ring-indigo-200 transition space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-extrabold code-font">White-Box ★</span>
+              <span class="text-[11px] font-bold text-indigo-700">معرفة: 100%</span>
+            </div>
+            <h3 class="text-sm font-extrabold text-slate-900">الصندوق الأبيض (محور محاضرتنا)</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">معرفة كاملة بالمنطق الداخلي، هيكلية الكود، المسارات، الشروط، ومقاييس التعقيد الدوري.</p>
+          </button>
+        </div>
+
+        <!-- Dynamic Details Box -->
+        <div id="boxDetailPanel" class="p-4 rounded-2xl bg-slate-900 text-slate-100 text-xs sm:text-sm leading-relaxed"></div>
+      </div>
+
+      <!-- Testing Process & Interactive Test Oracles Explorer -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Core Definitions + Test Case Template -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+            <span>2. مكونات عملية الاختبار (Testing Process)</span>
+          </h2>
+          <div class="space-y-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-extrabold text-indigo-700 code-font mb-0.5">Test Case (حالة الاختبار)</div>
+              <p class="text-slate-600">تنفيذ محدد للبرنامج بمدخلات وخطوات ونتيجة متوقعة قد يكشف عن خطأ برمجي (Bug). تشمل: ID، الأولوية، Pre-conditions، خطوات، النتيجة المتوقعة مقابل الفعلية، وحالة Pass/Fail.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-extrabold text-emerald-700 code-font mb-0.5">Test Suite (مجموعة الاختبارات)</div>
+              <p class="text-slate-600">مجموعة من حالات الاختبار (Test Cases) المجمعة معاً لاختبار ميزة أو دالة أو نظام كامل.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+              <div class="font-extrabold text-amber-800 code-font mb-0.5">Test Oracle (مرجع التحقق)</div>
+              <p class="text-slate-700">الآلية أو المصدر الذي يجيب عن السؤال الجوهري: <strong>"هل مخرج هذا الاختبار صحيح (Pass) أم خاطئ (Fail)؟"</strong></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Oracle Classifier -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <span>3. أنواع مراجع التحقق (Test Oracles — 7 أنواع)</span>
+            </h2>
+            <div class="flex gap-1 bg-slate-100 p-1 rounded-xl text-[11px] font-bold">
+              <button type="button" data-oracle="all" class="oracle-filter px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-sm">الكل (7)</button>
+              <button type="button" data-oracle="human" class="oracle-filter px-2.5 py-1 rounded-lg text-slate-600">يدوية / تقديرية (3)</button>
+              <button type="button" data-oracle="auto" class="oracle-filter px-2.5 py-1 rounded-lg text-slate-600">آلية Automated (4)</button>
+            </div>
+          </div>
+
+          <div id="oraclesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 2: BASIC BLOCKS & EXHAUSTIVE TESTING EXPLOSION
+         ============================================================ -->
+    <section id="tab-cfg-basics" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Basic Block Anatomy -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+            <span>الكتلة الأساسية (Basic Block) في مخطط CFG</span>
+          </h2>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            <strong>القاعدة:</strong> الكتلة الأساسية هي تسلسل من التعليمات يُدخل إليها دائماً من <strong>أول تعليمة</strong> ويُخرج منها عند <strong>آخر تعليمة</strong> دون أي قفزات (Jumps) من أو إلى منتصف الكتلة (Non-preemptive).
+          </p>
+
+          <!-- Side-by-side Code & Blocks -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div class="bg-slate-900 text-slate-100 rounded-xl p-3 code-font text-xs leading-relaxed" dir="ltr">
+              <div class="text-indigo-300 font-bold mb-1">// Source Code</div>
+              <div class="text-amber-300">if (x &lt; y) {       // B0</div>
+              <div class="text-emerald-300">  x = 5 * y;       // B1</div>
+              <div class="text-emerald-300">  x = x + 3;       // B1</div>
+              <div>} else {</div>
+              <div class="text-sky-300">  y = 5;           // B2</div>
+              <div>}</div>
+              <div class="text-violet-300">x = x + y;         // B3</div>
+            </div>
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-col items-center justify-center text-xs code-font space-y-2" dir="ltr">
+              <div class="px-3 py-1.5 rounded-lg bg-amber-100 border border-amber-400 font-bold text-amber-950">B0: (x &lt; y) [Predicate]</div>
+              <div class="flex gap-6 text-[11px] font-extrabold">
+                <span class="text-emerald-700">↙ Y (True)</span>
+                <span class="text-sky-700">N (False) ↘</span>
+              </div>
+              <div class="flex gap-2 w-full justify-center">
+                <div class="px-2.5 py-1.5 rounded-lg bg-emerald-100 border border-emerald-400 text-emerald-950 text-[11px] text-center">
+                  <div class="font-bold">B1</div>
+                  <div>x = 5 * y</div>
+                  <div>x = x + 3</div>
+                </div>
+                <div class="px-2.5 py-1.5 rounded-lg bg-sky-100 border border-sky-400 text-sky-950 text-[11px] text-center flex flex-col justify-center">
+                  <div class="font-bold">B2</div>
+                  <div>y = 5</div>
+                </div>
+              </div>
+              <div class="text-slate-400">↘ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ↙</div>
+              <div class="px-3 py-1.5 rounded-lg bg-violet-100 border border-violet-400 font-bold text-violet-950">B3: x = x + y</div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs text-slate-700">
+            <strong>ملاحظة للامتحان:</strong> إذا كان الشرط مركباً مثل <span class="code-font font-bold">if (a && b)</span> يمكن تمثيله بعقدة قرار واحدة أو تقسيمه إلى عقدتي قرار متتابعتين (Predicate Nodes) حسب مستوى التفصيل المطلوب.
+          </div>
+        </div>
+
+        <!-- Exhaustive Testing Calculator (Slide Example: 5^20 = 3,170 years!) -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">لماذا الاختبار الشامل (Exhaustive Testing) مستحيل؟</span>
+            <h2 class="text-base font-extrabold text-slate-900">حاسبة انفجار المسارات في الحلقات (Path Explosion)</h2>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              في مثال المحاضرة: إذا كان لدينا حلقة تتكرر <strong>20 مرة</strong> وبداخلها <strong>5 مسارات مستقلة</strong>، فكم عدد المسارات الممكنة وكم سنة نحتاج لاختبارها بمعدل اختبار واحد كل ميلي ثانية؟ جرّب تغيير الأرقام:
+            </p>
+          </div>
+
+          <div class="space-y-3 bg-slate-50 rounded-2xl border border-slate-200 p-4">
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span>عدد المسارات المستقلة داخل الحلقة (p):</span>
+                <span id="valPaths" class="code-font text-indigo-700">5 مسارات</span>
+              </div>
+              <input type="range" id="rngPaths" min="2" max="8" value="5" class="w-full accent-indigo-600" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-bold mb-1">
+                <span>عدد مرات تكرار الحلقة (iterations):</span>
+                <span id="valIters" class="code-font text-indigo-700">20 مرة</span>
+              </div>
+              <input type="range" id="rngIters" min="1" max="25" value="20" class="w-full accent-indigo-600" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-2">
+              <div class="p-3 rounded-xl bg-white border border-slate-200 text-center">
+                <div class="text-[11px] font-bold text-slate-500">إجمالي المسارات الممكنة</div>
+                <div id="outTotalPaths" class="text-base sm:text-lg font-extrabold text-indigo-700 code-font mt-1">9.54 × 10¹³</div>
+              </div>
+              <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-center">
+                <div class="text-[11px] font-bold text-rose-700">الزمن (بمعدل 1 test / ms)</div>
+                <div id="outYears" class="text-base sm:text-lg font-extrabold text-rose-700 code-font mt-1">3,024 سنة!</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+            <strong>الحل العملي في Path Coverage:</strong> عند وجود حلقات (Cycles) في الـ CFG، نُعيد تعريف تغطية المسارات بحيث تُنفذ كل حلقة عدداً محدوداً ثابتاً من المرات: <span class="code-font font-bold">0, 1, ..., k</span> (عادة k = 1 أو 2).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 3: COVERAGE VISUALIZER + CFG STUDIO (ENHANCED WITH L10 SLIDES)
+         ============================================================ -->
+    <section id="tab-coverage" class="tab-panel hidden space-y-5">
+      <!-- Subsumption Hierarchy Strip -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="text-xs font-extrabold text-slate-900">التسلسل الهرمي لأنواع التغطية (Subsumption Rules — للحفظ قبل الاختبار):</div>
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+            <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">MCC (2ⁿ)</span>
+            <span class="text-slate-400">⇒</span>
+            <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">Condition Coverage*</span>
+            <span class="text-slate-400">⇒</span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">Branch Coverage</span>
+            <span class="text-slate-400">⇒</span>
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">Statement Coverage</span>
+            <span class="text-slate-500 mr-2">• ملاحظة: <strong class="text-violet-700">Path Coverage</strong> يضمن Branch & Statement (مع استثناء المسارات المستحيلة Infeasible).</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="btnAuto100" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition">
+            ✨ إكمال 100% تلقائياً
+          </button>
+          <button id="btnStepDemo" type="button" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">
+            🎲 حالة عشوائية
+          </button>
+          <button id="btnReset" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">
+            إعادة ضبط (Reset)
+          </button>
+        </div>
+      </div>
+
+      <!-- Control Bar: Function Selector + Dynamic Parameter Inputs -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center gap-3">
+          <div class="flex-1 min-w-[260px]">
+            <label for="fnSelect" class="block text-xs font-bold text-slate-600 mb-1">اختر الدالة البرمجية (جميع أمثلة سلايدات المحاضرة 10 + أمثلة إضافية):</label>
+            <select id="fnSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 code-font" dir="ltr">
+            </select>
+          </div>
+
+          <div id="inputsContainer" class="flex flex-wrap items-end gap-2.5" dir="ltr"></div>
+
+          <div class="flex items-end gap-2">
+            <button id="btnAddTest" type="button" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-bold shadow-sm transition">
+              + Add Test
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <p id="fnDesc" class="text-slate-600 font-medium"></p>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="badgeComplexity" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold code-font"></span>
+            <span id="badgeLastResult" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold hidden"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Middle Grid: CFG Diagram + Source Code -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <span>مخطط تدفق التحكم (Control Flow Graph)</span>
+            </h2>
+            <div class="flex items-center gap-3 text-[11px] font-semibold">
+              <span class="flex items-center gap-1 text-emerald-700"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-500 inline-block"></span> مُغطى</span>
+              <span class="flex items-center gap-1 text-amber-700"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-500 inline-block"></span> آخر اختبار</span>
+              <span class="flex items-center gap-1 text-slate-500"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> غير مُنفذ</span>
+            </div>
+          </div>
+          <div class="flex-1 flex items-center justify-center bg-slate-50/70 rounded-xl border border-slate-100 p-2 overflow-x-auto min-h-[330px]">
+            <svg id="cfgSvg" class="w-full h-auto max-h-[430px]" viewBox="0 0 540 380" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+              <span>الكود المصدري وتظليل الأسطر المنفذة</span>
+            </h2>
+            <span id="execLinesSummary" class="text-xs font-bold text-slate-500">0 أسطر منفذة</span>
+          </div>
+
+          <div id="codeBox" dir="ltr" class="flex-1 bg-slate-900 text-slate-100 rounded-xl p-3 overflow-x-auto code-font text-xs sm:text-[13px] leading-relaxed border border-slate-800"></div>
+
+          <div class="mt-3 pt-3 border-t border-slate-100">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold text-slate-700">مجموعات الاختبار المُضافة (Tests):</span>
+              <span class="text-[11px] text-slate-400">اضغط على الاختبار لمعاينة مساره أو حذفه</span>
+            </div>
+            <div id="testList" dir="ltr" class="flex flex-wrap gap-1.5 min-h-[32px] items-center">
+              <span class="text-xs text-slate-400 font-sans">لا توجد اختبارات بعد — أضف أول حالة اختبار أعلاه.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Grid: 6 Coverage Metrics + Detailed Truth Table & Paths Inspector -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h2 class="text-base font-extrabold text-slate-900">مقاييس التغطية البرمجية (Code Coverage Metrics)</h2>
+            <span class="text-xs text-slate-500">تحديث لحظي تراكمي</span>
+          </div>
+          <div id="metricsContainer" class="space-y-3.5"></div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 mb-3">
+            <h2 class="text-base font-extrabold text-slate-900">تفاصيل الشروط والمسارات</h2>
+            <div class="flex gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+              <button type="button" data-subtab="conditions" class="subtab-btn px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-sm">الشروط / MCC</button>
+              <button type="button" data-subtab="paths" class="subtab-btn px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900">المسارات (Paths)</button>
+            </div>
+          </div>
+          <div id="inspectorConditions" class="flex-1 overflow-y-auto space-y-2.5 text-xs"></div>
+          <div id="inspectorPaths" class="flex-1 overflow-y-auto space-y-2 text-xs hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 4: CYCLOMATIC COMPLEXITY, STRUCTURED, CK OO & MI LAB
+         ============================================================ -->
+    <section id="tab-metrics" class="tab-panel hidden space-y-5">
+      <!-- Top Row: Interactive McCabe Cyclomatic Complexity Calculator -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold mb-1">McCabe's Cyclomatic Complexity</span>
+            <h2 class="text-base font-extrabold text-slate-900">1. حاسبة التعقيد الدوري التفاعلية: <span class="code-font text-indigo-700" dir="ltr">V(F) = e - n + 2p</span></h2>
+            <p class="text-xs text-slate-500">يقيس عدد المسارات المستقلة (الحد الأدنى لحالات الاختبار). جرّب أمثلة السلايدات أو أدخل أرقامك الخاصة:</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button type="button" onclick="setCCPreset(9,8,1)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 transition">مثال السلايد 1 (e=9, n=8)</button>
+            <button type="button" onclick="setCCPreset(8,7,1)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 transition">مثال السلايد 2 (e=8, n=7)</button>
+            <button type="button" onclick="setCCPreset(30,12,1)" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 font-bold text-rose-700 border border-rose-200 transition">كود عالي المخاطرة</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div class="md:col-span-7 grid grid-cols-3 gap-3" dir="ltr">
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3">
+              <label for="ccE" class="block text-xs font-bold text-slate-600 mb-1">Edges (e)</label>
+              <input type="number" id="ccE" value="9" min="0" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 code-font font-bold text-sm" />
+            </div>
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3">
+              <label for="ccN" class="block text-xs font-bold text-slate-600 mb-1">Nodes (n)</label>
+              <input type="number" id="ccN" value="8" min="1" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 code-font font-bold text-sm" />
+            </div>
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3">
+              <label for="ccP" class="block text-xs font-bold text-slate-600 mb-1">Exit Nodes (p)</label>
+              <input type="number" id="ccP" value="1" min="1" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 code-font font-bold text-sm" />
+            </div>
+          </div>
+
+          <div id="ccResultCard" class="md:col-span-5 p-4 rounded-2xl border-2 transition">
+            <!-- Dynamically updated -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Interactive Code Health & Thresholds Auditor (Structured + CK OO + MI) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Interactive Sliders for CK Metrics + Structured + MI -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">2. فاحص جودة الكود التفاعلي (CK Suite & Maintainability Index)</h2>
+              <p class="text-xs text-slate-500">حرّك المنزلقات لاختبار القيم ضد عتبات المحاضرة (Thresholds) ومعرفة متى يحتاج الكود إلى Refactoring.</p>
+            </div>
+            <button type="button" id="btnResetHealth" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition">قيم مثالية</button>
+          </div>
+
+          <div id="healthSliders" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Reference Table & Live Verdict -->
+        <div class="lg:col-span-5 space-y-4">
+          <!-- Overall Verdict -->
+          <div id="healthVerdict" class="p-4 rounded-2xl border-2 text-xs leading-relaxed"></div>
+
+          <!-- Quick Reference Cards for Structured Metrics -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5 text-xs">
+            <div class="font-extrabold text-slate-900">ملخص عتبات البرمجة المهيكلة و MI (للحفظ السريع):</div>
+            <div class="flex justify-between p-2 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="font-bold text-slate-700">Cyclomatic Complexity (CC)</span>
+              <span class="code-font font-bold text-indigo-700">&lt; 10 جيد | &gt; 20 خطر</span>
+            </div>
+            <div class="flex justify-between p-2 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="font-bold text-slate-700">LOC (أسطر الكود)</span>
+              <span class="code-font font-bold text-slate-800">≤ 100/دالة (NASA 60-70) | ≤ 500/كلاس</span>
+            </div>
+            <div class="flex justify-between p-2 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="font-bold text-slate-700">Comment Density (التعليقات)</span>
+              <span class="code-font font-bold text-emerald-700">10% – 25% مثالي</span>
+            </div>
+            <div class="flex justify-between p-2 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="font-bold text-slate-700">Halstead Metrics</span>
+              <span class="code-font font-bold text-slate-600">n₁, n₂, N₁, N₂ (بدون عتبة قياسية)</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
+              <div class="font-extrabold text-amber-900">مؤشر قابلية الصيانة Maintainability Index (0–100):</div>
+              <div class="text-amber-900">• <strong>85–100:</strong> ممتاز | <strong>65–84:</strong> متوسط | <strong>&lt; 65:</strong> ضعيف (Refactor) | <strong>&lt; 50:</strong> كود سباغيتي!</div>
+              <div class="text-amber-800 font-bold">الحد الموصى به عملياً: MI ≥ 70–80</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 5: INTERACTIVE QUIZ (FULL LECTURE 10 EXAM CHECK)
+         ============================================================ -->
+    <section id="tab-quiz" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">اختبار شامل للمحاضرة 10 (7 أسئلة بنمط الفاينل والكويز)</h2>
+          <p class="text-xs text-slate-500">يغطي الصندوق الرمادي، Oracles، المسارات المستحيلة، فروقات التغطية، حساب V(F)، وعتبات CK/MI.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="quizScoreText" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-extrabold code-font">Score: 0 / 7</span>
+          <button type="button" id="btnResetQuiz" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">إعادة المحاولة</button>
+        </div>
+      </div>
+      <div id="quizContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Toast Box (No alert() used anywhere) -->
+  <div id="toastBox" class="fixed bottom-4 left-4 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    /* ============================================================================
+       0. NAVIGATION & UTILITIES
+       ============================================================================ */
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('opacity-0');
+      clearTimeout(box._t);
+      box._t = setTimeout(() => box.classList.add('opacity-0'), 2200);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-indigo-700', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+    }
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    /* ============================================================================
+       1. TAB 1: BOX COMPARISON & TEST ORACLES
+       ============================================================================ */
+    const BOX_INFO = {
+      black: `<div class="font-extrabold text-slate-200 mb-1">الصندوق الأسود (Black-Box Testing — معرفة 0%):</div>
+        <p class="text-slate-300">يركز على <strong>ماذا يفعل النظام</strong> وفق المتطلبات والواجهات الخارجية فقط. تقنياته: Equivalence Partitioning، Boundary Value Analysis، Decision Tables، State Transition، و Use Case Testing (المحاضرة 9).</p>`,
+      grey: `<div class="font-extrabold text-amber-300 mb-1">الصندوق الرمادي (Grey-Box Testing — لماذا نمتلك معرفة جزئية فقط؟):</div>
+        <ul class="list-disc list-inside text-slate-300 space-y-1 mt-1">
+          <li><strong>خدمات الطرف الثالث (Third-party APIs):</strong> مثل بوابات الدفع وخرائط Google Maps لا نملك كودها المصدري.</li>
+          <li><strong>استقلالية الاختبار:</strong> فصل فريق الاختبار عن التطوير لإعطاء نظرة محايدة.</li>
+          <li><strong>ضخامة الأنظمة:</strong> يستحيل على مختبر واحد معرفة تفاصيل ملايين الأسطر (مثل Netflix بـ 1000+ خدمة مصغرة أو Amazon).</li>
+          <li><strong>القيود الأمنية:</strong> حجب الكود المصدري لحماية البيانات والملكية الفكرية.</li>
+          <li><strong>ملاحظة مهمة:</strong> الصندوق الرمادي لا يخترع تقنيات جديدة، بل يعيد استخدام ودمج تقنيات الأسود والأبيض!</li>
+        </ul>`,
+      white: `<div class="font-extrabold text-indigo-300 mb-1">الصندوق الأبيض (White-Box Testing — معرفة 100%):</div>
+        <p class="text-slate-300">يختبر المنطق الداخلي للكود مباشرةً (عادة في مستوى Unit Testing) عبر ركيزتين أساسيتين في المحاضرة 10: <strong>1) التعقيد الدوري (Cyclomatic Complexity)</strong> لتحديد الحد الأدنى من المسارات، و<strong>2) تقنيات التغطية (Statement, Branch, Path, Condition, MCC)</strong> لضمان فحص كل أجزاء الكود.</p>`
+    };
+
+    function selectBoxType(type) {
+      document.getElementById('boxDetailPanel').innerHTML = BOX_INFO[type];
+      ['black', 'grey', 'white'].forEach(t => {
+        const el = document.getElementById('box-' + t);
+        el.classList.toggle('ring-2', t === type);
+        el.classList.toggle('ring-indigo-400', t === type);
+      });
+    }
+
+    const ORACLES = [
+      { name: 'Manual Oracle', cat: 'human', desc: 'الحكم البشري المباشر للمختبر لتحديد ما إذا كان سلوك البرنامج صحيحاً.' },
+      { name: 'Expected Value Oracle', cat: 'human', desc: 'مقارنة المخرج بقيم متوقعة محددة مسبقاً في وثيقة حالة الاختبار.' },
+      { name: 'Usability Oracle', cat: 'human', desc: 'التحقق بناءً على معايير وإرشادات قابلية الاستخدام (Usability Guidelines).' },
+      { name: 'Crash Oracle', cat: 'auto', desc: 'تشغيل آلاف التفاعلات العشوائية (مثلاً 1000 نقرة UI) لاكتشاف أي انهيار مفاجئ.' },
+      { name: 'Statistical Oracle', cat: 'auto', desc: 'استخدام نماذج إحصائية لتحديد النطاقات الطبيعية والمتوقعة للمخرجات.' },
+      { name: 'Machine Learning Oracle', cat: 'auto', desc: 'استخدام نماذج تعلم آلي للحكم تلقائياً على صحة المخرجات المعقدة.' },
+      { name: 'Regression Oracle', cat: 'auto', desc: 'مقارنة مخرجات الإصدار الجديد مع مخرجات سابقة معروفة بصحتها (Baseline).' }
+    ];
+
+    function renderOracles(filter = 'all') {
+      const grid = document.getElementById('oraclesGrid');
+      grid.innerHTML = '';
+      ORACLES.filter(o => filter === 'all' || o.cat === filter).forEach(o => {
+        const isAuto = o.cat === 'auto';
+        const card = document.createElement('div');
+        card.className = `p-3 rounded-xl border ${isAuto ? 'bg-emerald-50/50 border-emerald-200' : 'bg-indigo-50/50 border-indigo-200'}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-extrabold code-font text-slate-900">${o.name}</span>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isAuto ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800'}">${isAuto ? 'Automated' : 'Human/Spec'}</span>
+          </div>
+          <p class="text-slate-600 leading-relaxed">${o.desc}</p>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('.oracle-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.oracle-filter').forEach(b => {
+          b.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm');
+          b.classList.add('text-slate-600');
+        });
+        btn.classList.add('bg-white', 'text-indigo-700', 'shadow-sm');
+        btn.classList.remove('text-slate-600');
+        renderOracles(btn.dataset.oracle);
+      });
+    });
+
+    /* ============================================================================
+       2. TAB 2: EXHAUSTIVE TESTING CALCULATOR
+       ============================================================================ */
+    function updateExplosionCalc() {
+      const p = Number(document.getElementById('rngPaths').value);
+      const k = Number(document.getElementById('rngIters').value);
+      document.getElementById('valPaths').textContent = `${p} مسارات`;
+      document.getElementById('valIters').textContent = `${k} مرة`;
+
+      const total = Math.pow(p, k);
+      const msPerYear = 1000 * 60 * 60 * 24 * 365.25;
+      const years = total / msPerYear;
+
+      const fmtTotal = total < 1e6 ? total.toLocaleString() : total.toExponential(2);
+      document.getElementById('outTotalPaths').textContent = fmtTotal;
+
+      let timeStr = '';
+      if (years >= 1e6) timeStr = `${years.toExponential(2)} سنة!`;
+      else if (years >= 1) timeStr = `${Math.round(years).toLocaleString()} سنة!`;
+      else if (total >= 60000) timeStr = `${(total / 60000).toFixed(1)} دقيقة`;
+      else if (total >= 1000) timeStr = `${(total / 1000).toFixed(2)} ثانية`;
+      else timeStr = `${total} ميلي ثانية`;
+      document.getElementById('outYears').textContent = timeStr;
+    }
+
+    document.getElementById('rngPaths').addEventListener('input', updateExplosionCalc);
+    document.getElementById('rngIters').addEventListener('input', updateExplosionCalc);
+
+    /* ============================================================================
+       3. TAB 3: ENHANCED CFG & COVERAGE STUDIO (ALL LECTURE 10 SLIDE EXAMPLES!)
+       ============================================================================ */
+    const FUNCTIONS = [
+      {
+        id: 'assignAbsolute',
+        signature: '★ [Slide 23] assignAbsolute(x)',
+        description: 'مثال السلايد الأشهر للفرق بين Statement و Branch Coverage: الاختبار T={-1} يحقق 100% Statement Coverage لكنه يفشل في Branch Coverage لأن حافة False الفارغة لم تُجتَز!',
+        params: [{ name: 'x', type: 'number', default: -1 }],
+        codeLines: [
+          { ln: 1, text: 'function assignAbsolute(x) {', executable: false },
+          { ln: 2, text: '  if (x < 0)            // B0', executable: true },
+          { ln: 3, text: '    x = -x;             // B1', executable: true },
+          { ln: 4, text: '  z = x;                // B2', executable: true },
+          { ln: 5, text: '  return z;', executable: true },
+          { ln: 6, text: '}', executable: false }
+        ],
+        nodes: [
+          { id: 'B0', label: 'B0: x < 0', x: 270, y: 55, w: 180, h: 42, shape: 'decision', lines: [2] },
+          { id: 'B1', label: 'B1: x = -x', x: 140, y: 185, w: 170, h: 42, shape: 'block', lines: [3] },
+          { id: 'B2', label: 'B2: z = x; return z', x: 270, y: 315, w: 205, h: 42, shape: 'terminal', lines: [4, 5] }
+        ],
+        edges: [
+          { id: 'B0_T', from: 'B0', to: 'B1', label: 'T', isBranch: true, lx: 180, ly: 118 },
+          { id: 'B0_F', from: 'B0', to: 'B2', label: 'F', isBranch: true, lx: 345, ly: 185 },
+          { id: 'B1_B2', from: 'B1', to: 'B2', label: '', isBranch: false }
+        ],
+        paths: [
+          { id: 'P1', name: 'Path 1 (x < 0): B0 → B1 → B2', nodes: ['B0', 'B1', 'B2'], edges: ['B0_T', 'B1_B2'] },
+          { id: 'P2', name: 'Path 2 (x >= 0): B0 → B2', nodes: ['B0', 'B2'], edges: ['B0_F'] }
+        ],
+        atomicConditions: [{ id: 'C1', expr: 'x < 0', decision: 'B0' }],
+        mccCombinations: [
+          { id: 'T', label: 'x < 0 → True', outcome: true },
+          { id: 'F', label: 'x < 0 → False', outcome: false }
+        ],
+        mcdcPairs: [{ cond: 'C1 (x < 0)', pair: ['T', 'F'] }],
+        autoTests: [{ x: -1 }, { x: 2 }],
+        execute(args) {
+          const x = Number(args.x);
+          const c1 = x < 0;
+          if (c1) {
+            return {
+              result: String(-x), lines: [2, 3, 4, 5], nodes: ['B0', 'B1', 'B2'], edges: ['B0_T', 'B1_B2'],
+              pathId: 'P1', condOutcomes: { C1: true }, mccHits: ['T']
+            };
+          } else {
+            return {
+              result: String(x), lines: [2, 4, 5], nodes: ['B0', 'B2'], edges: ['B0_F'],
+              pathId: 'P2', condOutcomes: { C1: false }, mccHits: ['F']
+            };
+          }
+        }
+      },
+
+      {
+        id: 'areTheyPositiveSlide',
+        signature: '★ [Slide 26-27] areTheyPositive(x, y)',
+        description: 'مثال السلايد والكويز! جرّب T2={(12,-5),(-1,35)} لترى أنه يحقق 100% Statement و Branch لكنه يغطي 50% فقط من المسارات (2 من 4)!',
+        params: [
+          { name: 'x', type: 'number', default: 12 },
+          { name: 'y', type: 'number', default: -5 }
+        ],
+        codeLines: [
+          { ln: 1, text: 'function areTheyPositive(x, y) {', executable: false },
+          { ln: 2, text: '  if (x >= 0) print("x is pos");   // B0, B1', executable: true },
+          { ln: 3, text: '  else        print("x is neg");   // B2', executable: true },
+          { ln: 4, text: '  if (y >= 0) print("y is pos");   // B3, B4', executable: true },
+          { ln: 5, text: '  else        print("y is neg");   // B5', executable: true },
+          { ln: 6, text: '  return;                          // B6', executable: true },
+          { ln: 7, text: '}', executable: false }
+        ],
+        nodes: [
+          { id: 'B0', label: 'B0: x >= 0', x: 270, y: 28, w: 155, h: 32, shape: 'decision', lines: [2] },
+          { id: 'B1', label: 'B1: x is pos', x: 135, y: 98, w: 145, h: 32, shape: 'block', lines: [2] },
+          { id: 'B2', label: 'B2: x is neg', x: 405, y: 98, w: 145, h: 32, shape: 'block', lines: [3] },
+          { id: 'B3', label: 'B3: y >= 0', x: 270, y: 175, w: 155, h: 32, shape: 'decision', lines: [4] },
+          { id: 'B4', label: 'B4: y is pos', x: 135, y: 250, w: 145, h: 32, shape: 'block', lines: [4] },
+          { id: 'B5', label: 'B5: y is neg', x: 405, y: 250, w: 145, h: 32, shape: 'block', lines: [5] },
+          { id: 'B6', label: 'B6: return', x: 270, y: 335, w: 155, h: 34, shape: 'terminal', lines: [6] }
+        ],
+        edges: [
+          { id: 'B0_T', from: 'B0', to: 'B1', label: 'T', isBranch: true, lx: 185, ly: 60 },
+          { id: 'B0_F', from: 'B0', to: 'B2', label: 'F', isBranch: true, lx: 355, ly: 60 },
+          { id: 'B1_B3', from: 'B1', to: 'B3', label: '', isBranch: false },
+          { id: 'B2_B3', from: 'B2', to: 'B3', label: '', isBranch: false },
+          { id: 'B3_T', from: 'B3', to: 'B4', label: 'T', isBranch: true, lx: 185, ly: 210 },
+          { id: 'B3_F', from: 'B3', to: 'B5', label: 'F', isBranch: true, lx: 355, ly: 210 },
+          { id: 'B4_B6', from: 'B4', to: 'B6', label: '', isBranch: false },
+          { id: 'B5_B6', from: 'B5', to: 'B6', label: '', isBranch: false }
+        ],
+        paths: [
+          { id: 'P1', name: 'P1 (+, +): B0→B1→B3→B4→B6', nodes: ['B0', 'B1', 'B3', 'B4', 'B6'], edges: ['B0_T', 'B1_B3', 'B3_T', 'B4_B6'] },
+          { id: 'P2', name: 'P2 (+, -): B0→B1→B3→B5→B6', nodes: ['B0', 'B1', 'B3', 'B5', 'B6'], edges: ['B0_T', 'B1_B3', 'B3_F', 'B5_B6'] },
+          { id: 'P3', name: 'P3 (-, +): B0→B2→B3→B4→B6', nodes: ['B0', 'B2', 'B3', 'B4', 'B6'], edges: ['B0_F', 'B2_B3', 'B3_T', 'B4_B6'] },
+          { id: 'P4', name: 'P4 (-, -): B0→B2→B3→B5→B6', nodes: ['B0', 'B2', 'B3', 'B5', 'B6'], edges: ['B0_F', 'B2_B3', 'B3_F', 'B5_B6'] }
+        ],
+        atomicConditions: [
+          { id: 'C1', expr: 'x >= 0', decision: 'B0' },
+          { id: 'C2', expr: 'y >= 0', decision: 'B3' }
+        ],
+        mccCombinations: [
+          { id: 'B0_T', label: 'B0: x >= 0 → T', outcome: true },
+          { id: 'B0_F', label: 'B0: x >= 0 → F', outcome: false },
+          { id: 'B3_T', label: 'B3: y >= 0 → T', outcome: true },
+          { id: 'B3_F', label: 'B3: y >= 0 → F', outcome: false }
+        ],
+        mcdcPairs: [
+          { cond: 'C1 (x >= 0)', pair: ['B0_T', 'B0_F'] },
+          { cond: 'C2 (y >= 0)', pair: ['B3_T', 'B3_F'] }
+        ],
+        autoTests: [{ x: 12, y: 5 }, { x: 12, y: -5 }, { x: -1, y: 35 }, { x: -91, y: -2 }],
+        execute(args) {
+          const x = Number(args.x), y = Number(args.y);
+          const c1 = x >= 0, c2 = y >= 0;
+          const lines = [6];
+          const nodes = ['B0', c1 ? 'B1' : 'B2', 'B3', c2 ? 'B4' : 'B5', 'B6'];
+          const edges = [c1 ? 'B0_T' : 'B0_F', c1 ? 'B1_B3' : 'B2_B3', c2 ? 'B3_T' : 'B3_F', c2 ? 'B4_B6' : 'B5_B6'];
+          lines.push(c1 ? 2 : 3);
+          lines.push(c2 ? 4 : 5);
+          const pathId = c1 && c2 ? 'P1' : c1 && !c2 ? 'P2' : !c1 && c2 ? 'P3' : 'P4';
+          return {
+            result: `${c1 ? '+x' : '-x'}, ${c2 ? '+y' : '-y'}`,
+            lines, nodes, edges, pathId,
+            condOutcomes: { C1: c1, C2: c2 },
+            mccHits: ['B0_' + (c1 ? 'T' : 'F'), 'B3_' + (c2 ? 'T' : 'F')]
+          };
+        }
+      },
+
+      {
+        id: 'somethingCompound',
+        signature: '★ [Slide 30-31] something(x, y) — Condition vs MCC',
+        description: 'مثال السلايد للشرط المركب (x < 0 || y < x)! جرّب {(-1,1),(1,1)} لترى أنه يحقق 100% Branch لكنه يفشل في Condition، ثم جرّب {(-1,-2),(1,1)} ليحقق Condition لكنه يفشل في MCC!',
+        params: [
+          { name: 'x', type: 'number', default: -1 },
+          { name: 'y', type: 'number', default: -2 }
+        ],
+        codeLines: [
+          { ln: 1, text: 'function something(x, y) {', executable: false },
+          { ln: 2, text: '  if (x < 0 || y < x) { // B0 (Compound)', executable: true },
+          { ln: 3, text: '    y = -y; x = -x;     // B1', executable: true },
+          { ln: 4, text: '  }', executable: false },
+          { ln: 5, text: '  z = x; return z;      // B2', executable: true },
+          { ln: 6, text: '}', executable: false }
+        ],
+        nodes: [
+          { id: 'B0', label: 'B0: x < 0 || y < x', x: 270, y: 55, w: 225, h: 42, shape: 'decision', lines: [2] },
+          { id: 'B1', label: 'B1: y=-y; x=-x', x: 140, y: 185, w: 185, h: 42, shape: 'block', lines: [3] },
+          { id: 'B2', label: 'B2: z = x; return z', x: 270, y: 315, w: 205, h: 42, shape: 'terminal', lines: [5] }
+        ],
+        edges: [
+          { id: 'B0_T', from: 'B0', to: 'B1', label: 'T', isBranch: true, lx: 180, ly: 118 },
+          { id: 'B0_F', from: 'B0', to: 'B2', label: 'F', isBranch: true, lx: 350, ly: 185 },
+          { id: 'B1_B2', from: 'B1', to: 'B2', label: '', isBranch: false }
+        ],
+        paths: [
+          { id: 'P1', name: 'Path 1 (True): B0 → B1 → B2', nodes: ['B0', 'B1', 'B2'], edges: ['B0_T', 'B1_B2'] },
+          { id: 'P2', name: 'Path 2 (False): B0 → B2', nodes: ['B0', 'B2'], edges: ['B0_F'] }
+        ],
+        atomicConditions: [
+          { id: 'C1', expr: 'x < 0', decision: 'B0' },
+          { id: 'C2', expr: 'y < x', decision: 'B0' }
+        ],
+        mccCombinations: [
+          { id: 'TT', label: 'C1=T, C2=T → D=T', outcome: true },
+          { id: 'TF', label: 'C1=T, C2=F → D=T', outcome: true },
+          { id: 'FT', label: 'C1=F, C2=T → D=T', outcome: true },
+          { id: 'FF', label: 'C1=F, C2=F → D=F', outcome: false }
+        ],
+        mcdcPairs: [
+          { cond: 'C1 (x < 0)', pair: ['TF', 'FF'] },
+          { cond: 'C2 (y < x)', pair: ['FT', 'FF'] }
+        ],
+        autoTests: [{ x: -1, y: -2 }, { x: -1, y: 1 }, { x: 2, y: 1 }, { x: 1, y: 1 }],
+        execute(args) {
+          let x = Number(args.x), y = Number(args.y);
+          const c1 = x < 0, c2 = y < x;
+          const d = c1 || c2;
+          const mccKey = (c1 ? 'T' : 'F') + (c2 ? 'T' : 'F');
+          if (d) {
+            y = -y; x = -x;
+            return {
+              result: `z=${x}`, lines: [2, 3, 5], nodes: ['B0', 'B1', 'B2'], edges: ['B0_T', 'B1_B2'],
+              pathId: 'P1', condOutcomes: { C1: c1, C2: c2 }, mccHits: [mccKey]
+            };
+          } else {
+            return {
+              result: `z=${x}`, lines: [2, 5], nodes: ['B0', 'B2'], edges: ['B0_F'],
+              pathId: 'P2', condOutcomes: { C1: c1, C2: c2 }, mccHits: [mccKey]
+            };
+          }
+        }
+      },
+
+      {
+        id: 'infeasibleScore',
+        signature: '★ [Slide 25] checkScore(score) — Infeasible Path!',
+        description: 'مثال السلايد للمسار المستحيل (Infeasible Path): المسار <ABCEFG> مستحيل منطقياً لأن الدرجة لا يمكن أن تكون (< 45) و (> 80) في نفس الوقت!',
+        params: [{ name: 'score', type: 'number', default: 90 }],
+        codeLines: [
+          { ln: 1, text: 'function checkScore(score) { // A', executable: true },
+          { ln: 2, text: '  if (score < 45)            // B', executable: true },
+          { ln: 3, text: '    out = "Fail";            // C', executable: true },
+          { ln: 4, text: '  else out = "Pass";         // D', executable: true },
+          { ln: 5, text: '  if (score > 80)            // E', executable: true },
+          { ln: 6, text: '    out += " + Distinction";  // F', executable: true },
+          { ln: 7, text: '  return out;                // G', executable: true },
+          { ln: 8, text: '}', executable: false }
+        ],
+        nodes: [
+          { id: 'B', label: 'B: score < 45', x: 270, y: 36, w: 170, h: 34, shape: 'decision', lines: [1, 2] },
+          { id: 'C', label: 'C: print Fail', x: 135, y: 112, w: 150, h: 34, shape: 'block', lines: [3] },
+          { id: 'D', label: 'D: print Pass', x: 405, y: 112, w: 150, h: 34, shape: 'block', lines: [4] },
+          { id: 'E', label: 'E: score > 80', x: 270, y: 194, w: 170, h: 34, shape: 'decision', lines: [5] },
+          { id: 'F', label: 'F: Distinction', x: 135, y: 272, w: 155, h: 34, shape: 'block', lines: [6] },
+          { id: 'G', label: 'G: End', x: 270, y: 344, w: 155, h: 34, shape: 'terminal', lines: [7] }
+        ],
+        edges: [
+          { id: 'B_T', from: 'B', to: 'C', label: 'T', isBranch: true, lx: 185, ly: 72 },
+          { id: 'B_F', from: 'B', to: 'D', label: 'F', isBranch: true, lx: 355, ly: 72 },
+          { id: 'C_E', from: 'C', to: 'E', label: '', isBranch: false },
+          { id: 'D_E', from: 'D', to: 'E', label: '', isBranch: false },
+          { id: 'E_T', from: 'E', to: 'F', label: 'T', isBranch: true, lx: 185, ly: 230 },
+          { id: 'E_F', from: 'E', to: 'G', label: 'F', isBranch: true, lx: 345, ly: 272 },
+          { id: 'F_G', from: 'F', to: 'G', label: '', isBranch: false }
+        ],
+        paths: [
+          { id: 'P1', name: 'P1 (<45): A→B→C→E→G', nodes: ['B', 'C', 'E', 'G'], edges: ['B_T', 'C_E', 'E_F'] },
+          { id: 'P2', name: 'P2 (45..80): A→B→D→E→G', nodes: ['B', 'D', 'E', 'G'], edges: ['B_F', 'D_E', 'E_F'] },
+          { id: 'P3', name: 'P3 (>80): A→B→D→E→F→G', nodes: ['B', 'D', 'E', 'F', 'G'], edges: ['B_F', 'D_E', 'E_T', 'F_G'] },
+          { id: 'INF', name: '✗ Infeasible: A→B→C→E→F→G (مستحيل!)', nodes: ['B', 'C', 'E', 'F', 'G'], edges: [], infeasible: true }
+        ],
+        atomicConditions: [
+          { id: 'C1', expr: 'score < 45', decision: 'B' },
+          { id: 'C2', expr: 'score > 80', decision: 'E' }
+        ],
+        mccCombinations: [
+          { id: 'B_T', label: 'B: score < 45 → T', outcome: true },
+          { id: 'B_F', label: 'B: score < 45 → F', outcome: false },
+          { id: 'E_T', label: 'E: score > 80 → T', outcome: true },
+          { id: 'E_F', label: 'E: score > 80 → F', outcome: false }
+        ],
+        mcdcPairs: [
+          { cond: 'C1 (score < 45)', pair: ['B_T', 'B_F'] },
+          { cond: 'C2 (score > 80)', pair: ['E_T', 'E_F'] }
+        ],
+        autoTests: [{ score: 40 }, { score: 65 }, { score: 90 }],
+        execute(args) {
+          const s = Number(args.score);
+          const c1 = s < 45, c2 = s > 80;
+          const lines = [1, 2, 5, 7];
+          const nodes = ['B', c1 ? 'C' : 'D', 'E'];
+          const edges = [c1 ? 'B_T' : 'B_F', c1 ? 'C_E' : 'D_E'];
+          let out = c1 ? 'Fail' : 'Pass';
+          lines.push(c1 ? 3 : 4);
+          if (c2) {
+            out += ' + Distinction';
+            lines.push(6);
+            nodes.push('F', 'G');
+            edges.push('E_T', 'F_G');
+          } else {
+            nodes.push('G');
+            edges.push('E_F');
+          }
+          const pathId = c1 ? 'P1' : c2 ? 'P3' : 'P2';
+          return {
+            result: `"${out}"`, lines, nodes, edges, pathId,
+            condOutcomes: { C1: c1, C2: c2 },
+            mccHits: ['B_' + (c1 ? 'T' : 'F'), 'E_' + (c2 ? 'T' : 'F')]
+          };
+        }
+      },
+
+      {
+        id: 'sumLoop',
+        signature: 'sumUpTo(n) — While Loop (0, 1, k iters)',
+        description: 'حلقة تكرارية (while loop): توضح كيفية التعامل مع الحلقات في Path Coverage عبر اختبار 0 تكرار، 1 تكرار، وتكرارات متعددة.',
+        params: [{ name: 'n', type: 'number', default: 2 }],
+        codeLines: [
+          { ln: 1, text: 'function sumUpTo(n) {', executable: false },
+          { ln: 2, text: '  let sum = 0, i = 1;', executable: true },
+          { ln: 3, text: '  while (i <= n) {', executable: true },
+          { ln: 4, text: '    sum += i; i++;', executable: true },
+          { ln: 5, text: '  }', executable: false },
+          { ln: 6, text: '  return sum;', executable: true },
+          { ln: 7, text: '}', executable: false }
+        ],
+        nodes: [
+          { id: 'N1', label: 'sum = 0, i = 1', x: 270, y: 38, w: 185, h: 38, shape: 'block', lines: [2] },
+          { id: 'D1', label: 'While: i <= n', x: 270, y: 140, w: 195, h: 42, shape: 'decision', lines: [3] },
+          { id: 'BODY', label: 'sum += i; i++', x: 115, y: 245, w: 180, h: 42, shape: 'block', lines: [4] },
+          { id: 'END', label: 'return sum', x: 380, y: 295, w: 175, h: 42, shape: 'terminal', lines: [6] }
+        ],
+        edges: [
+          { id: 'N1_D1', from: 'N1', to: 'D1', label: '', isBranch: false },
+          { id: 'D1_T', from: 'D1', to: 'BODY', label: 'T', isBranch: true, lx: 165, ly: 185 },
+          { id: 'BODY_D1', from: 'BODY', to: 'D1', label: 'loop', isBranch: false, curved: true },
+          { id: 'D1_F', from: 'D1', to: 'END', label: 'F', isBranch: true, lx: 350, ly: 210 }
+        ],
+        paths: [
+          { id: 'P0', name: '0 Iterations (n < 1)', nodes: ['N1', 'D1', 'END'], edges: ['N1_D1', 'D1_F'] },
+          { id: 'P1', name: '1 Iteration (n == 1)', nodes: ['N1', 'D1', 'BODY', 'END'], edges: ['N1_D1', 'D1_T', 'BODY_D1', 'D1_F'] },
+          { id: 'P2', name: 'Multi Iterations (n >= 2)', nodes: ['N1', 'D1', 'BODY', 'END'], edges: ['N1_D1', 'D1_T', 'BODY_D1', 'D1_F'] }
+        ],
+        atomicConditions: [{ id: 'C1', expr: 'i <= n', decision: 'D1' }],
+        mccCombinations: [
+          { id: 'D1_T', label: 'i <= n → True (enter loop)', outcome: true },
+          { id: 'D1_F', label: 'i <= n → False (exit loop)', outcome: false }
+        ],
+        mcdcPairs: [{ cond: 'C1 (i <= n)', pair: ['D1_T', 'D1_F'] }],
+        autoTests: [{ n: 0 }, { n: 1 }, { n: 3 }],
+        execute(args) {
+          const n = Math.min(Math.max(Math.floor(Number(args.n)), -50), 50);
+          let sum = 0, i = 1, iters = 0;
+          const lines = new Set([2, 3, 6]);
+          const nodes = new Set(['N1', 'D1', 'END']);
+          const edges = new Set(['N1_D1', 'D1_F']);
+          const condOutcomes = { C1: false };
+          const mccHits = ['D1_F'];
+          while (i <= n) {
+            iters++;
+            lines.add(4); nodes.add('BODY'); edges.add('D1_T'); edges.add('BODY_D1');
+            condOutcomes.C1 = true;
+            if (!mccHits.includes('D1_T')) mccHits.push('D1_T');
+            sum += i; i++;
+          }
+          return {
+            result: `${sum} (${iters} iters)`, lines: [...lines], nodes: [...nodes], edges: [...edges],
+            pathId: iters === 0 ? 'P0' : iters === 1 ? 'P1' : 'P2',
+            condOutcomes, mccHits
+          };
+        }
+      },
+
+      {
+        id: 'loanApproval',
+        signature: 'approveLoan(score, income, hasCollateral) — MC/DC',
+        description: 'قرار مركب بثلاثة شروط (A && (B || C)): يوضح كيف تختصر تغطية MC/DC الاختبارات من 8 حالات (MCC) إلى 4 حالات فقط.',
+        params: [
+          { name: 'creditScore', type: 'number', default: 720 },
+          { name: 'income', type: 'number', default: 6000 },
+          { name: 'hasCollateral', type: 'boolean', default: false }
+        ],
+        codeLines: [
+          { ln: 1, text: 'function approveLoan(creditScore, income, hasCollateral) {', executable: false },
+          { ln: 2, text: '  if (creditScore >= 700 && (income >= 5000 || hasCollateral))', executable: true },
+          { ln: 3, text: '    return "APPROVED";', executable: true },
+          { ln: 4, text: '  else', executable: false },
+          { ln: 5, text: '    return "REJECTED";', executable: true },
+          { ln: 6, text: '}', executable: false }
+        ],
+        nodes: [
+          { id: 'D1', label: 'D: A && (B || C)', x: 270, y: 45, w: 220, h: 42, shape: 'decision', lines: [2] },
+          { id: 'N_T', label: 'return "APPROVED"', x: 135, y: 175, w: 195, h: 42, shape: 'block', lines: [3] },
+          { id: 'N_F', label: 'return "REJECTED"', x: 405, y: 175, w: 195, h: 42, shape: 'block', lines: [5] },
+          { id: 'END', label: 'end', x: 270, y: 310, w: 170, h: 40, shape: 'terminal', lines: [] }
+        ],
+        edges: [
+          { id: 'D1_T', from: 'D1', to: 'N_T', label: 'T', isBranch: true, lx: 180, ly: 105 },
+          { id: 'D1_F', from: 'D1', to: 'N_F', label: 'F', isBranch: true, lx: 360, ly: 105 },
+          { id: 'NT_END', from: 'N_T', to: 'END', label: '', isBranch: false },
+          { id: 'NF_END', from: 'N_F', to: 'END', label: '', isBranch: false }
+        ],
+        paths: [
+          { id: 'P1', name: 'Path 1 (Approved)', nodes: ['D1', 'N_T', 'END'], edges: ['D1_T', 'NT_END'] },
+          { id: 'P2', name: 'Path 2 (Rejected)', nodes: ['D1', 'N_F', 'END'], edges: ['D1_F', 'NF_END'] }
+        ],
+        atomicConditions: [
+          { id: 'C1', expr: 'creditScore >= 700 (A)', decision: 'D1' },
+          { id: 'C2', expr: 'income >= 5000 (B)', decision: 'D1' },
+          { id: 'C3', expr: 'hasCollateral (C)', decision: 'D1' }
+        ],
+        mccCombinations: [
+          { id: 'TTT', label: 'A=T, B=T, C=T → T', outcome: true },
+          { id: 'TTF', label: 'A=T, B=T, C=F → T', outcome: true },
+          { id: 'TFT', label: 'A=T, B=F, C=T → T', outcome: true },
+          { id: 'TFF', label: 'A=T, B=F, C=F → F', outcome: false },
+          { id: 'FTT', label: 'A=F, B=T, C=T → F', outcome: false },
+          { id: 'FTF', label: 'A=F, B=T, C=F → F', outcome: false },
+          { id: 'FFT', label: 'A=F, B=F, C=T → F', outcome: false },
+          { id: 'FFF', label: 'A=F, B=F, C=F → F', outcome: false }
+        ],
+        mcdcPairs: [
+          { cond: 'A (score>=700)', pair: ['TTF', 'FTF'] },
+          { cond: 'B (income>=5000)', pair: ['TTF', 'TFF'] },
+          { cond: 'C (hasCollateral)', pair: ['TFT', 'TFF'] }
+        ],
+        autoTests: [
+          { creditScore: 720, income: 6000, hasCollateral: false },
+          { creditScore: 720, income: 3000, hasCollateral: true },
+          { creditScore: 720, income: 3000, hasCollateral: false },
+          { creditScore: 650, income: 6000, hasCollateral: false }
+        ],
+        execute(args) {
+          const score = Number(args.creditScore), inc = Number(args.income), col = Boolean(args.hasCollateral);
+          const a = score >= 700, b = inc >= 5000, c = col;
+          const d1 = a && (b || c);
+          const mccKey = (a ? 'T' : 'F') + (b ? 'T' : 'F') + (c ? 'T' : 'F');
+          return {
+            result: d1 ? '"APPROVED"' : '"REJECTED"',
+            lines: d1 ? [2, 3] : [2, 5],
+            nodes: d1 ? ['D1', 'N_T', 'END'] : ['D1', 'N_F', 'END'],
+            edges: d1 ? ['D1_T', 'NT_END'] : ['D1_F', 'NF_END'],
+            pathId: d1 ? 'P1' : 'P2',
+            condOutcomes: { C1: a, C2: b, C3: c },
+            mccHits: [mccKey]
+          };
+        }
+      }
+    ];
+
+    let currentFn = FUNCTIONS[0];
+    let tests = [];
+    let selectedTestIdx = -1;
+
+    const fnSelect = document.getElementById('fnSelect');
+    const inputsContainer = document.getElementById('inputsContainer');
+    const fnDesc = document.getElementById('fnDesc');
+    const badgeComplexity = document.getElementById('badgeComplexity');
+    const badgeLastResult = document.getElementById('badgeLastResult');
+    const cfgSvg = document.getElementById('cfgSvg');
+    const codeBox = document.getElementById('codeBox');
+    const execLinesSummary = document.getElementById('execLinesSummary');
+    const testList = document.getElementById('testList');
+    const metricsContainer = document.getElementById('metricsContainer');
+    const inspectorConditions = document.getElementById('inspectorConditions');
+    const inspectorPaths = document.getElementById('inspectorPaths');
+
+    function initDropdown() {
+      fnSelect.innerHTML = '';
+      FUNCTIONS.forEach(fn => {
+        const opt = document.createElement('option');
+        opt.value = fn.id;
+        opt.textContent = fn.signature;
+        fnSelect.appendChild(opt);
+      });
+    }
+
+    function renderInputs() {
+      inputsContainer.innerHTML = '';
+      currentFn.params.forEach(p => {
+        const wrap = document.createElement('div');
+        wrap.className = 'flex items-center gap-1.5 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5';
+        const lbl = document.createElement('label');
+        lbl.className = 'text-xs font-bold text-slate-600 code-font';
+        lbl.textContent = p.name;
+        lbl.htmlFor = 'param_' + p.name;
+
+        let input;
+        if (p.type === 'boolean') {
+          input = document.createElement('select');
+          input.id = 'param_' + p.name;
+          input.className = 'bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-slate-900 code-font focus:outline-none focus:border-indigo-500';
+          input.innerHTML = `<option value="true">true</option><option value="false">false</option>`;
+          input.value = String(p.default);
+        } else {
+          input = document.createElement('input');
+          input.type = 'number';
+          input.id = 'param_' + p.name;
+          input.value = p.default;
+          input.className = 'w-20 bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-slate-900 code-font focus:outline-none focus:border-indigo-500';
+          input.addEventListener('keydown', e => { if (e.key === 'Enter') addCurrentTest(); });
+        }
+        wrap.appendChild(lbl);
+        wrap.appendChild(input);
+        inputsContainer.appendChild(wrap);
+      });
+
+      fnDesc.textContent = currentFn.description;
+      const N = currentFn.nodes.length;
+      const E = currentFn.edges.length;
+      badgeComplexity.textContent = `V(F) = ${E} - ${N} + 2(1) = ${E - N + 2}`;
+    }
+
+    function getCurrentArgs() {
+      const args = {};
+      currentFn.params.forEach(p => {
+        const el = document.getElementById('param_' + p.name);
+        args[p.name] = p.type === 'boolean' ? (el.value === 'true') : (el.value === '' ? 0 : Number(el.value));
+      });
+      return args;
+    }
+
+    function computeCoverage() {
+      const coveredLines = new Set();
+      const coveredNodes = new Set();
+      const coveredEdges = new Set();
+      const coveredPaths = new Set();
+      const condTrueSet = new Set();
+      const condFalseSet = new Set();
+      const mccHitSet = new Set();
+
+      tests.forEach(t => {
+        t.exec.lines.forEach(l => coveredLines.add(l));
+        t.exec.nodes.forEach(n => coveredNodes.add(n));
+        t.exec.edges.forEach(e => coveredEdges.add(e));
+        if (t.exec.pathId) coveredPaths.add(t.exec.pathId);
+        Object.entries(t.exec.condOutcomes).forEach(([cid, val]) => {
+          if (val === true) condTrueSet.add(cid);
+          if (val === false) condFalseSet.add(cid);
+        });
+        (t.exec.mccHits || []).forEach(k => mccHitSet.add(k));
+      });
+
+      const activeIdx = selectedTestIdx >= 0 && selectedTestIdx < tests.length ? selectedTestIdx : tests.length - 1;
+      const activeExec = activeIdx >= 0 ? tests[activeIdx].exec : null;
+
+      const execLines = currentFn.codeLines.filter(l => l.executable);
+      const stmtHit = execLines.filter(l => coveredLines.has(l.ln)).length;
+
+      const branchEdges = currentFn.edges.filter(e => e.isBranch);
+      const branchHit = branchEdges.filter(e => coveredEdges.has(e.id)).length;
+
+      const feasiblePaths = currentFn.paths.filter(p => !p.infeasible);
+      const pathHit = feasiblePaths.filter(p => coveredPaths.has(p.id)).length;
+
+      const condTotal = currentFn.atomicConditions.length * 2;
+      let condHit = 0;
+      currentFn.atomicConditions.forEach(c => {
+        if (condTrueSet.has(c.id)) condHit++;
+        if (condFalseSet.has(c.id)) condHit++;
+      });
+
+      // Lecture 10 Definition of Condition Coverage: (Part-1) Branch Coverage AND (Part-2) each atomic condition T/F
+      const mcdcHit = currentFn.mcdcPairs.filter(p => p.pair.every(req => mccHitSet.has(req))).length;
+      const mccHit = currentFn.mccCombinations.filter(m => mccHitSet.has(m.id)).length;
+
+      return {
+        coveredLines, coveredNodes, coveredEdges, coveredPaths,
+        condTrueSet, condFalseSet, mccHitSet, activeExec, activeIdx,
+        metrics: [
+          { name: 'Statement Coverage (تغطية التعليمات)', hit: stmtHit, total: execLines.length, color: 'bg-indigo-600' },
+          { name: 'Branch Coverage (تغطية الفروع والقرارات)', hit: branchHit, total: branchEdges.length, color: 'bg-emerald-600' },
+          { name: 'Path Coverage (المسارات القابلة للتنفيذ)', hit: pathHit, total: feasiblePaths.length, color: 'bg-violet-600' },
+          { name: 'Condition Coverage (الشروط الفردية T/F)', hit: condHit, total: condTotal, color: 'bg-sky-600' },
+          { name: 'MC/DC Coverage (تغطية القرار/الشرط المعدّل)', hit: mcdcHit, total: currentFn.mcdcPairs.length, color: 'bg-amber-600' },
+          { name: 'Multiple Condition (MCC - جميع التوافيق)', hit: mccHit, total: currentFn.mccCombinations.length, color: 'bg-rose-600' }
+        ]
+      };
+    }
+
+    function renderCFG(cov) {
+      const ns = 'http://www.w3.org/2000/svg';
+      cfgSvg.innerHTML = '';
+
+      const defs = document.createElementNS(ns, 'defs');
+      const addMarker = (id, color) => {
+        const m = document.createElementNS(ns, 'marker');
+        m.setAttribute('id', id); m.setAttribute('viewBox', '0 0 10 10');
+        m.setAttribute('refX', '8'); m.setAttribute('refY', '5');
+        m.setAttribute('markerWidth', '6'); m.setAttribute('markerHeight', '6');
+        m.setAttribute('orient', 'auto-start-reverse');
+        const p = document.createElementNS(ns, 'path');
+        p.setAttribute('d', 'M 0 1 L 10 5 L 0 9 z'); p.setAttribute('fill', color);
+        m.appendChild(p); defs.appendChild(m);
+      };
+      addMarker('arrow-gray', '#94a3b8');
+      addMarker('arrow-green', '#16a34a');
+      addMarker('arrow-amber', '#d97706');
+      cfgSvg.appendChild(defs);
+
+      const nodeMap = {};
+      currentFn.nodes.forEach(n => { nodeMap[n.id] = n; });
+
+      currentFn.edges.forEach(edge => {
+        const from = nodeMap[edge.from], to = nodeMap[edge.to];
+        const isCovered = cov.coveredEdges.has(edge.id);
+        const isActive = cov.activeExec && cov.activeExec.edges.includes(edge.id);
+        const strokeColor = isActive ? '#d97706' : isCovered ? '#16a34a' : '#cbd5e1';
+        const strokeWidth = isActive ? '3.5' : isCovered ? '3' : '2';
+        const markerId = isActive ? 'url(#arrow-amber)' : isCovered ? 'url(#arrow-green)' : 'url(#arrow-gray)';
+
+        if (edge.curved) {
+          const path = document.createElementNS(ns, 'path');
+          const x1 = from.x - from.w / 2, y1 = from.y, x2 = to.x - to.w / 2, y2 = to.y;
+          path.setAttribute('d', `M ${x1} ${y1} C ${x1 - 75} ${y1}, ${x2 - 75} ${y2}, ${x2 - 4} ${y2}`);
+          path.setAttribute('fill', 'none'); path.setAttribute('stroke', strokeColor);
+          path.setAttribute('stroke-width', strokeWidth); path.setAttribute('marker-end', markerId);
+          path.setAttribute('class', 'cfg-edge');
+          cfgSvg.appendChild(path);
+        } else {
+          const x1 = from.x, y1 = from.y + from.h / 2, x2 = to.x, y2 = to.y - to.h / 2 - 3;
+          const line = document.createElementNS(ns, 'line');
+          line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+          line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+          line.setAttribute('stroke', strokeColor); line.setAttribute('stroke-width', strokeWidth);
+          line.setAttribute('marker-end', markerId); line.setAttribute('class', 'cfg-edge');
+          cfgSvg.appendChild(line);
+
+          if (edge.label) {
+            const lx = edge.lx ?? (x1 + x2) / 2, ly = edge.ly ?? (y1 + y2) / 2;
+            const bgPill = document.createElementNS(ns, 'rect');
+            bgPill.setAttribute('x', lx - 10); bgPill.setAttribute('y', ly - 10);
+            bgPill.setAttribute('width', '20'); bgPill.setAttribute('height', '18'); bgPill.setAttribute('rx', '5');
+            bgPill.setAttribute('fill', isActive ? '#fef3c7' : isCovered ? '#dcfce7' : '#f1f5f9');
+            cfgSvg.appendChild(bgPill);
+
+            const txt = document.createElementNS(ns, 'text');
+            txt.setAttribute('x', lx); txt.setAttribute('y', ly + 3); txt.setAttribute('text-anchor', 'middle');
+            txt.setAttribute('font-size', '12'); txt.setAttribute('font-weight', '800');
+            txt.setAttribute('fill', isActive ? '#b45309' : isCovered ? '#15803d' : '#64748b');
+            txt.textContent = edge.label;
+            cfgSvg.appendChild(txt);
+          }
+        }
+      });
+
+      currentFn.nodes.forEach(node => {
+        const isCovered = cov.coveredNodes.has(node.id);
+        const isActive = cov.activeExec && cov.activeExec.nodes.includes(node.id);
+        const g = document.createElementNS(ns, 'g');
+        g.setAttribute('class', 'cfg-node');
+
+        const rect = document.createElementNS(ns, 'rect');
+        rect.setAttribute('x', node.x - node.w / 2); rect.setAttribute('y', node.y - node.h / 2);
+        rect.setAttribute('width', node.w); rect.setAttribute('height', node.h);
+        rect.setAttribute('rx', node.shape === 'terminal' ? '20' : node.shape === 'decision' ? '12' : '8');
+        rect.setAttribute('fill', isActive ? '#fef3c7' : isCovered ? '#dcfce7' : '#ffffff');
+        rect.setAttribute('stroke', isActive ? '#d97706' : isCovered ? '#16a34a' : '#94a3b8');
+        rect.setAttribute('stroke-width', isActive ? '2.5' : isCovered ? '2' : '1.5');
+        g.appendChild(rect);
+
+        const text = document.createElementNS(ns, 'text');
+        text.setAttribute('x', node.x); text.setAttribute('y', node.y + 4);
+        text.setAttribute('text-anchor', 'middle'); text.setAttribute('font-size', '12');
+        text.setAttribute('font-weight', '600'); text.setAttribute('font-family', 'Fira Code, monospace');
+        text.setAttribute('fill', isActive ? '#78350f' : isCovered ? '#14532d' : '#334155');
+        text.textContent = node.label;
+        g.appendChild(text);
+        cfgSvg.appendChild(g);
+      });
+    }
+
+    function renderCode(cov) {
+      codeBox.innerHTML = '';
+      currentFn.codeLines.forEach(line => {
+        const row = document.createElement('div');
+        const isCov = cov.coveredLines.has(line.ln);
+        const isAct = cov.activeExec && cov.activeExec.lines.includes(line.ln);
+        let bgClass = isAct ? 'bg-amber-500/25 border-l-4 border-amber-400'
+                    : isCov ? 'bg-emerald-500/20 border-l-4 border-emerald-400'
+                    : 'border-l-4 border-transparent ' + (line.executable ? '' : 'opacity-70');
+        row.className = `flex items-center px-2.5 py-0.5 rounded-r transition-colors ${bgClass}`;
+        row.innerHTML = `<span class="w-7 text-right pr-3 select-none text-slate-500 text-xs">${line.ln}</span><pre class="flex-1 whitespace-pre text-slate-100">${line.text}</pre>`;
+        codeBox.appendChild(row);
+      });
+      const execTotal = currentFn.codeLines.filter(l => l.executable).length;
+      execLinesSummary.textContent = `${cov.coveredLines.size} / ${execTotal} أسطر منفذة`;
+    }
+
+    function renderTestList(cov) {
+      if (tests.length === 0) {
+        testList.innerHTML = `<span class="text-xs text-slate-400 font-sans">لا توجد اختبارات بعد — أضف أول حالة اختبار أعلاه.</span>`;
+        badgeLastResult.classList.add('hidden');
+        return;
+      }
+      testList.innerHTML = '';
+      tests.forEach((t, idx) => {
+        const isSel = idx === cov.activeIdx;
+        const chip = document.createElement('div');
+        chip.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs code-font font-semibold cursor-pointer border transition ${
+          isSel ? 'bg-amber-100 border-amber-400 text-amber-950 shadow-sm' : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
+        }`;
+        const label = document.createElement('span');
+        label.textContent = `T${idx + 1}(${Object.values(t.args).join(', ')}) → ${t.exec.result}`;
+        label.onclick = () => { selectedTestIdx = idx; updateUI(); };
+        const del = document.createElement('button');
+        del.type = 'button'; del.className = 'text-slate-400 hover:text-rose-600 font-bold pl-1'; del.textContent = '×';
+        del.onclick = e => { e.stopPropagation(); tests.splice(idx, 1); selectedTestIdx = tests.length - 1; updateUI(); };
+        chip.appendChild(label); chip.appendChild(del); testList.appendChild(chip);
+      });
+      if (cov.activeExec) {
+        badgeLastResult.classList.remove('hidden');
+        badgeLastResult.textContent = `ناتج T${cov.activeIdx + 1}: ${cov.activeExec.result} (${cov.activeExec.pathId})`;
+      }
+    }
+
+    function renderMetrics(cov) {
+      metricsContainer.innerHTML = '';
+      cov.metrics.forEach(m => {
+        const pct = m.total === 0 ? 100 : Math.round((m.hit / m.total) * 100);
+        const item = document.createElement('div');
+        item.className = 'space-y-1';
+        item.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span class="text-slate-700">${m.name}</span>
+            <span class="${pct === 100 ? 'text-emerald-600' : 'text-slate-800'} code-font">${pct}% (${m.hit}/${m.total})</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
+            <div class="h-full rounded-full transition-all duration-300 ${pct === 100 ? 'bg-emerald-500' : m.color}" style="width:${pct}%"></div>
+          </div>
+        `;
+        metricsContainer.appendChild(item);
+      });
+    }
+
+    function renderInspectors(cov) {
+      inspectorConditions.innerHTML = `<div class="font-bold text-slate-700">1. الشروط الذرية (Atomic Conditions):</div>`;
+      currentFn.atomicConditions.forEach(c => {
+        const hasT = cov.condTrueSet.has(c.id), hasF = cov.condFalseSet.has(c.id);
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200';
+        row.innerHTML = `<span class="code-font font-semibold text-slate-800" dir="ltr">${c.id}: ${c.expr}</span>
+          <div class="flex gap-1.5 code-font font-bold text-[11px]">
+            <span class="px-2 py-0.5 rounded ${hasT ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-slate-200 text-slate-400'}">T ${hasT ? '✓' : '·'}</span>
+            <span class="px-2 py-0.5 rounded ${hasF ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-slate-200 text-slate-400'}">F ${hasF ? '✓' : '·'}</span>
+          </div>`;
+        inspectorConditions.appendChild(row);
+      });
+
+      const h2 = document.createElement('div');
+      h2.className = 'font-bold text-slate-700 mt-2';
+      h2.textContent = '2. توافيق الشروط المتعددة (MCC):';
+      inspectorConditions.appendChild(h2);
+
+      currentFn.mccCombinations.forEach(m => {
+        const hit = cov.mccHitSet.has(m.id);
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between px-2.5 py-1.5 rounded-lg border ${hit ? 'bg-emerald-50/80 border-emerald-300 text-emerald-950' : 'bg-slate-50 border-slate-200 text-slate-500'}`;
+        row.innerHTML = `<span class="code-font font-medium" dir="ltr">${m.label}</span><span class="font-bold">${hit ? 'مُغطى ✓' : 'غير مُغطى'}</span>`;
+        inspectorConditions.appendChild(row);
+      });
+
+      inspectorPaths.innerHTML = '';
+      currentFn.paths.forEach(p => {
+        const hit = cov.coveredPaths.has(p.id);
+        const row = document.createElement('div');
+        row.className = `p-2.5 rounded-xl border ${
+          p.infeasible ? 'bg-rose-50 border-rose-300 text-rose-900'
+          : hit ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-slate-50 border-slate-200 text-slate-600'
+        }`;
+        row.innerHTML = `<div class="flex items-center justify-between font-bold mb-1"><span>${p.name}</span><span>${p.infeasible ? 'مستحيل ✗' : hit ? 'مُنفّذ ✓' : 'لم يُنفّذ'}</span></div>
+          <div class="code-font text-[11px] opacity-80" dir="ltr">${p.nodes.join(' → ')}</div>`;
+        inspectorPaths.appendChild(row);
+      });
+    }
+
+    function updateUI() {
+      const cov = computeCoverage();
+      renderCFG(cov); renderCode(cov); renderTestList(cov); renderMetrics(cov); renderInspectors(cov);
+    }
+
+    function addCurrentTest() {
+      const args = getCurrentArgs();
+      tests.push({ args, exec: currentFn.execute(args) });
+      selectedTestIdx = tests.length - 1;
+      updateUI();
+    }
+
+    fnSelect.addEventListener('change', () => {
+      const found = FUNCTIONS.find(f => f.id === fnSelect.value);
+      if (!found) return;
+      currentFn = found; tests = []; selectedTestIdx = -1;
+      renderInputs(); updateUI();
+    });
+    document.getElementById('btnAddTest').addEventListener('click', addCurrentTest);
+    document.getElementById('btnReset').addEventListener('click', () => { tests = []; selectedTestIdx = -1; updateUI(); showToast('تمت إعادة ضبط الاختبارات'); });
+    document.getElementById('btnAuto100').addEventListener('click', () => {
+      tests = currentFn.autoTests.map(args => ({ args, exec: currentFn.execute(args) }));
+      selectedTestIdx = tests.length - 1; updateUI();
+      showToast(`تمت إضافة ${tests.length} حالات اختبار لتحقيق 100% تغطية`);
+    });
+    document.getElementById('btnStepDemo').addEventListener('click', () => {
+      currentFn.params.forEach(p => {
+        const el = document.getElementById('param_' + p.name);
+        if (p.type === 'boolean') el.value = String(Math.random() > 0.5);
+        else {
+          const pool = [-5, -2, -1, 0, 1, 2, 5, 35, 40, 65, 90, 650, 750, 3000, 6000];
+          el.value = pool[Math.floor(Math.random() * pool.length)];
+        }
+      });
+      addCurrentTest();
+    });
+    document.querySelectorAll('.subtab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.subtab-btn').forEach(b => { b.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm'); b.classList.add('text-slate-600'); });
+        btn.classList.add('bg-white', 'text-indigo-700', 'shadow-sm'); btn.classList.remove('text-slate-600');
+        inspectorConditions.classList.toggle('hidden', btn.dataset.subtab !== 'conditions');
+        inspectorPaths.classList.toggle('hidden', btn.dataset.subtab !== 'paths');
+      });
+    });
+
+    /* ============================================================================
+       4. TAB 4: CYCLOMATIC COMPLEXITY & CK/MI CODE HEALTH AUDITOR
+       ============================================================================ */
+    function updateCC() {
+      const e = Number(document.getElementById('ccE').value) || 0;
+      const n = Number(document.getElementById('ccN').value) || 1;
+      const p = Number(document.getElementById('ccP').value) || 1;
+      const v = e - n + 2 * p;
+      const card = document.getElementById('ccResultCard');
+
+      if (v <= 10) {
+        card.className = 'md:col-span-5 p-4 rounded-2xl border-2 bg-emerald-50 border-emerald-300 text-emerald-950 text-xs space-y-1';
+        card.innerHTML = `<div class="text-lg font-extrabold code-font">V(F) = ${v} ✅ (ممتاز / منخفض المخاطرة)</div>
+          <p>التعقيد أقل من أو يساوي 10 (موصى به في المشاريع العامة ومعايير CMU SEI). الحد الأدنى لحالات الاختبار لتغطية المسارات الأساسية هو <strong>${Math.max(v, 1)}</strong>.</p>`;
+      } else if (v <= 20) {
+        card.className = 'md:col-span-5 p-4 rounded-2xl border-2 bg-amber-50 border-amber-300 text-amber-950 text-xs space-y-1';
+        card.innerHTML = `<div class="text-lg font-extrabold code-font">V(F) = ${v} ⚠️ (تعقيد متوسط)</div>
+          <p>تجاوز العتبة المثالية (10). يُنصح بمراقبة نمو الدالة وتبسيط الشروط المتداخلة.</p>`;
+      } else {
+        card.className = 'md:col-span-5 p-4 rounded-2xl border-2 bg-rose-50 border-rose-300 text-rose-950 text-xs space-y-1';
+        card.innerHTML = `<div class="text-lg font-extrabold code-font">V(F) = ${v} ❌ (عالي المخاطرة / عرضة للأخطاء!)</div>
+          <p>تجاوز 20! الكود معقد جداً وصعب الاختبار والصيانة. يجب تقسيم الدالة فوراً (Refactoring).</p>`;
+      }
+    }
+
+    function setCCPreset(e, n, p) {
+      document.getElementById('ccE').value = e;
+      document.getElementById('ccN').value = n;
+      document.getElementById('ccP').value = p;
+      updateCC();
+    }
+
+    ['ccE', 'ccN', 'ccP'].forEach(id => document.getElementById(id).addEventListener('input', updateCC));
+
+    // CK Suite + MI Interactive Health Sliders
+    const HEALTH_METRICS = [
+      { id: 'WMC', label: 'WMC (مجموع تعقيدات الدوال)', min: 1, max: 40, step: 1, def: 12, maxOk: 20, unit: '', hint: '≤ 20' },
+      { id: 'DIT', label: 'DIT (عمق شجرة الوراثة)', min: 0, max: 12, step: 1, def: 3, maxOk: 6, unit: '', hint: '≤ 6' },
+      { id: 'NOC', label: 'NOC (عدد الكلاسات الأبناء المباشرة)', min: 0, max: 12, step: 1, def: 2, maxOk: 6, unit: '', hint: '≤ 6' },
+      { id: 'CBO', label: 'CBO (الاقتران بين الكلاسات)', min: 0, max: 25, step: 1, def: 6, maxOk: 10, unit: '', hint: '≤ 10' },
+      { id: 'RFC', label: 'RFC (عدد الدوال المستجابة)', min: 5, max: 150, step: 5, def: 45, maxOk: 100, unit: '', hint: '≤ 100' },
+      { id: 'LCOM', label: 'LCOM (ضعف التماسك - NASA ≤ 0.3)', min: 0, max: 1, step: 0.05, def: 0.25, maxOk: 0.5, nasaOk: 0.3, unit: '', hint: '≤ 0.3 (NASA) / ≤ 0.5' },
+      { id: 'MI', label: 'MI (مؤشر قابلية الصيانة 0–100)', min: 10, max: 100, step: 1, def: 82, minOk: 70, unit: '', hint: '≥ 70–80' },
+      { id: 'CD', label: 'Comment Density (كثافة التعليقات)', min: 0, max: 50, step: 1, def: 18, minRange: 10, maxRange: 25, unit: '%', hint: '10%–25%' }
+    ];
+
+    let healthValues = {};
+
+    function initHealthSliders() {
+      const box = document.getElementById('healthSliders');
+      box.innerHTML = '';
+      HEALTH_METRICS.forEach(m => {
+        healthValues[m.id] = m.def;
+        const wrap = document.createElement('div');
+        wrap.className = 'p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5';
+        wrap.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-bold text-slate-800">${m.label}</span>
+            <span id="hval_${m.id}" class="code-font font-extrabold text-indigo-700">${m.def}${m.unit}</span>
+          </div>
+          <input type="range" id="hrng_${m.id}" min="${m.min}" max="${m.max}" step="${m.step}" value="${m.def}" class="w-full accent-indigo-600" />
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-slate-500 code-font">الحد: ${m.hint}</span>
+            <span id="hstat_${m.id}" class="font-bold"></span>
+          </div>
+        `;
+        box.appendChild(wrap);
+        document.getElementById('hrng_' + m.id).addEventListener('input', e => {
+          healthValues[m.id] = Number(e.target.value);
+          evaluateHealth();
+        });
+      });
+      evaluateHealth();
+    }
+
+    function evaluateHealth() {
+      let issues = [];
+      HEALTH_METRICS.forEach(m => {
+        const val = healthValues[m.id];
+        document.getElementById('hval_' + m.id).textContent = `${val}${m.unit}`;
+        const st = document.getElementById('hstat_' + m.id);
+
+        let ok = true, warn = false;
+        if (m.id === 'MI') {
+          if (val >= 85) { st.textContent = 'ممتاز ✓'; st.className = 'font-bold text-emerald-700'; }
+          else if (val >= 65) { st.textContent = 'متوسط ~'; st.className = 'font-bold text-amber-700'; warn = true; }
+          else { st.textContent = val < 50 ? 'سباغيتي ✗' : 'ضعيف ✗'; st.className = 'font-bold text-rose-700'; ok = false; }
+        } else if (m.id === 'CD') {
+          if (val >= 10 && val <= 25) { st.textContent = 'مثالي ✓'; st.className = 'font-bold text-emerald-700'; }
+          else { st.textContent = 'خارج النطاق !'; st.className = 'font-bold text-amber-700'; warn = true; }
+        } else if (m.id === 'LCOM') {
+          if (val <= 0.3) { st.textContent = 'ممتاز (NASA) ✓'; st.className = 'font-bold text-emerald-700'; }
+          else if (val <= 0.5) { st.textContent = 'مقبول (Li&Henry)'; st.className = 'font-bold text-amber-700'; warn = true; }
+          else { st.textContent = 'تماسك ضعيف ✗'; st.className = 'font-bold text-rose-700'; ok = false; }
+        } else {
+          if (val <= m.maxOk) { st.textContent = 'ضمن الحد ✓'; st.className = 'font-bold text-emerald-700'; }
+          else { st.textContent = 'تجاوز الحد ✗'; st.className = 'font-bold text-rose-700'; ok = false; }
+        }
+        if (!ok) issues.push(`${m.id}=${val}${m.unit}`);
+      });
+
+      const verdict = document.getElementById('healthVerdict');
+      if (issues.length === 0) {
+        verdict.className = 'p-4 rounded-2xl border-2 bg-emerald-50 border-emerald-300 text-emerald-950 text-xs space-y-1';
+        verdict.innerHTML = `<div class="font-extrabold text-sm">✅ جودة الكود ممتازة وقابلية الصيانة عالية</div>
+          <p>جميع مقاييس Chidamber-Kemerer ومؤشر قابلية الصيانة ضمن الحدود القياسية الموصى بها.</p>`;
+      } else {
+        verdict.className = 'p-4 rounded-2xl border-2 bg-rose-50 border-rose-300 text-rose-950 text-xs space-y-1';
+        verdict.innerHTML = `<div class="font-extrabold text-sm">⚠️ تحذير: الكود يحتاج إعادة هيكلة (Refactoring)</div>
+          <p>المقاييس التي تجاوزت العتبات الآمنة: <span class="code-font font-bold">${issues.join(' , ')}</span>. استمرار هذه القيم يرفع احتمالية الأخطاء وتكلفة الصيانة.</p>`;
+      }
+    }
+
+    document.getElementById('btnResetHealth').addEventListener('click', () => {
+      HEALTH_METRICS.forEach(m => {
+        healthValues[m.id] = m.def;
+        document.getElementById('hrng_' + m.id).value = m.def;
+      });
+      evaluateHealth();
+      showToast('تمت استعادة القيم المثالية');
+    });
+
+    /* ============================================================================
+       5. TAB 5: COMPREHENSIVE LECTURE 10 QUIZ
+       ============================================================================ */
+    const QUIZ_QUESTIONS = [
+      {
+        q: '1. أيٌّ مما يلي يُعد مثالاً على Automated Test Oracle يقارن مخرجات الإصدار الجديد بمخرجات سابقة صحيحة (Baseline)؟',
+        options: ['Manual Oracle', 'Regression Oracle', 'Usability Oracle'],
+        correct: 1,
+        explain: 'Regression Oracle يقارن المخرجات الجديدة مع خط الأساس (Baseline) لاكتشاف أي تراجع بعد التعديل.'
+      },
+      {
+        q: '2. في الدالة assignAbsolute(x) التي تحتوي على if (x < 0) x = -x; بدون else، ماذا يحقق الاختبار T = {-1}؟',
+        options: [
+          '100% Statement Coverage و 100% Branch Coverage.',
+          '100% Statement Coverage فقط، ولا يحقق 100% Branch Coverage.',
+          'لا يحقق أياً منهما.'
+        ],
+        correct: 1,
+        explain: 'لأن x=-1 تنفذ كل الأسطر المكتوبة (Statement 100%)، لكن حافة False الفارغة لم تُجتَز (Branch 50% فقط).'
+      },
+      {
+        q: '3. لماذا يُعد المسار <ABCEFG> في مثال checkScore(score) (حيث B: score<45 و E: score>80) مساراً مستحيلاً (Infeasible Path)؟',
+        options: [
+          'لأنه لا يمكن لقيمة score واحدة أن تكون أقل من 45 وأكبر من 80 في آنٍ واحد.',
+          'لأن الكود يحتوي على حلقة لا نهائية.',
+          'لأن لغة البرمجة لا تدعم جملتي if متتاليتين.'
+        ],
+        correct: 0,
+        explain: 'المسار المستحيل (Infeasible Path) هو مسار موجود نظرياً في رسم الـ CFG لكن لا توجد أي مدخلات تحقق شروطه مجتمعة.'
+      },
+      {
+        q: '4. إذا كان مخطط CFG لدالة يحتوي على 9 حواف (e=9) و 8 عقد (n=8) وعقدة خروج واحدة (p=1)، فما قيمة التعقيد الدوري V(F)؟',
+        options: ['V(F) = 2', 'V(F) = 3', 'V(F) = 4'],
+        correct: 1,
+        explain: 'بتطبيق القانون V(F) = e - n + 2p = 9 - 8 + 2(1) = 3 مسارات مستقلة.'
+      },
+      {
+        q: '5. في الشرط المركب if (x < 0 || y < x)، ما هو عدد حالات الاختبار المطلوبة كحد أدنى لتحقيق Multiple Condition Coverage (MCC)؟',
+        options: ['حالتان (2)', '4 حالات (2² = 4: TT, TF, FT, FF)', '8 حالات (2³)'],
+        correct: 1,
+        explain: 'MCC تتطلب تجربة جميع التوافيق الممكنة 2ⁿ للحدود المنطقية؛ وبما أن لدينا حدين منطقيين نحتاج 4 توافيق.'
+      },
+      {
+        q: '6. أيٌّ من مقاييس Chidamber-Kemerer (CK) يقيس عدد الكلاسات المستقلة التي يعتمد عليها الكلاس (الاقتران) وحدّه الموصى به ≤ 10؟',
+        options: ['DIT (Depth of Inheritance Tree)', 'CBO (Coupling Between Objects)', 'LCOM (Lack of Cohesion of Methods)'],
+        correct: 1,
+        explain: 'CBO يقيس Coupling Between Objects (الاقتران) والحد الأقصى الموصى به هو 10.'
+      },
+      {
+        q: '7. إذا كان مؤشر قابلية الصيانة (Maintainability Index - MI) لوحدة برمجية يساوي 42، فماذا يعني ذلك؟',
+        options: [
+          'قابلية صيانة ممتازة (85–100).',
+          'قابلية صيانة متوسطة ومقبولة (65–84).',
+          'قابلية صيانة سيئة جداً (< 50) وخطر عالٍ لوجود كود سباغيتي يتطلب Refactoring.'
+        ],
+        correct: 2,
+        explain: 'أقل من 65 يعني صيانة ضعيفة، وأقل من 50 يعني Very Poor / Spaghetti Code ويجب إعادة هيكلته.'
+      }
+    ];
+
+    let quizAnswers = {};
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = '';
+      let score = 0;
+
+      QUIZ_QUESTIONS.forEach((item, idx) => {
+        const chosen = quizAnswers[idx];
+        const answered = chosen !== undefined;
+        if (answered && chosen === item.correct) score++;
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between space-y-3';
+        card.innerHTML = `<div class="text-xs sm:text-sm font-extrabold text-slate-900 leading-relaxed">${item.q}</div>`;
+
+        const optsWrap = document.createElement('div');
+        optsWrap.className = 'space-y-2';
+        item.options.forEach((optText, oIdx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          let style = 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300';
+          if (answered) {
+            if (oIdx === item.correct) style = 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold';
+            else if (oIdx === chosen) style = 'bg-rose-50 border-rose-400 text-rose-900';
+            else style = 'bg-slate-50 border-slate-200 text-slate-400';
+          }
+          btn.className = `w-full text-right px-3 py-2 rounded-xl border text-xs transition ${style}`;
+          btn.textContent = optText;
+          btn.onclick = () => { quizAnswers[idx] = oIdx; renderQuiz(); };
+          optsWrap.appendChild(btn);
+        });
+        card.appendChild(optsWrap);
+
+        if (answered) {
+          const ok = chosen === item.correct;
+          const fb = document.createElement('div');
+          fb.className = `p-2.5 rounded-xl text-xs leading-relaxed ${ok ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}`;
+          fb.innerHTML = `<strong>${ok ? '✓ إجابة صحيحة:' : '✗ إجابة غير دقيقة:'}</strong> ${item.explain}`;
+          card.appendChild(fb);
+        }
+        container.appendChild(card);
+      });
+
+      document.getElementById('quizScoreText').textContent = `Score: ${score} / ${QUIZ_QUESTIONS.length}`;
+      document.getElementById('quizBadge').textContent = `${score}/${QUIZ_QUESTIONS.length}`;
+    }
+
+    document.getElementById('btnResetQuiz').addEventListener('click', () => {
+      quizAnswers = {}; renderQuiz(); showToast('تمت إعادة ضبط الاختبار');
+    });
+
+    /* ============================================================================
+       6. BOOT APPLICATION
+       ============================================================================ */
+    window.onload = function () {
+      selectBoxType('white');
+      renderOracles('all');
+      updateExplosionCalc();
+      initDropdown();
+      renderInputs();
+      updateUI();
+      updateCC();
+      initHealthSliders();
+      renderQuiz();
+    };
+  </script>
+</body>
+</html>

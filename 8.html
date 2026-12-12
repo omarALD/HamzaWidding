@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مختبر المحاضرة 8: Package, Component & Deployment Diagrams</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .code-font {
+      font-family: 'Fira Code', monospace;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    .svg-smooth {
+      transition: all 0.28s ease;
+    }
+    .tab-panel {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-extrabold text-sm shadow-sm code-font">L8</span>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">UML Architecture Studio — Lecture 8</h1>
+          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">CMPS 310 • Software Engineering</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">شرح تفاعلي مبسط لمخططات الحزم (Package)، المكونات (Component)، والنشر (Deployment) مع محاكيات لحظية واختبار فهم.</p>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200" aria-label="أقسام المحاضرة">
+        <button type="button" data-tab="overview" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-indigo-700 shadow-sm">
+          1. الخريطة العامة
+        </button>
+        <button type="button" data-tab="package" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900">
+          2. Package
+        </button>
+        <button type="button" data-tab="component" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900">
+          3. Component
+        </button>
+        <button type="button" data-tab="deployment" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900">
+          4. Deployment
+        </button>
+        <button type="button" data-tab="quiz" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900 flex items-center gap-1">
+          <span>5. اختبر فهمك</span>
+          <span id="quizBadge" class="px-1.5 py-0.2 rounded-md bg-emerald-100 text-emerald-700 text-[10px] code-font">0/6</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- ============================================================
+         TAB 1: OVERVIEW (UML MAP & DIVIDE AND CONQUER)
+         ============================================================ -->
+    <section id="tab-overview" class="tab-panel space-y-5">
+      <!-- Intro Banner -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">مبدأ فرّق تسُد (Divide & Conquer)</span>
+            <h2 class="text-lg font-extrabold text-slate-900">لماذا نحتاج مخططات المحاضرة الثامنة؟</h2>
+            <p class="text-sm text-slate-600 leading-relaxed max-w-3xl">
+              في الأنظمة الضخمة التي تضم مئات الكلاسات، يصبح مخطط الفئات (Class Diagram) معقداً جداً. لذلك نقسم النظام إلى وحدات أعلى مستوى:
+              <strong class="text-indigo-700">حزم (Packages)</strong> للتنظيم المنطقي وقت التطوير،
+              <strong class="text-emerald-700">مكونات (Components)</strong> كوحدات برمجية فيزيائية وقت التشغيل،
+              و<strong class="text-amber-700">عُقد نشر (Deployment Nodes)</strong> لتوزيع تلك البرمجيات على الأجهزة والخوادم الحقيقية.
+            </p>
+          </div>
+          <button type="button" onclick="switchTab('package')" class="shrink-0 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+            ابدأ بمختبر Package ←
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive 3-Level Bridge: Development vs Runtime vs Hardware -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border-2 border-indigo-200 p-4 shadow-sm hover:shadow-md transition cursor-pointer" onclick="switchTab('package')">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-extrabold code-font">Package Diagram</span>
+            <span class="text-xs font-bold text-slate-400">Development Time</span>
+          </div>
+          <h3 class="text-base font-extrabold text-slate-900 mb-1">1. التنظيم المفاهيمي (Conceptual)</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-3">يجمّع الكلاسات المترابطة داخل مجلدات (Namespaces) مثل <span class="code-font font-semibold">java.util</span> لتنظيم الكود ومنع تضارب الأسماء.</p>
+          <div class="text-[11px] font-bold text-indigo-600 bg-indigo-50/70 px-3 py-1.5 rounded-xl">الرمز: مجلد بلسان (Tabbed Folder) + أسهم منقطة</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border-2 border-emerald-200 p-4 shadow-sm hover:shadow-md transition cursor-pointer" onclick="switchTab('component')">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-extrabold code-font">Component Diagram</span>
+            <span class="text-xs font-bold text-slate-400">Run Time (SW)</span>
+          </div>
+          <h3 class="text-base font-extrabold text-slate-900 mb-1">2. التغليف الفيزيائي (Physical SW)</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-3">يمثل وحدات برمجية مستقلة وقابلة للاستبدال تتفاعل عبر واجهات مقدمة (Provided) ومطلوبة (Required).</p>
+          <div class="text-[11px] font-bold text-emerald-700 bg-emerald-50/70 px-3 py-1.5 rounded-xl">الرمز: مستطيل «component» + كرة ومقبس (Ball & Socket)</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border-2 border-amber-200 p-4 shadow-sm hover:shadow-md transition cursor-pointer" onclick="switchTab('deployment')">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 text-xs font-extrabold code-font">Deployment Diagram</span>
+            <span class="text-xs font-bold text-slate-400">Run Time (HW)</span>
+          </div>
+          <h3 class="text-base font-extrabold text-slate-900 mb-1">3. التوزيع على العتاد (Hardware)</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-3">يوضح أين تعمل الملفات التنفيذية (Artifacts) على الأجهزة والخوادم (Nodes) وكيف تتصل ببعضها عبر الشبكة.</p>
+          <div class="text-[11px] font-bold text-amber-800 bg-amber-50/70 px-3 py-1.5 rounded-xl">الرمز: مكعب 3D (Node) + «artifact» + خطوط اتصال</div>
+        </div>
+      </div>
+
+      <!-- Interactive UML 10 Diagrams Classifier -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">خريطة مخططات UML العشرة (اضغط على أي مخطط لاستكشافه)</h2>
+            <p class="text-xs text-slate-500">في المحاضرة 8 نكمل المخططات البنيوية (Structural Diagrams) الثلاثة الأخيرة.</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">بنيوية (Structural): 5</span>
+            <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">سلوكية (Behavioral): 5</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Structural Column -->
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
+              <div class="text-xs font-extrabold text-indigo-700 mb-2">Structural Diagrams (البنيوية - الثابتة)</div>
+              <div id="structuralList" class="space-y-1.5"></div>
+            </div>
+            <!-- Behavioral Column -->
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
+              <div class="text-xs font-extrabold text-rose-700 mb-2">Behavioral Diagrams (السلوكية - الديناميكية)</div>
+              <div id="behavioralList" class="space-y-1.5"></div>
+            </div>
+          </div>
+
+          <!-- Detail Inspector -->
+          <div id="umlDetailCard" class="lg:col-span-5 bg-slate-900 text-slate-100 rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <span id="umlDetailType" class="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 text-[11px] font-bold mb-2">Structural Diagram</span>
+              <h3 id="umlDetailTitle" class="text-lg font-extrabold text-white code-font mb-2">Package Diagram</h3>
+              <p id="umlDetailDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+              <span class="text-slate-400">موقعه في المنهج:</span>
+              <span id="umlDetailLec" class="font-bold text-emerald-400">Lecture 8</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 2: PACKAGE DIAGRAMS LAB
+         ============================================================ -->
+    <section id="tab-package" class="tab-panel hidden space-y-5">
+      <!-- Top Lab 2A: 3 Equivalent Nesting Notations -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+              <span>1. التداخل الهرمي (3 طرق متكافئة تماماً)</span>
+            </h2>
+            <div class="flex gap-1 bg-slate-100 p-1 rounded-xl text-[11px] font-bold">
+              <button type="button" data-nest="nested" class="nest-btn px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-sm">تداخل المجلدات</button>
+              <button type="button" data-nest="qualified" class="nest-btn px-2.5 py-1 rounded-lg text-slate-600">الاسم الكامل (::)</button>
+              <button type="button" data-nest="circle" class="nest-btn px-2.5 py-1 rounded-lg text-slate-600">رمز الاحتواء (⊕)</button>
+            </div>
+          </div>
+
+          <div class="flex-1 bg-slate-50 rounded-xl border border-slate-100 p-3 flex items-center justify-center min-h-[250px]">
+            <svg id="nestSvg" class="w-full h-auto max-h-[260px]" viewBox="0 0 460 240" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+
+          <div id="nestExplain" class="mt-3 p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs text-slate-700 leading-relaxed">
+          </div>
+        </div>
+
+        <!-- Top Lab 2B: Package Membership & Namespace Rules -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2 mb-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <span>2. قواعد مجال الأسماء (Namespace & Membership)</span>
+            </h2>
+            <p class="text-xs text-slate-600 mb-3 leading-relaxed">
+              كل حزمة تشكّل <strong class="text-slate-900">Namespace</strong> خاصاً بها (الأسماء فريدة داخل الحزمة الواحدة). اضغط على أي كلاس لمعرفة كيف يصل للكلاسات الأخرى:
+            </p>
+
+            <!-- Interactive Namespace Diagram -->
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3" dir="ltr">
+              <div class="border-2 border-indigo-300 bg-indigo-50/40 rounded-xl p-3">
+                <div class="text-xs font-extrabold text-indigo-700 code-font mb-2">Package p (Outer)</div>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" onclick="selectNsClass('B')" class="ns-card p-2 rounded-lg bg-white border border-slate-300 text-center text-xs font-bold code-font hover:border-indigo-500 transition">Class B</button>
+                  <div class="border-2 border-emerald-300 bg-emerald-50/50 rounded-lg p-2 col-span-1">
+                    <div class="text-[11px] font-bold text-emerald-700 code-font mb-1">Package q</div>
+                    <button type="button" onclick="selectNsClass('E')" class="ns-card w-full p-1.5 rounded bg-white border border-emerald-300 text-xs font-bold code-font hover:border-emerald-600 transition">Class E</button>
+                  </div>
+                  <div class="border-2 border-amber-300 bg-amber-50/50 rounded-lg p-2 col-span-1">
+                    <div class="text-[11px] font-bold text-amber-800 code-font mb-1">Package r</div>
+                    <button type="button" onclick="selectNsClass('C')" class="ns-card w-full p-1.5 rounded bg-white border border-amber-300 text-xs font-bold code-font hover:border-amber-600 transition">Class C</button>
+                  </div>
+                </div>
+                <div class="mt-2 border-2 border-sky-300 bg-sky-50/50 rounded-lg p-2">
+                  <div class="text-[11px] font-bold text-sky-700 code-font mb-1">Package s (Inside p)</div>
+                  <div class="flex gap-2">
+                    <button type="button" onclick="selectNsClass('A')" class="ns-card flex-1 p-1.5 rounded bg-white border-2 border-sky-500 text-xs font-bold code-font">Class A (foo: ??)</button>
+                    <button type="button" onclick="selectNsClass('D')" class="ns-card flex-1 p-1.5 rounded bg-white border border-sky-300 text-xs font-bold code-font">Class D</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="nsOutput" class="mt-3 p-3 rounded-xl bg-slate-900 text-slate-100 text-xs leading-relaxed">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Lab 2C: INTERACTIVE «import» vs «access» TRANSITIVITY SIMULATOR -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold mb-1">موضع سؤال اختبار مضمون!</span>
+            <h2 class="text-base font-extrabold text-slate-900">3. محاكي التعدّي التفاعلي: «import» (Public) مقابل «access» (Private)</h2>
+            <p class="text-xs text-slate-500">اضغط على أزرار السهمين أدناه لتبديل كل علاقة بين <span class="code-font font-bold text-emerald-700">«import»</span> و <span class="code-font font-bold text-amber-700">«access»</span> وشاهد فوراً هل تستطيع الحزمة <span class="code-font font-bold">webShop (X)</span> الوصول إلى عناصر <span class="code-font font-bold">types (Z)</span> أم لا!</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnToggleLink1" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold code-font transition">
+              Link 1 (X→Y): «import»
+            </button>
+            <button type="button" id="btnToggleLink2" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold code-font transition">
+              Link 2 (Y→Z): «import»
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <!-- Interactive SVG Chain -->
+          <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-3">
+            <svg id="importSvg" class="w-full h-auto max-h-[250px]" viewBox="0 0 600 220" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+
+          <!-- Live Result Panel -->
+          <div class="lg:col-span-5 space-y-3">
+            <div id="importResultBox" class="p-4 rounded-2xl border-2 transition">
+              <!-- Dynamically updated -->
+            </div>
+
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 text-xs space-y-1.5">
+              <div class="font-extrabold text-slate-800">القاعدة الذهبية للحفظ السريع:</div>
+              <p class="text-slate-600"><span class="code-font font-bold text-emerald-700">«import»</span> = استيراد <strong>عام (Public)</strong> و<strong>متعدٍّ (Transitive)</strong>؛ أي ينقل العناصر عبر الحزمة الوسيطة.</p>
+              <p class="text-slate-600"><span class="code-font font-bold text-amber-700">«access»</span> = استيراد <strong>خاص (Private)</strong> و<strong>غير متعدٍّ (Non-transitive)</strong>؛ يمنع الحزمة الخارجية من رؤية العناصر المستوردة.</p>
+              <p class="text-slate-600"><span class="code-font font-bold text-slate-700">Aliasing</span>: إذا استوردنا كلاس بنفس اسم كلاس موجود مسبقاً (مثل <span class="code-font">b::F</span> داخل <span class="code-font">a</span>)، يجب إعطاؤه اسماً مستعاراً (مثل <span class="code-font">G</span>).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 3: COMPONENT DIAGRAMS LAB
+         ============================================================ -->
+    <section id="tab-component" class="tab-panel hidden space-y-5">
+      <!-- Interactive Black-Box vs White-Box & Notation Studio -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">مختبر المكونات: التبديل بين Black-Box و White-Box وأنماط الواجهات</h2>
+            <p class="text-xs text-slate-500">جرّب تفعيل وضع الأشعة السينية (White-Box) لرؤية الكلاسات الداخلية، أو تبديل طريقة رسم الواجهات (Ball-and-Socket مقابل الأسهم الكاملة).</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnCompView" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+              👁️ المنظور الحالي: Black-Box (اضغط لكشف الداخل)
+            </button>
+            <button type="button" id="btnCompNotation" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold transition">
+              🔌 النمط: Ball & Socket (اضغط للأسهم الكاملة)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-3 flex items-center justify-center min-h-[300px]">
+            <svg id="compSvg" class="w-full h-auto max-h-[320px]" viewBox="0 0 600 290" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+
+          <div class="lg:col-span-5 space-y-3">
+            <div id="compExplainBox" class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 text-xs text-slate-800 leading-relaxed space-y-2">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Critical Arrow Legend -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
+              <div class="text-xs font-extrabold text-slate-900">الفرق الدقيق بين الأسهم والرموز في الاختبار:</div>
+              <div class="flex items-center justify-between p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
+                <span class="font-bold text-emerald-900">Provided Interface (الواجهة المقدمة)</span>
+                <span class="code-font font-bold text-emerald-700" dir="ltr">○── أو ──▷ (مثلث مفرغ منقط)</span>
+              </div>
+              <div class="flex items-center justify-between p-2 rounded-xl bg-amber-50 border border-amber-200 text-xs">
+                <span class="font-bold text-amber-900">Required Interface (الواجهة المطلوبة)</span>
+                <span class="code-font font-bold text-amber-800" dir="ltr">⊂── أو ..«use»..> (سهم مفتوح)</span>
+              </div>
+              <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                <span class="font-bold text-slate-800">Port (المنفذ)</span>
+                <span class="code-font font-bold text-slate-600">مربع صغير على حافة المكون</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Component vs Class Comparison -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-extrabold text-xs code-font">CLS</span>
+            <h3 class="text-sm font-extrabold text-slate-900">الفئة (Class) — تجريد منطقي</h3>
+          </div>
+          <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside leading-relaxed">
+            <li>تجريد منطقي (Logical Abstraction) في مرحلة التصميم.</li>
+            <li>تمتلك <strong class="text-slate-800">سمات (Attributes)</strong> و<strong class="text-slate-800">عمليات (Operations)</strong>.</li>
+            <li>يمكن الوصول لخصائصها أو استدعاؤها حسب مستوى الظهور (+ / - / #).</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-xs code-font">CMP</span>
+            <h3 class="text-sm font-extrabold text-slate-900">المكون (Component) — وحدة فيزيائية</h3>
+          </div>
+          <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside leading-relaxed">
+            <li>كيان فيزيائي مستقل وقابل للاستبدال (Replaceable) يعمل على الأجهزة.</li>
+            <li>تغليف فيزيائي لمجموعة من الكلاسات والواجهات المنطقية.</li>
+            <li>يمتلك <strong class="text-slate-800">عمليات فقط (Operations only)</strong> ولا يُوصل إليها إلا عبر <strong class="text-emerald-700">الواجهات (Interfaces)</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 4: DEPLOYMENT DIAGRAMS LAB
+         ============================================================ -->
+    <section id="tab-deployment" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">مختبر النشر التفاعلي (Nodes, Artifacts & Communication Paths)</h2>
+            <p class="text-xs text-slate-500">جرّب نقل القطع البرمجية (Artifacts) بين العقد، أو قطع رابط الشبكة لاختبار قاعدة الاتصال الفيزيائي في UML!</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnToggleLinkNet" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold transition">
+              🔗 رابط الشبكة (LAN): متصل
+            </button>
+            <button type="button" id="btnToggleManifest" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300 text-xs font-bold transition">
+              📦 إظهار علاقة «manifest»
+            </button>
+            <button type="button" id="btnMoveArtifact" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold transition">
+              🔄 نقل GameEngine بين الجهازين
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-8 bg-slate-50 rounded-xl border border-slate-200 p-3 flex items-center justify-center min-h-[300px]">
+            <svg id="deploySvg" class="w-full h-auto max-h-[320px]" viewBox="0 0 640 290" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+
+          <div class="lg:col-span-4 space-y-3">
+            <!-- Live UML Validator -->
+            <div id="deployValidator" class="p-4 rounded-2xl border-2 text-xs leading-relaxed">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Key Definitions -->
+            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 text-xs space-y-2">
+              <div class="font-extrabold text-slate-900">عناصر مخطط النشر الأساسية:</div>
+              <p class="text-slate-600"><strong class="text-slate-900">Node (العقدة):</strong> وحدة حوسبة فيزيائية (جهاز، خادم، Kiosk) تُرسم كمكعب ثلاثي الأبعاد بعنوان <span class="code-font">name : Type</span>.</p>
+              <p class="text-slate-600"><strong class="text-slate-900">Artifact (القطعة التنفيذية):</strong> ملف فعلي مثل <span class="code-font">Order.jar</span> أو قاعدة بيانات، يوضع داخل العقدة التي يعمل عليها.</p>
+              <p class="text-slate-600"><strong class="text-slate-900">«manifest»:</strong> سهم منقط يتجه من <span class="code-font">Artifact</span> إلى <span class="code-font">Component</span> ليدل على أن الملف يجسّد ذلك المكون.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 5: INTERACTIVE QUIZ (EXAM READINESS CHECK)
+         ============================================================ -->
+    <section id="tab-quiz" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">اختبار سريع لمفاهيم المحاضرة 8 (نمط أسئلة Quiz 2)</h2>
+          <p class="text-xs text-slate-500">أجب عن الأسئلة الستة للتأكد من إتقانك للفروقات الدقيقة والرموز قبل الرسم في Visual Paradigm.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="quizScoreText" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-extrabold code-font">Score: 0 / 6</span>
+          <button type="button" id="btnResetQuiz" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">إعادة المحاولة</button>
+        </div>
+      </div>
+
+      <div id="quizContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Box -->
+  <div id="toastBox" class="fixed bottom-4 left-4 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    /* ============================================================================
+       0. UTILITIES & TAB NAVIGATION
+       ============================================================================ */
+    const NS = 'http://www.w3.org/2000/svg';
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('opacity-0');
+      clearTimeout(box._t);
+      box._t = setTimeout(() => box.classList.add('opacity-0'), 2200);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-indigo-700', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+    }
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function svgEl(tag, attrs = {}, text = null) {
+      const el = document.createElementNS(NS, tag);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      if (text !== null) el.textContent = text;
+      return el;
+    }
+
+    /* ============================================================================
+       1. TAB 1: UML 10 DIAGRAMS EXPLORER
+       ============================================================================ */
+    const UML_DIAGRAMS = [
+      { id: 'class', name: '1. Class Diagram', type: 'Structural', lec: 'Lectures 5 & 6', desc: 'يمثل الفئات المنطقية (Classes)، سماتها، دوالها، والعلاقات بينها (وراثة، تجميع، تركيب).', highlight: false },
+      { id: 'object', name: '2. Object Diagram', type: 'Structural', lec: 'Structural Review', desc: 'لقطة زمنية (Snapshot) لكائنات حقيقية وقيم سماتها في لحظة معينة أثناء تشغيل النظام.', highlight: false },
+      { id: 'package', name: '3. Package Diagram', type: 'Structural', lec: 'Lecture 8 ★', desc: 'ينظم الكلاسات والعناصر المترابطة في حزم (Namespaces) ويوضح علاقات الاعتمادية والاستيراد («import» و «access»).', highlight: true },
+      { id: 'component', name: '4. Component Diagram', type: 'Structural', lec: 'Lecture 8 ★', desc: 'يصف البنية الفيزيائية للنظام البرمجي كوحدات مستقلة وقابلة للاستبدال تتواصل عبر واجهات مقدمة ومطلوبة.', highlight: true },
+      { id: 'deployment', name: '5. Deployment Diagram', type: 'Structural', lec: 'Lecture 8 ★', desc: 'يوضح توزيع القطع البرمجية (Artifacts) على العُقد والأجهزة الفيزيائية (Nodes) ومسارات الاتصال بينها وقت التشغيل.', highlight: true },
+      { id: 'usecase', name: '1. Use Case Diagram', type: 'Behavioral', lec: 'Lecture 4', desc: 'يعرض المتطلبات الوظيفية للنظام من منظور الممثلين الخارجيين (Actors) كصندوق أسود.', highlight: false },
+      { id: 'sequence', name: '2. Sequence Diagram', type: 'Behavioral', lec: 'Lecture 7', desc: 'يوضح تسلسل الرسائل المتبادلة بين الكائنات مرتبة زمنياً مع أطر الشرط (alt) والتكرار (loop).', highlight: false },
+      { id: 'collab', name: '3. Communication Diagram', type: 'Behavioral', lec: 'Behavioral Review', desc: 'يعرض التفاعلات بين الكائنات بالتركيز على الروابط الهيكلية وترقيم الرسائل بدلاً من المحور الزمني.', highlight: false },
+      { id: 'state', name: '4. State Diagram', type: 'Behavioral', lec: 'Behavioral Review', desc: 'يصف دورة حياة كائن معين وحالاته المختلفة والأحداث التي تسبب انتقاله من حالة لأخرى.', highlight: false },
+      { id: 'activity', name: '5. Activity Diagram', type: 'Behavioral', lec: 'Behavioral Review', desc: 'يشبه خرائط التدفق (Flowchart) ويوضح تدفق العمليات والأنشطة المتوازية والمتفرعة داخل النظام.', highlight: false }
+    ];
+
+    function initUmlMap() {
+      const sList = document.getElementById('structuralList');
+      const bList = document.getElementById('behavioralList');
+      sList.innerHTML = '';
+      bList.innerHTML = '';
+
+      UML_DIAGRAMS.forEach(d => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.id = d.id;
+        btn.className = `uml-item w-full text-right px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between border transition ${
+          d.highlight
+            ? 'bg-indigo-50/80 border-indigo-200 text-indigo-900 hover:bg-indigo-100'
+            : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
+        }`;
+        btn.innerHTML = `<span class="code-font" dir="ltr">${d.name}</span><span class="text-[10px] ${d.highlight ? 'text-indigo-600 font-extrabold' : 'text-slate-400'}">${d.lec}</span>`;
+        btn.onclick = () => selectUmlDiagram(d.id);
+
+        if (d.type === 'Structural') sList.appendChild(btn);
+        else bList.appendChild(btn);
+      });
+      selectUmlDiagram('package');
+    }
+
+    function selectUmlDiagram(id) {
+      const d = UML_DIAGRAMS.find(x => x.id === id);
+      if (!d) return;
+      document.getElementById('umlDetailType').textContent = d.type === 'Structural' ? 'Structural Diagram (مخطط بنيوي)' : 'Behavioral Diagram (مخطط سلوكي)';
+      document.getElementById('umlDetailTitle').textContent = d.name;
+      document.getElementById('umlDetailDesc').textContent = d.desc;
+      document.getElementById('umlDetailLec').textContent = d.lec;
+
+      document.querySelectorAll('.uml-item').forEach(el => {
+        el.classList.toggle('ring-2', el.dataset.id === id);
+        el.classList.toggle('ring-indigo-500', el.dataset.id === id);
+      });
+    }
+
+    /* ============================================================================
+       2. TAB 2: PACKAGE DIAGRAMS LAB
+       ============================================================================ */
+    // 2A. Nesting Notations Switcher
+    let currentNest = 'nested';
+
+    function drawFolder(svg, x, y, w, h, tabW, title, titleInCenter, fill = '#ffffff', stroke = '#4f46e5') {
+      const g = svgEl('g');
+      // Tab
+      g.appendChild(svgEl('rect', { x, y, width: tabW, height: 22, rx: 4, fill, stroke, 'stroke-width': 2 }));
+      // Body
+      g.appendChild(svgEl('rect', { x, y: y + 18, width: w, height: h, rx: 6, fill, stroke, 'stroke-width': 2 }));
+      // Title
+      const tx = titleInCenter ? x + w / 2 : x + tabW / 2;
+      const ty = titleInCenter ? y + 18 + h / 2 + 4 : y + 14;
+      g.appendChild(svgEl('text', {
+        x: tx, y: ty, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700,
+        'font-family': 'Fira Code, monospace', fill: '#1e293b'
+      }, title));
+      svg.appendChild(g);
+    }
+
+    function renderNesting() {
+      const svg = document.getElementById('nestSvg');
+      const exp = document.getElementById('nestExplain');
+      svg.innerHTML = '';
+
+      if (currentNest === 'nested') {
+        drawFolder(svg, 55, 16, 350, 190, 90, 'java', false, '#eef2ff', '#4f46e5');
+        drawFolder(svg, 95, 58, 270, 128, 80, 'util', false, '#ecfdf5', '#10b981');
+        // Class Date inside util
+        svg.appendChild(svgEl('rect', { x: 165, y: 112, width: 130, height: 50, rx: 6, fill: '#ffffff', stroke: '#0f172a', 'stroke-width': 2 }));
+        svg.appendChild(svgEl('line', { x1: 165, y1: 138, x2: 295, y2: 138, stroke: '#0f172a', 'stroke-width': 1.5 }));
+        svg.appendChild(svgEl('text', { x: 230, y: 130, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, 'font-family': 'Fira Code, monospace', fill: '#0f172a' }, 'Date'));
+
+        exp.innerHTML = '<strong>1. التداخل المباشر (Nested Folders):</strong> عندما نعرض محتويات الحزمة بداخلها، نكتب اسم الحزمة على <strong>اللسان العلوي (Tab)</strong> وليس في المنتصف.';
+      } else if (currentNest === 'qualified') {
+        drawFolder(svg, 90, 35, 280, 145, 110, 'java::util', false, '#eef2ff', '#4f46e5');
+        svg.appendChild(svgEl('rect', { x: 140, y: 98, width: 180, height: 54, rx: 6, fill: '#ffffff', stroke: '#0f172a', 'stroke-width': 2 }));
+        svg.appendChild(svgEl('line', { x1: 140, y1: 126, x2: 320, y2: 126, stroke: '#0f172a', 'stroke-width': 1.5 }));
+        svg.appendChild(svgEl('text', { x: 230, y: 118, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, 'font-family': 'Fira Code, monospace', fill: '#0f172a' }, 'java::util::Date'));
+
+        exp.innerHTML = '<strong>2. الاسم المؤهل الكامل (Qualified Name):</strong> نستخدم نقطتين مزدوجتين <span class="code-font font-bold">::</span> للفصل بين الحزمة الأب والابن والكلاس لتوفير المساحة.';
+      } else {
+        // Circle-plus containment notation
+        drawFolder(svg, 25, 80, 100, 60, 45, 'java', true, '#eef2ff', '#4f46e5');
+        drawFolder(svg, 185, 80, 100, 60, 45, 'util', true, '#ecfdf5', '#10b981');
+        // Class Date
+        svg.appendChild(svgEl('rect', { x: 345, y: 95, width: 95, height: 52, rx: 6, fill: '#ffffff', stroke: '#0f172a', 'stroke-width': 2 }));
+        svg.appendChild(svgEl('line', { x1: 345, y1: 121, x2: 440, y2: 121, stroke: '#0f172a', 'stroke-width': 1.5 }));
+        svg.appendChild(svgEl('text', { x: 392, y: 113, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, 'font-family': 'Fira Code, monospace', fill: '#0f172a' }, 'Date'));
+
+        // Connector 1 with circle-plus at parent (java)
+        svg.appendChild(svgEl('line', { x1: 142, y1: 122, x2: 185, y2: 122, stroke: '#334155', 'stroke-width': 2 }));
+        svg.appendChild(svgEl('circle', { cx: 134, cy: 122, r: 9, fill: '#ffffff', stroke: '#334155', 'stroke-width': 2 }));
+        svg.appendChild(svgEl('line', { x1: 129, y1: 122, x2: 139, y2: 122, stroke: '#334155', 'stroke-width': 2 }));
+        svg.appendChild(svgEl('line', { x1: 134, y1: 117, x2: 134, y2: 127, stroke: '#334155', 'stroke-width': 2 }));
+
+        // Connector 2 with circle-plus at parent (util)
+        svg.appendChild(svgEl('line', { x1: 302, y1: 122, x2: 345, y2: 122, stroke: '#334155', 'stroke-width': 2 }));
+        svg.appendChild(svgEl('circle', { cx: 294, cy: 122, r: 9, fill: '#ffffff', stroke: '#334155', 'stroke-width': 2 }));
+        svg.appendChild(svgEl('line', { x1: 289, y1: 122, x2: 299, y2: 122, stroke: '#334155', 'stroke-width': 2 }));
+        svg.appendChild(svgEl('line', { x1: 294, y1: 117, x2: 294, y2: 127, stroke: '#334155', 'stroke-width': 2 }));
+
+        exp.innerHTML = '<strong>3. رمز الاحتواء (Containment ⊕):</strong> الدائرة التي بداخلها علامة (+) توضع دائماً جهة <strong>الحزمة الحاضنة (الأب)</strong>. وإذا لم نظهر محتوى الحزمة بداخلها، يُكتب اسمها في المنتصف.';
+      }
+    }
+
+    document.querySelectorAll('.nest-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentNest = btn.dataset.nest;
+        document.querySelectorAll('.nest-btn').forEach(b => {
+          const act = b.dataset.nest === currentNest;
+          b.classList.toggle('bg-white', act);
+          b.classList.toggle('text-indigo-700', act);
+          b.classList.toggle('shadow-sm', act);
+          b.classList.toggle('text-slate-600', !act);
+        });
+        renderNesting();
+      });
+    });
+
+    // 2B. Namespace Membership Interactive Explanation
+    function selectNsClass(cls) {
+      const out = document.getElementById('nsOutput');
+      const messages = {
+        A: `<div class="text-sky-300 font-bold mb-1">الكلاس A موجود داخل الحزمة s (والتي بدورها داخل p):</div>
+            <div>• يمكنه الوصول مباشرةً بدون اسم كامل إلى: <span class="code-font text-emerald-300 font-bold">D</span> (نفس الحزمة s) و <span class="code-font text-emerald-300 font-bold">B</span> (الحزمة الحاضنة p).</div>
+            <div>• للوصول إلى E أو C (في حزم شقيقة لا تحويه)، يجب استخدام الاسم الكامل: <span class="code-font text-amber-300 font-bold">q::E</span> و <span class="code-font text-amber-300 font-bold">r::C</span>.</div>`,
+        D: `<div class="text-sky-300 font-bold mb-1">الكلاس D داخل الحزمة s:</div>
+            <div>بما أنه في نفس الحزمة مع A، فإن المتغير <span class="code-font text-emerald-300">foo</span> داخل A يمكن أن يكون من نوع <span class="code-font font-bold">D</span> مباشرة بدون كتابة <span class="code-font">s::D</span>.</div>`,
+        B: `<div class="text-indigo-300 font-bold mb-1">الكلاس B داخل الحزمة الحاضنة (Enclosing Package) p:</div>
+            <div>لأن الحزمة <span class="code-font">p</span> تحتوي على الحزمة <span class="code-font">s</span>، يمكن للكلاس A أن يكتب <span class="code-font text-emerald-300 font-bold">foo: B</span> مباشرة بدون اسم مؤهل.</div>`,
+        E: `<div class="text-emerald-300 font-bold mb-1">الكلاس E داخل الحزمة الشقيقة q:</div>
+            <div>الحزمة <span class="code-font">q</span> لا تحتوي على الكلاس A. لذلك إذا أراد A استخدام E يجب أن يكتب الاسم الكامل: <span class="code-font text-amber-300 font-bold">foo: q::E</span>.</div>`,
+        C: `<div class="text-amber-300 font-bold mb-1">الكلاس C داخل الحزمة الشقيقة r:</div>
+            <div>الحزمة <span class="code-font">r</span> منفصلة عن s، لذا يجب على A استخدام الاسم الكامل المؤهل: <span class="code-font text-amber-300 font-bold">foo: r::C</span>.</div>`
+      };
+      out.innerHTML = messages[cls] || messages.A;
+    }
+
+    // 2C. «import» vs «access» Transitivity Simulator
+    let link1 = 'import'; // webShop -> shoppingCart
+    let link2 = 'import'; // shoppingCart -> types
+
+    function renderImportSimulator() {
+      const svg = document.getElementById('importSvg');
+      svg.innerHTML = '';
+
+      // Arrow defs
+      const defs = svgEl('defs');
+      const addM = (id, col) => {
+        const m = svgEl('marker', { id, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
+        m.appendChild(svgEl('path', { d: 'M 0 1 L 10 5 L 0 9', fill: 'none', stroke: col, 'stroke-width': 2 }));
+        defs.appendChild(m);
+      };
+      addM('arr-imp', '#059669');
+      addM('arr-acc', '#d97706');
+      svg.appendChild(defs);
+
+      const canReachZ = (link2 === 'import'); // X imports/accesses Y, and Y publicly imports Z!
+      // Wait: let's verify UML 2.5.1 exact rule from Lecture 8 slides:
+      // Slide: "X <<import>> Y <<import>> Z => X can use elements in Z (transitive)"
+      // "X <<access>> Y <<access>> Z => X will NOT be able to access any elements in Z"
+      // Also from webShop slide: "elements in types are imported (<<import>>) to shoppingCart and then further imported (<<import>>) to webShop.
+      // But elements of auxiliary (via <<access>>) are only accessible from shoppingCart, not webShop."
+      // What if link1 is <<access>> and link2 is <<import>>?
+      // If Y <<import>> Z, Z's elements become PUBLIC members of Y! So when X <<access>> Y, X can access Y's public members (which includes Z's imported elements), though X won't re-export them further.
+      // However, if Y <<access>> Z, Z's elements become PRIVATE in Y, so X can NEVER see Z regardless of link1!
+      const xCanSeeZ = (link2 === 'import');
+
+      // Draw 3 Packages: webShop (X), shoppingCart (Y), types (Z)
+      drawFolder(svg, 20, 68, 130, 74, 58, 'webShop (X)', true, '#eef2ff', '#4f46e5');
+      drawFolder(svg, 235, 68, 135, 74, 65, 'shoppingCart (Y)', true, '#f8fafc', '#334155');
+      drawFolder(svg, 455, 68, 125, 74, 55, 'types (Z)', true, xCanSeeZ ? '#ecfdf5' : '#fef2f2', xCanSeeZ ? '#10b981' : '#ef4444');
+
+      // Link 1: X -> Y
+      const c1 = link1 === 'import' ? '#059669' : '#d97706';
+      svg.appendChild(svgEl('line', {
+        x1: 150, y1: 112, x2: 230, y2: 112,
+        stroke: c1, 'stroke-width': 2.5, 'stroke-dasharray': '6,4',
+        'marker-end': link1 === 'import' ? 'url(#arr-imp)' : 'url(#arr-acc)'
+      }));
+      svg.appendChild(svgEl('text', { x: 192, y: 98, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, 'font-family': 'Fira Code, monospace', fill: c1 }, `«${link1}»`));
+
+      // Link 2: Y -> Z
+      const c2 = link2 === 'import' ? '#059669' : '#d97706';
+      svg.appendChild(svgEl('line', {
+        x1: 370, y1: 112, x2: 450, y2: 112,
+        stroke: c2, 'stroke-width': 2.5, 'stroke-dasharray': '6,4',
+        'marker-end': link2 === 'import' ? 'url(#arr-imp)' : 'url(#arr-acc)'
+      }));
+      svg.appendChild(svgEl('text', { x: 412, y: 98, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, 'font-family': 'Fira Code, monospace', fill: c2 }, `«${link2}»`));
+
+      // Curved arc showing whether X reaches Z
+      const arcColor = xCanSeeZ ? '#059669' : '#ef4444';
+      svg.appendChild(svgEl('path', {
+        d: 'M 85 68 Q 300 4 515 64',
+        fill: 'none', stroke: arcColor, 'stroke-width': 2,
+        'stroke-dasharray': xCanSeeZ ? 'none' : '4,4'
+      }));
+      svg.appendChild(svgEl('rect', { x: 205, y: 12, width: 190, height: 24, rx: 8, fill: xCanSeeZ ? '#dcfce7' : '#fee2e2', stroke: arcColor, 'stroke-width': 1.5 }));
+      svg.appendChild(svgEl('text', {
+        x: 300, y: 28, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 800,
+        fill: xCanSeeZ ? '#166534' : '#991b1b'
+      }, xCanSeeZ ? '✓ X يرى عناصر Z بنجاح' : '✗ X ممنوع من رؤية Z'));
+
+      // Update buttons
+      const b1 = document.getElementById('btnToggleLink1');
+      const b2 = document.getElementById('btnToggleLink2');
+      b1.textContent = `Link 1 (X→Y): «${link1}»`;
+      b1.className = `px-3.5 py-2 rounded-xl text-xs font-bold code-font transition border ${
+        link1 === 'import' ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100' : 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
+      }`;
+      b2.textContent = `Link 2 (Y→Z): «${link2}»`;
+      b2.className = `px-3.5 py-2 rounded-xl text-xs font-bold code-font transition border ${
+        link2 === 'import' ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100' : 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
+      }`;
+
+      // Update explanation box
+      const resBox = document.getElementById('importResultBox');
+      if (link1 === 'import' && link2 === 'import') {
+        resBox.className = 'p-4 rounded-2xl border-2 bg-emerald-50 border-emerald-300 text-emerald-950 text-xs space-y-1.5';
+        resBox.innerHTML = `<div class="font-extrabold text-sm">✅ تعدٍّ كامل (Public Transitive Import)</div>
+          <p>بما أن <span class="code-font font-bold">Y «import» Z</span> أصبحت عناصر Z عامة (Public) داخل Y. وعندما نفذت X علاقة <span class="code-font font-bold">«import»</span> من Y، أصبحت عناصر Z مرئية داخل X وحتى لأي حزمة تستورد X لاحقاً!</p>`;
+      } else if (link1 === 'access' && link2 === 'import') {
+        resBox.className = 'p-4 rounded-2xl border-2 bg-sky-50 border-sky-300 text-sky-950 text-xs space-y-1.5';
+        resBox.innerHTML = `<div class="font-extrabold text-sm">☑️ وصول مسموح داخل X فقط (Private Access to Public Import)</div>
+          <p>لأن Y استوردت Z بـ <span class="code-font font-bold">«import»</span>، أصبحت عناصر Z جزءاً عاماً (Public) من Y، فتستطيع X الوصول إليها عبر <span class="code-font font-bold">«access»</span>، لكنها تبقى <strong>خاصة داخل X</strong> ولا تتعدى لأي حزمة أخرى تستورد X.</p>`;
+      } else {
+        resBox.className = 'p-4 rounded-2xl border-2 bg-rose-50 border-rose-300 text-rose-950 text-xs space-y-1.5';
+        resBox.innerHTML = `<div class="font-extrabold text-sm">❌ الوصول محجوب (Non-Transitive «access»)</div>
+          <p>بما أن Y وصلت إلى Z عبر <span class="code-font font-bold">«access»</span>، فإن عناصر Z أصبحت ذات ظهور <strong>خاص (Private)</strong> داخل Y فقط؛ وبالتالي <strong>لا يمكن لـ X رؤية أو استخدام أي عنصر من Z</strong>!</p>`;
+      }
+    }
+
+    document.getElementById('btnToggleLink1').addEventListener('click', () => {
+      link1 = link1 === 'import' ? 'access' : 'import';
+      renderImportSimulator();
+    });
+    document.getElementById('btnToggleLink2').addEventListener('click', () => {
+      link2 = link2 === 'import' ? 'access' : 'import';
+      renderImportSimulator();
+    });
+
+    /* ============================================================================
+       3. TAB 3: COMPONENT DIAGRAMS LAB
+       ============================================================================ */
+    let compWhiteBox = false;
+    let compFullArrows = false;
+
+    function renderComponentLab() {
+      const svg = document.getElementById('compSvg');
+      const exp = document.getElementById('compExplainBox');
+      svg.innerHTML = '';
+
+      const defs = svgEl('defs');
+      // Open arrow for <<use>>
+      const mUse = svgEl('marker', { id: 'm-use', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
+      mUse.appendChild(svgEl('path', { d: 'M 0 1 L 10 5 L 0 9', fill: 'none', stroke: '#d97706', 'stroke-width': 2 }));
+      defs.appendChild(mUse);
+      // Hollow triangle for Realization
+      const mReal = svgEl('marker', { id: 'm-real', viewBox: '0 0 12 12', refX: 10, refY: 6, markerWidth: 9, markerHeight: 9, orient: 'auto-start-reverse' });
+      mReal.appendChild(svgEl('polygon', { points: '0,1 11,6 0,11', fill: '#ffffff', stroke: '#059669', 'stroke-width': 1.8 }));
+      defs.appendChild(mReal);
+      svg.appendChild(defs);
+
+      // Main Component Box: Order
+      const cx = 195, cy = 45, cw = 210, ch = 195;
+      svg.appendChild(svgEl('rect', {
+        x: cx, y: cy, width: cw, height: ch, rx: 10,
+        fill: compWhiteBox ? '#f8fafc' : '#eef2ff',
+        stroke: '#4f46e5', 'stroke-width': 2.5
+      }));
+
+      // UML Component icon (top-right inside box)
+      svg.appendChild(svgEl('rect', { x: cx + cw - 30, y: cy + 12, width: 18, height: 22, fill: '#ffffff', stroke: '#4f46e5', 'stroke-width': 1.5 }));
+      svg.appendChild(svgEl('rect', { x: cx + cw - 35, y: cy + 16, width: 9, height: 5, fill: '#ffffff', stroke: '#4f46e5', 'stroke-width': 1.5 }));
+      svg.appendChild(svgEl('rect', { x: cx + cw - 35, y: cy + 25, width: 9, height: 5, fill: '#ffffff', stroke: '#4f46e5', 'stroke-width': 1.5 }));
+
+      // Component Title
+      svg.appendChild(svgEl('text', { x: cx + cw / 2, y: cy + 24, 'text-anchor': 'middle', 'font-size': 11, 'font-family': 'Fira Code, monospace', fill: '#4f46e5', 'font-weight': 700 }, '«component»'));
+      svg.appendChild(svgEl('text', { x: cx + cw / 2, y: cy + 44, 'text-anchor': 'middle', 'font-size': 15, 'font-family': 'Fira Code, monospace', fill: '#0f172a', 'font-weight': 800 }, 'Order'));
+
+      // Ports on left and right edges
+      svg.appendChild(svgEl('rect', { x: cx - 7, y: cy + 92, width: 14, height: 14, fill: '#ffffff', stroke: '#059669', 'stroke-width': 2 }));
+      svg.appendChild(svgEl('rect', { x: cx + cw - 7, y: cy + 92, width: 14, height: 14, fill: '#ffffff', stroke: '#d97706', 'stroke-width': 2 }));
+
+      if (compWhiteBox) {
+        // Internal Realizing Classes (White-box view)
+        const drawMiniClass = (x, y, name) => {
+          svg.appendChild(svgEl('rect', { x, y, width: 120, height: 34, rx: 6, fill: '#ffffff', stroke: '#334155', 'stroke-width': 1.6 }));
+          svg.appendChild(svgEl('text', { x: x + 60, y: y + 21, 'text-anchor': 'middle', 'font-size': 11, 'font-family': 'Fira Code, monospace', 'font-weight': 700, fill: '#1e293b' }, name));
+        };
+        drawMiniClass(cx + 45, cy + 75, 'OrderManager');
+        drawMiniClass(cx + 45, cy + 128, 'OrderLineItem');
+        // Delegation lines from ports to internal class
+        svg.appendChild(svgEl('line', { x1: cx + 7, y1: cy + 99, x2: cx + 45, y2: cy + 92, stroke: '#059669', 'stroke-width': 1.8, 'stroke-dasharray': '4,3' }));
+        svg.appendChild(svgEl('line', { x1: cx + 165, y1: cy + 92, x2: cx + cw - 7, y2: cy + 99, stroke: '#d97706', 'stroke-width': 1.8, 'stroke-dasharray': '4,3' }));
+        svg.appendChild(svgEl('line', { x1: cx + 105, y1: cy + 109, x2: cx + 105, y2: cy + 128, stroke: '#64748b', 'stroke-width': 1.6 }));
+        svg.appendChild(svgEl('text', { x: cx + cw / 2, y: cy + 182, 'text-anchor': 'middle', 'font-size': 10, fill: '#64748b', 'font-weight': 700 }, 'Internal Realizing Classes + Delegation'));
+      } else {
+        svg.appendChild(svgEl('text', { x: cx + cw / 2, y: cy + 115, 'text-anchor': 'middle', 'font-size': 12, fill: '#6366f1', 'font-weight': 700 }, '[ تفاصيل التنفيذ مخفية ]'));
+        svg.appendChild(svgEl('text', { x: cx + cw / 2, y: cy + 135, 'text-anchor': 'middle', 'font-size': 11, fill: '#64748b' }, 'Black-Box Contract View'));
+      }
+
+      if (!compFullArrows) {
+        // Ball-and-Socket Notation
+        // Left: Provided Interface (Ball / Lollipop)
+        svg.appendChild(svgEl('line', { x1: cx - 7, y1: cy + 99, x2: 105, y2: cy + 99, stroke: '#059669', 'stroke-width': 2.5 }));
+        svg.appendChild(svgEl('circle', { cx: 94, cy: cy + 99, r: 11, fill: '#ecfdf5', stroke: '#059669', 'stroke-width': 2.5 }));
+        svg.appendChild(svgEl('text', { x: 94, y: cy + 75, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 800, 'font-family': 'Fira Code, monospace', fill: '#047857' }, 'OrderEntry'));
+        svg.appendChild(svgEl('text', { x: 94, y: cy + 130, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#059669' }, 'Provided (يُقدّم)'));
+
+        // Right: Required Interface (Socket)
+        svg.appendChild(svgEl('line', { x1: cx + cw + 7, y1: cy + 99, x2: 492, y2: cy + 99, stroke: '#d97706', 'stroke-width': 2.5 }));
+        svg.appendChild(svgEl('path', { d: `M 508 ${cy + 85} A 14 14 0 0 0 508 ${cy + 113}`, fill: 'none', stroke: '#d97706', 'stroke-width': 2.5 }));
+        svg.appendChild(svgEl('text', { x: 505, y: cy + 75, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 800, 'font-family': 'Fira Code, monospace', fill: '#b45309' }, 'Person'));
+        svg.appendChild(svgEl('text', { x: 505, y: cy + 130, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#d97706' }, 'Required (يحتاج)'));
+      } else {
+        // Full Class/Interface Boxes + Dashed Realization & <<use>> arrows
+        // Left Interface Box: OrderEntry
+        svg.appendChild(svgEl('rect', { x: 16, y: cy + 50, width: 120, height: 95, rx: 6, fill: '#ecfdf5', stroke: '#059669', 'stroke-width': 2 }));
+        svg.appendChild(svgEl('text', { x: 76, y: cy + 68, 'text-anchor': 'middle', 'font-size': 10, 'font-family': 'Fira Code, monospace', fill: '#047857', 'font-weight': 700 }, '«interface»'));
+        svg.appendChild(svgEl('text', { x: 76, y: cy + 84, 'text-anchor': 'middle', 'font-size': 12, 'font-family': 'Fira Code, monospace', fill: '#0f172a', 'font-weight': 800 }, 'OrderEntry'));
+        svg.appendChild(svgEl('line', { x1: 16, y1: cy + 92, x2: 136, y2: cy + 92, stroke: '#059669', 'stroke-width': 1.2 }));
+        svg.appendChild(svgEl('text', { x: 24, y: cy + 110, 'font-size': 10, 'font-family': 'Fira Code, monospace', fill: '#1e293b' }, '+ create()'));
+        svg.appendChild(svgEl('text', { x: 24, y: cy + 126, 'font-size': 10, 'font-family': 'Fira Code, monospace', fill: '#1e293b' }, '+ addOrderline()'));
+
+        // Realization Arrow: Component ..|> Interface
+        svg.appendChild(svgEl('line', {
+          x1: cx - 7, y1: cy + 99, x2: 140, y2: cy + 99,
+          stroke: '#059669', 'stroke-width': 2.2, 'stroke-dasharray': '5,4',
+          'marker-end': 'url(#m-real)'
+        }));
+
+        // Right Interface Box: Person
+        svg.appendChild(svgEl('rect', { x: 464, y: cy + 50, width: 120, height: 95, rx: 6, fill: '#fffbeb', stroke: '#d97706', 'stroke-width': 2 }));
+        svg.appendChild(svgEl('text', { x: 524, y: cy + 68, 'text-anchor': 'middle', 'font-size': 10, 'font-family': 'Fira Code, monospace', fill: '#b45309', 'font-weight': 700 }, '«interface»'));
+        svg.appendChild(svgEl('text', { x: 524, y: cy + 84, 'text-anchor': 'middle', 'font-size': 12, 'font-family': 'Fira Code, monospace', fill: '#0f172a', 'font-weight': 800 }, 'Person'));
+        svg.appendChild(svgEl('line', { x1: 464, y1: cy + 92, x2: 584, y2: cy + 92, stroke: '#d97706', 'stroke-width': 1.2 }));
+        svg.appendChild(svgEl('text', { x: 472, y: cy + 110, 'font-size': 10, 'font-family': 'Fira Code, monospace', fill: '#1e293b' }, '+ findByName()'));
+        svg.appendChild(svgEl('text', { x: 472, y: cy + 126, 'font-size': 10, 'font-family': 'Fira Code, monospace', fill: '#1e293b' }, '+ getDetails()'));
+
+        // Uses Arrow: Component ..<<use>>..> Interface
+        svg.appendChild(svgEl('line', {
+          x1: cx + cw + 7, y1: cy + 99, x2: 458, y2: cy + 99,
+          stroke: '#d97706', 'stroke-width': 2.2, 'stroke-dasharray': '5,4',
+          'marker-end': 'url(#m-use)'
+        }));
+        svg.appendChild(svgEl('text', { x: 435, y: cy + 88, 'text-anchor': 'middle', 'font-size': 10.5, 'font-family': 'Fira Code, monospace', fill: '#b45309', 'font-weight': 700 }, '«use»'));
+      }
+
+      // Update Buttons & Explanation
+      document.getElementById('btnCompView').textContent = compWhiteBox
+        ? '🔍 المنظور الحالي: White-Box (اضغط للعودة لـ Black-Box)'
+        : '👁️ المنظور الحالي: Black-Box (اضغط لكشف الداخل)';
+      document.getElementById('btnCompNotation').textContent = compFullArrows
+        ? '➡️ النمط: الأسهم الكاملة (اضغط لـ Ball & Socket)'
+        : '🔌 النمط: Ball & Socket (اضغط للأسهم الكاملة)';
+
+      exp.innerHTML = `
+        <div class="font-extrabold text-indigo-900 text-sm">${compWhiteBox ? 'منظور الصندوق الأبيض (White-Box View)' : 'منظور الصندوق الأسود (Black-Box View)'}</div>
+        <p>${compWhiteBox
+          ? 'يُظهر الكلاسات الداخلية (<span class="code-font font-bold">OrderManager, OrderLineItem</span>) التي تحقق سلوك المكون فعلياً، مع وصلات التفويض (Delegation Connectors) التي تربط المنافذ الخارجية بالداخل.'
+          : 'يُخفي تفاصيل التنفيذ الداخلي ويركز فقط على العقد الخارجي للمكون: ما الخدمات التي <strong>يقدمها</strong> (<span class="code-font font-bold">OrderEntry</span>) وما الخدمات التي <strong>يحتاجها</strong> (<span class="code-font font-bold">Person</span>).'
+        }</p>
+        <p class="pt-1 border-t border-indigo-200/70">${compFullArrows
+          ? '<strong>نمط الأسهم الكاملة:</strong> لاحظ أن الواجهة المقدمة تُرسم بسهم منقط ينتهي بـ<strong>مثلث أبيض مفرغ (Realization)</strong>، بينما الواجهة المطلوبة تُرسم بسهم منقط مفتوح مع <strong>«use»</strong>.'
+          : '<strong>نمط الكرة والمقبس (Ball & Socket):</strong> الدائرة الكاملة (Lollipop) تعني Provided، ونصف الدائرة (Socket) يعني Required.'
+        }</p>
+      `;
+    }
+
+    document.getElementById('btnCompView').addEventListener('click', () => {
+      compWhiteBox = !compWhiteBox;
+      renderComponentLab();
+    });
+    document.getElementById('btnCompNotation').addEventListener('click', () => {
+      compFullArrows = !compFullArrows;
+      renderComponentLab();
+    });
+
+    /* ============================================================================
+       4. TAB 4: DEPLOYMENT DIAGRAMS LAB
+       ============================================================================ */
+    let netConnected = true;
+    let showManifest = false;
+    let engineOnMac = true; // true = susannesMac, false = davesPC
+
+    function draw3DNode(svg, x, y, w, h, title, fill = '#ffffff', stroke = '#334155') {
+      const d = 14;
+      const g = svgEl('g');
+      // Top face
+      g.appendChild(svgEl('polygon', {
+        points: `${x},${y} ${x + d},${y - d} ${x + w + d},${y - d} ${x + w},${y}`,
+        fill: '#e2e8f0', stroke, 'stroke-width': 1.8
+      }));
+      // Right face
+      g.appendChild(svgEl('polygon', {
+        points: `${x + w},${y} ${x + w + d},${y - d} ${x + w + d},${y + h - d} ${x + w},${y + h}`,
+        fill: '#cbd5e1', stroke, 'stroke-width': 1.8
+      }));
+      // Front face
+      g.appendChild(svgEl('rect', { x, y, width: w, height: h, fill, stroke, 'stroke-width': 2 }));
+      // Title (underlined instance:Type)
+      g.appendChild(svgEl('text', {
+        x: x + w / 2, y: y + 22, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 800,
+        'font-family': 'Fira Code, monospace', 'text-decoration': 'underline', fill: '#0f172a'
+      }, title));
+      svg.appendChild(g);
+    }
+
+    function drawArtifact(svg, x, y, w, h, label, bg = '#eef2ff', stroke = '#4f46e5') {
+      const g = svgEl('g');
+      g.appendChild(svgEl('rect', { x, y, width: w, height: h, rx: 5, fill: bg, stroke, 'stroke-width': 1.6 }));
+      // Folded corner doc icon
+      g.appendChild(svgEl('path', {
+        d: `M ${x + w - 16} ${y + 6} L ${x + w - 8} ${y + 6} L ${x + w - 5} ${y + 9} L ${x + w - 5} ${y + 18} L ${x + w - 16} ${y + 18} Z`,
+        fill: '#ffffff', stroke, 'stroke-width': 1.2
+      }));
+      g.appendChild(svgEl('text', { x: x + w / 2 - 4, y: y + 17, 'text-anchor': 'middle', 'font-size': 9.5, 'font-family': 'Fira Code, monospace', fill: stroke, 'font-weight': 700 }, '«artifact»'));
+      g.appendChild(svgEl('text', { x: x + w / 2, y: y + 33, 'text-anchor': 'middle', 'font-size': 11, 'font-family': 'Fira Code, monospace', fill: '#0f172a', 'font-weight': 700 }, label));
+      svg.appendChild(g);
+    }
+
+    function renderDeploymentLab() {
+      const svg = document.getElementById('deploySvg');
+      const valBox = document.getElementById('deployValidator');
+      svg.innerHTML = '';
+
+      const defs = svgEl('defs');
+      const mDep = svgEl('marker', { id: 'm-dep', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
+      mDep.appendChild(svgEl('path', { d: 'M 0 1 L 10 5 L 0 9', fill: 'none', stroke: '#4f46e5', 'stroke-width': 2 }));
+      defs.appendChild(mDep);
+      svg.appendChild(defs);
+
+      // Two Hardware Nodes (from Lecture 8 slide example!)
+      draw3DNode(svg, 25, 45, 210, 165, 'davesPC : PC');
+      draw3DNode(svg, 390, 45, 210, 165, 'susannesMac : Mac');
+
+      // Physical Communication Path
+      if (netConnected) {
+        svg.appendChild(svgEl('line', { x1: 249, y1: 125, x2: 390, y2: 125, stroke: '#059669', 'stroke-width': 3 }));
+        svg.appendChild(svgEl('text', { x: 320, y: 108, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800, 'font-family': 'Fira Code, monospace', fill: '#047857' }, '«LAN»'));
+        svg.appendChild(svgEl('text', { x: 320, y: 142, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 700, fill: '#334155' }, '54mbps wireless'));
+      } else {
+        svg.appendChild(svgEl('line', { x1: 249, y1: 125, x2: 390, y2: 125, stroke: '#ef4444', 'stroke-width': 2, 'stroke-dasharray': '5,5' }));
+        svg.appendChild(svgEl('text', { x: 320, y: 115, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 800, fill: '#dc2626' }, '✗ لا يوجد رابط فيزيائي'));
+      }
+
+      // Artifacts inside Nodes
+      drawArtifact(svg, 45, 85, 170, 45, 'p1: PlayerInterface', '#eef2ff', '#4f46e5');
+      drawArtifact(svg, 410, 85, 170, 45, 'p2: PlayerInterface', '#eef2ff', '#4f46e5');
+
+      if (engineOnMac) {
+        drawArtifact(svg, 410, 145, 170, 45, 'oxo: GameEngine', '#ecfdf5', '#059669');
+      } else {
+        drawArtifact(svg, 45, 145, 170, 45, 'oxo: GameEngine', '#ecfdf5', '#059669');
+      }
+
+      // Optional Manifest relationship at bottom
+      if (showManifest) {
+        const compX = engineOnMac ? 425 : 60;
+        svg.appendChild(svgEl('rect', { x: compX, y: 235, width: 140, height: 40, rx: 6, fill: '#fffbeb', stroke: '#d97706', 'stroke-width': 2 }));
+        svg.appendChild(svgEl('text', { x: compX + 70, y: 251, 'text-anchor': 'middle', 'font-size': 9.5, 'font-family': 'Fira Code, monospace', fill: '#b45309', 'font-weight': 700 }, '«component»'));
+        svg.appendChild(svgEl('text', { x: compX + 70, y: 266, 'text-anchor': 'middle', 'font-size': 11.5, 'font-family': 'Fira Code, monospace', fill: '#0f172a', 'font-weight': 800 }, 'GameEngine'));
+
+        // Dashed arrow from Artifact down to Component with <<manifest>>
+        svg.appendChild(svgEl('line', {
+          x1: compX + 70, y1: 190, x2: compX + 70, y2: 232,
+          stroke: '#4f46e5', 'stroke-width': 2, 'stroke-dasharray': '4,3',
+          'marker-end': 'url(#m-dep)'
+        }));
+        svg.appendChild(svgEl('text', { x: compX + 112, y: 222, 'text-anchor': 'middle', 'font-size': 10.5, 'font-family': 'Fira Code, monospace', fill: '#4f46e5', 'font-weight': 700 }, '«manifest»'));
+      }
+
+      // Update buttons
+      const bNet = document.getElementById('btnToggleLinkNet');
+      bNet.textContent = netConnected ? '🔗 رابط الشبكة (LAN): متصل' : '⚠️ رابط الشبكة (LAN): مقطوع';
+      bNet.className = `px-3.5 py-2 rounded-xl text-xs font-bold transition border ${
+        netConnected ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-rose-50 text-rose-800 border-rose-300'
+      }`;
+
+      // UML Rule Validation!
+      // Both p1 (on davesPC) and p2 (on susannesMac) depend on oxo:GameEngine.
+      // Therefore, whichever machine hosts GameEngine, the OTHER machine's PlayerInterface needs a physical link!
+      if (netConnected) {
+        valBox.className = 'p-4 rounded-2xl border-2 bg-emerald-50 border-emerald-300 text-emerald-950 text-xs leading-relaxed space-y-1';
+        valBox.innerHTML = `<div class="font-extrabold text-sm">✅ مخطط النشر سليم 100%</div>
+          <p>يعمل <span class="code-font font-bold">oxo: GameEngine</span> حالياً على <span class="code-font font-bold">${engineOnMac ? 'susannesMac' : 'davesPC'}</span>، وبما أن الرابط الفيزيائي (<span class="code-font">«LAN»</span>) موجود، يستطيع الجهاز الآخر التواصل معه بنجاح.</p>`;
+      } else {
+        valBox.className = 'p-4 rounded-2xl border-2 bg-rose-50 border-rose-300 text-rose-950 text-xs leading-relaxed space-y-1';
+        valBox.innerHTML = `<div class="font-extrabold text-sm">❌ مخالفة لقاعدة UML Deployment!</div>
+          <p><strong>القاعدة:</strong> إذا كان هناك Artifact يعتمد على Artifact آخر منشور على عقدة مختلفة، <strong>يجب وجود رابط اتصال فيزيائي (Physical Link)</strong> بين العقدتين! حالياً <span class="code-font font-bold">${engineOnMac ? 'p1' : 'p2'}</span> لا يستطيع الوصول إلى <span class="code-font font-bold">GameEngine</span>.</p>`;
+      }
+    }
+
+    document.getElementById('btnToggleLinkNet').addEventListener('click', () => {
+      netConnected = !netConnected;
+      renderDeploymentLab();
+    });
+    document.getElementById('btnToggleManifest').addEventListener('click', () => {
+      showManifest = !showManifest;
+      renderDeploymentLab();
+    });
+    document.getElementById('btnMoveArtifact').addEventListener('click', () => {
+      engineOnMac = !engineOnMac;
+      renderDeploymentLab();
+      showToast(`تم نقل oxo: GameEngine إلى ${engineOnMac ? 'susannesMac' : 'davesPC'}`);
+    });
+
+    /* ============================================================================
+       5. TAB 5: INTERACTIVE QUIZ (6 EXAM-STYLE QUESTIONS)
+       ============================================================================ */
+    const QUIZ_QUESTIONS = [
+      {
+        q: '1. إذا كانت العلاقة بين الحزم هي: X «access» Y «access» Z، فهل تستطيع الحزمة X الوصول إلى عناصر الحزمة Z؟',
+        options: [
+          'نعم، لأن علاقة «access» متعدية (Transitive).',
+          'لا، لأن علاقة «access» استيراد خاص (Private) وغير متعدية (Non-transitive).',
+          'نعم، بشرط استخدام الاسم المستعار (Alias).'
+        ],
+        correct: 1,
+        explain: 'علاقة «access» تجعل العناصر المستوردة خاصة (Private) داخل الحزمة المستوردة، لذا فهي غير متعدية، على عكس «import».'
+      },
+      {
+        q: '2. في مخطط المكونات (Component Diagram)، ما الرمز الذي يمثل الواجهة المطلوبة (Required Interface)؟',
+        options: [
+          'الدائرة الكاملة (Ball / Lollipop).',
+          'نصف الدائرة / المقبس (Socket) أو سهم منقط مع «use».',
+          'سهم منقط ينتهي بمثلث أبيض مفرغ (Realization).'
+        ],
+        correct: 1,
+        explain: 'المقبس (Socket) أو سهم «use» يمثل Required Interface، بينما الكرة (Ball) والمثلث المفرغ يمثلان Provided Interface.'
+      },
+      {
+        q: '3. أيُّ مما يلي يصف الفرق الصحيح بين Package و Component؟',
+        options: [
+          'الـ Package وحدة فيزيائية وقت التشغيل، والـ Component وحدة مفاهيمية وقت التطوير.',
+          'الـ Package وحدة مفاهيمية وقت التطوير (Development Time)، والـ Component وحدة فيزيائية وقت التشغيل (Run Time).',
+          'كلاهما متطابقان ولا يوجد فرق بينهما في UML.'
+        ],
+        correct: 1,
+        explain: 'الحزم (Packages) لتنظيم الكود وقت التطوير، أما المكونات (Components) فهي وحدات فيزيائية مستقلة تعمل وقت التشغيل.'
+      },
+      {
+        q: '4. في مخطط النشر (Deployment Diagram)، ما اتجاه ومعنى علاقة «manifest»؟',
+        options: [
+          'سهم منقط من الـ Artifact (مثل Order.jar) إلى الـ Component (مثل Order) ليدل على أن الملف يجسد ذلك المكون.',
+          'خط متصل بين عقدتين فيزيائيتين لتوضيح بروتوكول الشبكة.',
+          'سهم وراثة بين جهازين (Nodes).'
+        ],
+        correct: 0,
+        explain: 'الـ Artifact هو الملف المادي الفعلي الذي يجسد (manifests) المكون المنطقي/البرمجي عبر سهم منقط «manifest».'
+      },
+      {
+        q: '5. عند رسم Package في UML وإظهار الكلاسات الموجودة بداخلها، أين يجب كتابة اسم الحزمة؟',
+        options: [
+          'في منتصف المستطيل الكبير فوق أسماء الكلاسات.',
+          'في اللسان العلوي للمجلد (On the Tab).',
+          'أسفل المجلد خارجه.'
+        ],
+        correct: 1,
+        explain: 'إذا كانت الحزمة فارغة (الاسم فقط) يُكتب الاسم في المنتصف، أما إذا أظهرنا محتوياتها فيُكتب الاسم على اللسان العلوي (Tab).'
+      },
+      {
+        q: '6. ما الذي يميز منظور الصندوق الأبيض (White-Box View) للمكون عن الصندوق الأسود (Black-Box View)؟',
+        options: [
+          'الصندوق الأبيض يظهر الكلاسات الداخلية التي تحقق سلوك المكون ووصلات التفويض، بينما الصندوق الأسود يكتفي بالواجهات الخارجية.',
+          'الصندوق الأسود يظهر الكود المصدري الكامل للمكون.',
+          'لا يمكن استخدام المنافذ (Ports) في الصندوق الأبيض.'
+        ],
+        correct: 0,
+        explain: 'Black-box يعرض الواجهات الخارجية فقط (Contract)، بينما White-box يكشف الكلاسات الداخلية (Realizing Classifiers).'
+      }
+    ];
+
+    let quizAnswers = {};
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = '';
+
+      let score = 0;
+      QUIZ_QUESTIONS.forEach((item, idx) => {
+        const chosen = quizAnswers[idx];
+        const answered = chosen !== undefined;
+        if (answered && chosen === item.correct) score++;
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between space-y-3';
+
+        const qTitle = document.createElement('div');
+        qTitle.className = 'text-xs sm:text-sm font-extrabold text-slate-900 leading-relaxed';
+        qTitle.textContent = item.q;
+        card.appendChild(qTitle);
+
+        const optsWrap = document.createElement('div');
+        optsWrap.className = 'space-y-2';
+
+        item.options.forEach((optText, oIdx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          let style = 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300';
+          if (answered) {
+            if (oIdx === item.correct) style = 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold';
+            else if (oIdx === chosen) style = 'bg-rose-50 border-rose-400 text-rose-900';
+            else style = 'bg-slate-50 border-slate-200 text-slate-400';
+          }
+          btn.className = `w-full text-right px-3 py-2 rounded-xl border text-xs transition ${style}`;
+          btn.textContent = optText;
+          btn.onclick = () => {
+            quizAnswers[idx] = oIdx;
+            renderQuiz();
+          };
+          optsWrap.appendChild(btn);
+        });
+        card.appendChild(optsWrap);
+
+        if (answered) {
+          const fb = document.createElement('div');
+          const ok = chosen === item.correct;
+          fb.className = `p-2.5 rounded-xl text-xs leading-relaxed ${ok ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}`;
+          fb.innerHTML = `<strong>${ok ? '✓ إجابة صحيحة:' : '✗ إجابة غير دقيقة:'}</strong> ${item.explain}`;
+          card.appendChild(fb);
+        }
+
+        container.appendChild(card);
+      });
+
+      document.getElementById('quizScoreText').textContent = `Score: ${score} / ${QUIZ_QUESTIONS.length}`;
+      document.getElementById('quizBadge').textContent = `${score}/${QUIZ_QUESTIONS.length}`;
+    }
+
+    document.getElementById('btnResetQuiz').addEventListener('click', () => {
+      quizAnswers = {};
+      renderQuiz();
+      showToast('تمت إعادة ضبط الاختبار');
+    });
+
+    /* ============================================================================
+       6. BOOT APPLICATION
+       ============================================================================ */
+    window.onload = function () {
+      initUmlMap();
+      renderNesting();
+      selectNsClass('A');
+      renderImportSimulator();
+      renderComponentLab();
+      renderDeploymentLab();
+      renderQuiz();
+    };
+  </script>
+</body>
+</html>

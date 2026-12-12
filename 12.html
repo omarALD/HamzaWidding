@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المحاضرة 12: أنماط التصميم</title>
+<meta name="claude:search" content="شرح تفاعلي بالعربية لأنماط التصميم (Design Patterns): Factory وSingleton وProxy وAdapter وFaçade. كل نمط له محاكاة صغيرة بالكود، مع مقارنة Façade وAdapter واختبار قصير.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f8fafc;--card:#fff;--tx:#0f172a;--mu:#64748b;--bd:#e2e8f0;--pr:#4f46e5;--prs:#eef2ff;--ok:#059669;--oks:#d1fae5;--wa:#b45309;--was:#fef3c7;--er:#dc2626;--ers:#fee2e2}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f172a;--card:#1e293b;--tx:#f1f5f9;--mu:#94a3b8;--bd:#334155;--pr:#818cf8;--prs:#312e81;--ok:#34d399;--oks:#064e3b;--wa:#fbbf24;--was:#78350f;--er:#f87171;--ers:#7f1d1d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f172a;--card:#1e293b;--tx:#f1f5f9;--mu:#94a3b8;--bd:#334155;--pr:#818cf8;--prs:#312e81;--ok:#34d399;--oks:#064e3b;--wa:#fbbf24;--was:#78350f;--er:#f87171;--ers:#7f1d1d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,system-ui,sans-serif;line-height:1.8}
+header{padding:20px 16px 8px;max-width:900px;margin:auto}
+h1{margin:0;font-size:1.6rem;font-weight:800}
+.sub{color:var(--mu);margin:4px 0 0}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;max-width:900px;margin:auto;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+nav button{white-space:nowrap;font:inherit;font-weight:600;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 14px;border-radius:99px;cursor:pointer}
+nav button.on{background:var(--pr);border-color:var(--pr);color:#fff}
+main{max-width:900px;margin:auto;padding:8px 16px 40px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin:12px 0}
+h2{margin:0 0 6px;font-size:1.25rem}
+.mu{color:var(--mu);font-size:.92rem}
+.btn{font:inherit;font-weight:600;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 14px;border-radius:10px;cursor:pointer;margin:3px}
+.btn.on,.btn.p{background:var(--pr);color:#fff;border-color:var(--pr)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.lv{border:1px solid var(--bd);border-radius:12px;padding:10px;cursor:pointer;background:var(--card);text-align:start;font:inherit;color:var(--tx)}
+.lv.on{border-color:var(--pr);background:var(--prs)}
+.tag{display:inline-block;padding:1px 10px;border-radius:99px;font-size:.8rem;font-weight:600;background:var(--prs);color:var(--pr)}
+code,.ltr{direction:ltr;unicode-bidi:embed;font-family:ui-monospace,Menlo,monospace}
+pre{direction:ltr;text-align:left;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;overflow-x:auto;font-size:.82rem;line-height:1.5;margin:8px 0}
+.box{border-radius:10px;padding:10px 14px;margin-top:10px;background:var(--prs)}
+.ok{background:var(--oks);color:var(--ok)}.wa{background:var(--was);color:var(--wa)}.er{background:var(--ers);color:var(--er)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem;text-align:center}
+td,th{border:1px solid var(--bd);padding:5px 8px}
+tr.hit td{background:var(--oks);font-weight:800}
+tr.bad td{color:var(--mu);text-decoration:line-through}
+input[type=number]{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);width:120px;direction:ltr}
+label{margin-inline-end:14px;cursor:pointer}
+.seg{display:flex;height:46px;border-radius:10px;overflow:hidden;direction:ltr;margin:10px 0 4px;font-size:.78rem;font-weight:600}
+.seg div{display:flex;align-items:center;justify-content:center;flex:1;border-inline-end:2px solid var(--card);transition:.2s;opacity:.45}
+.seg div.hit{opacity:1;outline:3px solid var(--tx);outline-offset:-3px}
+.s0{background:var(--ers);color:var(--er)}.s1{background:var(--was);color:var(--wa)}.s2{background:var(--oks);color:var(--ok)}.s3{background:var(--prs);color:var(--pr)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;direction:ltr;justify-content:center}
+.st{padding:6px 12px;border-radius:10px;border:2px solid var(--bd);font-weight:600;font-size:.85rem;direction:ltr}
+.st.cur{border-color:var(--pr);background:var(--prs);color:var(--pr)}
+.st.dead{border-color:var(--er);background:var(--ers);color:var(--er)}
+.st.good{border-color:var(--ok);background:var(--oks);color:var(--ok)}
+svg text{font-family:Cairo,sans-serif;font-size:13px;fill:var(--tx)}
+.n rect{fill:var(--card);stroke:var(--bd);stroke-width:2}
+.n.done rect{fill:var(--oks);stroke:var(--ok)}.n.cur rect{fill:var(--was);stroke:var(--wa)}.n.stub rect{stroke-dasharray:5 3;stroke:var(--mu)}
+.q{margin:14px 0}.q .o{display:block;width:100%;text-align:start;margin:4px 0}
+.o.right{background:var(--oks);border-color:var(--ok)}.o.wrong{background:var(--ers);border-color:var(--er)}
+.bar{height:14px;border-radius:7px;background:var(--bd);overflow:hidden;direction:ltr}.bar i{display:block;height:100%;background:var(--pr);transition:.3s}.row{display:grid;grid-template-columns:130px 1fr 40px;gap:8px;align-items:center;font-size:.9rem}input[type=range]{width:100%;accent-color:var(--pr)}.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cmp>div{padding:8px;border-radius:10px}</style></head>
+<body>
+<header>
+<h1>🧩 أنماط التصميم</h1>
+<p class="sub">المحاضرة 12 · CMPS 310 · Factory · Singleton · Proxy · Adapter · Façade</p>
+</header>
+<nav id="nav"></nav>
+<main>
+
+<section id="s0">
+<div class="card"><h2>ما هو نمط التصميم؟</h2>
+<p><b>"حل مُجرَّب لمشكلة شائعة في سياق محدد."</b> أي مشكلة حلها غيرك قبلك، وتأخذ حله كقالب يرشدك.</p>
+<div class="grid">
+<div class="lv"><b>🏛️ كريستوفر ألكسندر (1977)</b><br><span class="mu">مهندس مدني كتب A Pattern Language: لكل نمط مشكلة تتكرر وجوهر حلها.</span></div>
+<div class="lv"><b>📘 عصابة الأربعة (1995)</b><br><span class="mu">Gamma وHelm وJohnson وVlissides طبّقوا الفكرة على البرمجيات (23 نمطاً).</span></div>
+<div class="lv"><b>🗣️ مفردات مشتركة</b><br><span class="mu">اسم النمط وحده يختصر نقاشاً طويلاً بين المطورين.</span></div></div></div>
+<div class="card"><h2>تصنيف أنماط GoF</h2><p class="mu">اضغط على فئة. الأنماط المظللة هي ما نغطيه في المقرر.</p>
+<div id="cat"></div><div class="box" id="catInfo"></div></div>
+<div class="card"><h2>كيف تحقق الأنماط الجودة؟</h2><p>إعادة استخدام حل ثبتت فعاليته، وتسهيل بناء الكائنات بحلول معروفة، وإيجاد الكائنات الصحيحة وإنشاؤها دون كشف الكود، وتحديد واجهات الكائنات.</p></div>
+</section>
+
+<section id="s1">
+<div class="card"><h2>Factory: افصل الإنشاء عن الاستخدام</h2>
+<p>متجر بيتزا: <code>new CheesePizza()</code> وغيرها متناثرة في الكود. كلما أضفنا نوعاً جديداً عدّلنا كل مكان ينشئ البيتزا. الحل: ضع الإنشاء في كائن مصنع واحد.</p>
+<label><input type="checkbox" id="fa"> استخدام SimplePizzaFactory</label>
+<label>عدد الأماكن التي تنشئ البيتزا: <b id="fcV"></b></label><input type="range" id="fc" min="1" max="5" value="3">
+<div id="fTypes" style="margin:8px 0"></div>
+<pre id="fCode"></pre>
+<button class="btn p" id="fAdd">+ أضف نوعاً جديداً للقائمة</button>
+<div class="box" id="fOut"></div></div>
+<div class="card"><h2>اطلب بيتزا</h2><div id="fOrder"></div><pre id="fLog">اضغط على نوع</pre></div>
+</section>
+
+<section id="s2">
+<div class="card"><h2>Singleton: نسخة واحدة وصول عام</h2>
+<p>مُنشئ <b>private</b> + متغير <b>static</b> + دالة <code>getInstance()</code> تُنشئ الكائن عند أول طلب فقط (Lazy initialization).</p>
+<label><input type="checkbox" id="sg" checked> الصنف مصمم كـ Singleton</label><br>
+<button class="btn p" id="sgGet">Singleton.getInstance()</button>
+<button class="btn" id="sgNew">new Singleton()</button>
+<button class="btn" id="sgRst">إعادة</button>
+<pre id="sgCode"></pre>
+<div class="box" id="sgOut">0 كائنات في الذاكرة</div></div>
+</section>
+
+<section id="s3">
+<div class="card"><h2>Proxy: وكيل يتحكم بالوصول</h2>
+<p>كالشيك أو بطاقة الائتمان: وكيل عن حسابك البنكي. يطبّق نفس واجهة الكائن الحقيقي (Subject) فيحل محله في أي مكان.</p>
+<div class="flow"><span class="st">Client</span>→<span class="st cur">Proxy</span>→<span class="st">RealSubject</span></div>
+<div id="pxT" style="margin:10px 0"></div><div id="pxUI"></div><pre id="pxLog"></pre></div>
+</section>
+
+<section id="s4">
+<div class="card"><h2>Adapter: حوّل واجهة إلى ما يتوقعه العميل</h2>
+<p>عميلك يتوقع <code>Shape</code> بدوال <code>display/fill/undisplay</code>، لكن مكتبة بائع آخر <code>AnotherCircle</code> تستخدم <code>drawIt/fillIt/unDrawIt</code>. لا يمكنك تعديل مكتبتهم.</p>
+<label><input type="checkbox" id="ad"> إضافة CircleAdapter</label><br>
+<button class="btn p" data-m="display">shape.display()</button><button class="btn p" data-m="fill">shape.fill()</button><button class="btn p" data-m="undisplay">shape.undisplay()</button>
+<pre id="adCode"></pre><div class="box" id="adOut">اضغط على استدعاء</div>
+<p class="mu">النوع المعروض Object Adapter (يحتفظ بمرجع aCircle). Class Adapter يتطلب وراثة متعددة.</p></div>
+</section>
+
+<section id="s5">
+<div class="card"><h2>Façade: واجهة بسيطة لنظام معقد</h2>
+<p>مشاهدة فيلم تتطلب التحكم في عدة أجهزة. اختر الطريقة:</p>
+<button class="btn on" data-f="hard">بالطريقة الصعبة</button><button class="btn" data-f="face">عبر Façade</button>
+<pre id="fcCode"></pre>
+<button class="btn p" id="fcRun">▶ شغّل الفيلم</button>
+<div class="box" id="fcOut"></div></div>
+<div class="card"><h2>Façade مقابل Adapter</h2><div class="scroll"><table><tr><th></th><th>Adapter</th><th>Façade</th></tr>
+<tr><td>الهدف</td><td>تكييف واجهة موجودة</td><td>صنع واجهة أبسط</td></tr>
+<tr><td>الواجهة</td><td>يستخدم واجهة قديمة</td><td>يعرّف واجهة جديدة</td></tr>
+<tr><td>يغلّف</td><td>كائناً واحداً</td><td>عدة كائنات عادة</td></tr></table></div>
+<p class="mu">كلاهما Wrapper. والـ Façade غالباً Singleton لأنك تحتاج منه نسخة واحدة.</p></div>
+</section>
+
+<section id="s6">
+<div class="card"><h2>أي نمط تختار؟</h2><div id="quiz"></div><div class="box" id="score" style="display:none"></div></div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const tabs=['المقدمة','Factory','Singleton','Proxy','Adapter','Façade','مراجعة'];
+$('#nav').innerHTML=tabs.map((t,i)=>`<button data-i="${i}">${t}</button>`).join('');
+function go(i){$$('section').forEach((s,j)=>s.classList.toggle('on',i==j));$$('#nav button').forEach((b,j)=>b.classList.toggle('on',i==j));}
+$('#nav').onclick=e=>{if(e.target.dataset.i!=null)go(+e.target.dataset.i)};go(0);
+function pick(box,items,cb){$(box).innerHTML=items.map((t,i)=>`<button class="btn" data-i="${i}">${t}</button>`).join('');$(box).onclick=e=>{const b=e.target.closest('.btn');if(!b)return;$$(box+' .btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');cb(+b.dataset.i)}}
+
+/* intro */
+const CAT=[['Creational (إنشاء)',['Abstract Factory','Builder','Factory Method*','Prototype','Singleton*']],['Structural (هيكلية)',['Adapter*','Bridge','Composite','Decorator','Façade*','Flyweight','Proxy*']],['Behavioral (سلوكية)',['Chain of Responsibility','Command','Interpreter','Iterator','Mediator','Memento','Observer','State','Strategy','Template Method','Visitor']]];
+pick('#cat',CAT.map(c=>c[0]),i=>$('#catInfo').innerHTML=CAT[i][1].map(p=>p.endsWith('*')?`<span class="tag">${p.slice(0,-1)} ✓</span>`:`<span class="tag" style="background:var(--bd);color:var(--mu)">${p}</span>`).join(' '));$('#catInfo').textContent='اختر فئة 👆';
+
+/* factory */
+let types=['Cheese','Pepperoni','Pesto'];const extra=['Veggie','Greek','Clam'];
+function fr(){const n=+$('#fc').value,f=$('#fa').checked;$('#fcV').textContent=n;
+$('#fTypes').innerHTML=types.map(t=>`<span class="tag">${t}</span>`).join(' ');
+const chain=ind=>types.map((t,i)=>`${ind}${i?'else ':''}if (type == ${t.toUpperCase()})\n${ind}  pizza = new ${t}Pizza();`).join('\n');
+$('#fCode').textContent=f?`class SimplePizzaFactory {\n  Pizza createPizza(String type) {\n    Pizza pizza = null;\n${chain('    ')}\n    return pizza;\n  }\n}\n// PizzaStore (x${n}) just calls:\npizza = factory.createPizza(type);`:`// repeated in ${n} place(s): PizzaStore${n>1?', ...':''}\nPizza pizza;\n${chain('')}\npizza.prepare(); pizza.bake();`;
+$('#fOut').className='box '+(f?'ok':'wa');$('#fOut').innerHTML=f?'إضافة نوع جديد تعدّل <b>مكاناً واحداً</b> (SimplePizzaFactory)، وكود PizzaStore لا يُمس.':`إضافة نوع جديد تعدّل <b>${n} أماكن</b> وتخاطر بنسيان أحدها.`;
+$('#fOrder').innerHTML=types.map(t=>`<button class="btn" data-t="${t}">${t}</button>`).join('')}
+$('#fAdd').onclick=()=>{if(extra.length){types.push(extra.shift());fr()}};$$('#fa,#fc').forEach(x=>x.oninput=fr);
+$('#fOrder').onclick=e=>{const t=e.target.dataset.t;if(!t)return;$('#fLog').textContent=`factory.createPizza("${t.toUpperCase()}") → new ${t}Pizza()\nprepare() → bake() → package() → deliver()  ✓`};fr();
+
+/* singleton */
+let objs=[],nid=0;
+function sgr(msg,cl){const s=$('#sg').checked;$('#sgCode').textContent=s?`class Singleton {\n  private static Singleton instance = null;\n  private Singleton() {}\n  static Singleton getInstance() {\n    if (instance == null) instance = new Singleton();\n    return instance;\n  }\n}`:`class Config {\n  public Config() {}   // anyone can create\n}`;
+$('#sgOut').className='box '+(cl||'');$('#sgOut').innerHTML=`<b>${objs.length}</b> كائنات في الذاكرة ${objs.map(o=>`<span class="tag">#${o}</span>`).join(' ')}<br>${msg||''}`}
+$('#sgGet').onclick=()=>{const s=$('#sg').checked;if(s){if(!objs.length){objs.push(++nid);sgr('instance == null ⟵ أُنشئ الكائن الآن (lazy) ✅','ok')}else sgr('instance موجود ⟵ أُعيد نفس الكائن ♻️','ok')}else{objs.push(++nid);sgr('لا يوجد getInstance: كل استدعاء كائن جديد','wa')}};
+$('#sgNew').onclick=()=>{if($('#sg').checked)sgr('❌ خطأ وقت الترجمة: Singleton() has private access','er');else{objs.push(++nid);sgr('كائن جديد #'+nid,'wa')}};
+$('#sgRst').onclick=()=>{objs=[];sgr('')};$('#sg').onchange=()=>{objs=[];sgr('')};sgr('');
+
+/* proxy */
+let pxm=0,created=false;
+pick('#pxT',['Protective','Virtual','Remote'],i=>{pxm=i;created=false;px()});$('#pxT .btn').classList.add('on');
+function px(){const L=$('#pxLog');if(pxm==0){$('#pxUI').innerHTML='<p>وكيل حماية: يتحقق من الصلاحية قبل تمرير الطلب.</p><select id="role" class="btn"><option value="guest">Guest</option><option value="admin">Admin</option></select> <button class="btn p" id="pxGo">deleteRecord()</button>';
+$('#pxGo').onclick=()=>{const a=$('#role').value=='admin';L.textContent=`Client → Proxy.deleteRecord()\nProxy: role="${$('#role').value}"  ⟵ `+(a?'allowed\nProxy → RealSubject.deleteRecord()\nRealSubject: record deleted ✅':'DENIED ⛔ (RealSubject never reached)')}}
+else if(pxm==1){$('#pxUI').innerHTML='<p>وكيل افتراضي: يؤجل إنشاء كائن مكلف حتى أول استخدام.</p><button class="btn p" id="pxGo">image.display()</button>';
+$('#pxGo').onclick=()=>{L.textContent=!created?'Proxy: RealImage not created yet\nProxy → new RealImage()  (expensive: loading 8MB...)\nRealImage.display()':'Proxy: RealImage already loaded ♻️\nRealImage.display()  (instant)';created=true}}
+else{$('#pxUI').innerHTML='<p>وكيل بعيد: ممثل محلي لكائن في مساحة عنوان أخرى (خادم آخر).</p><button class="btn p" id="pxGo">stub.getBalance()</button>';
+$('#pxGo').onclick=()=>{L.textContent='Client → local Proxy.getBalance()\nProxy: serialize + send over network...\nRemote server: RealSubject.getBalance() = 1500\nProxy → Client: 1500 (looks like a local call)'}}
+L.textContent='اضغط على الزر'}px();
+
+/* adapter */
+const AM={display:'drawIt',fill:'fillIt',undisplay:'unDrawIt'};
+function adr(){$('#adCode').textContent=$('#ad').checked?`class CircleAdapter implements Shape {\n  private AnotherCircle aCircle;   // adaptee\n  void display()   { aCircle.drawIt(); }\n  void fill()      { aCircle.fillIt(); }\n  void undisplay() { aCircle.unDrawIt(); }\n}`:`// Client: Shape s = new AnotherCircle();\n// AnotherCircle: drawIt(), fillIt(), unDrawIt()\n// Shape wants:   display(), fill(), undisplay()`}
+$('#ad').onchange=()=>{adr();$('#adOut').textContent='اضغط على استدعاء';$('#adOut').className='box'};
+$$('[data-m]').forEach(b=>b.onclick=()=>{const m=b.dataset.m,a=$('#ad').checked;$('#adOut').className='box '+(a?'ok':'er');$('#adOut').innerHTML=a?`CircleAdapter.${m}() → aCircle.${AM[m]}() ✅ يعمل دون تعديل المكتبة`:`❌ AnotherCircle ليس فيها <b class="ltr">${m}()</b>، الواجهات غير متوافقة`});adr();
+
+/* facade */
+const FS=['popper.pop()','lights.dim(10)','screen.down()','projector.on()','projector.setInput(dvd)','projector.wideScreenMode()','amp.on()','amp.setDvd(dvd)','amp.setSurroundSound()','amp.setVolume(5)','dvd.on()','dvd.play(movie)'];
+let fm='hard';
+function fcr(){$('#fcCode').textContent=fm=='hard'?'// client does it all:\n'+FS.join('\n'):'// client does:\nhomeTheater.watchMovie("Raiders");\n\n// Facade hides the 12 calls above';$('#fcOut').textContent='';$('#fcOut').className='box'}
+$$('[data-f]').forEach(b=>b.onclick=()=>{fm=b.dataset.f;$$('[data-f]').forEach(x=>x.classList.toggle('on',x==b));fcr()});
+$('#fcRun').onclick=()=>{const h=fm=='hard';$('#fcOut').className='box '+(h?'wa':'ok');$('#fcOut').innerHTML=h?'🎬 الفيلم يعمل لكن العميل نفّذ <b>12 استدعاءً</b> ويعرف كل الأجهزة وترتيبها.':'🎬 الفيلم يعمل عبر <b>استدعاء واحد</b>. العميل لا يعرف الأجهزة، وصار منفصلاً عن النظام الفرعي (decoupled).'};fcr();
+
+/* quiz */
+const Q=[['تريد التحكم في إنشاء كائن ثقيل وتأجيله حتى الحاجة:',['Proxy (Virtual)','Adapter','Singleton'],0],['مكتبة طرف ثالث بواجهة مختلفة ولا تستطيع تعديلها:',['Façade','Adapter','Factory'],1],['ضمان وجود مثيل واحد فقط من مدير النوافذ:',['Singleton','Proxy','Adapter'],0],['تغليف نظام فرعي معقد بواجهة واحدة بسيطة:',['Façade','Adapter','Singleton'],0],['إضافة نوع بيتزا جديد دون لمس كود PizzaStore:',['Factory','Proxy','Façade'],0],['لماذا مُنشئ Singleton خاص (private)؟',['ليمنع إنشاء كائنات خارجياً','ليسرّع البرنامج','لإخفاء المتغير static'],0],['الفرق الأهم بين Façade وAdapter:',['Façade يبسّط، وAdapter يكيّف واجهة موجودة','لا فرق','Adapter يغلّف عدة كائنات دائماً'],0]];
+let sc=0,ans=0;
+$('#quiz').innerHTML=Q.map((q,i)=>`<div class="q"><b>${i+1}. ${q[0]}</b>`+q[1].map((o,j)=>`<button class="btn o" data-q="${i}" data-o="${j}">${o}</button>`).join('')+'</div>').join('');
+$('#quiz').onclick=e=>{const b=e.target.closest('.o');if(!b||b.parentNode.dataset.d)return;const i=+b.dataset.q,j=+b.dataset.o;b.parentNode.dataset.d=1;
+b.classList.add(j==Q[i][2]?'right':'wrong');if(j==Q[i][2])sc++;else b.parentNode.querySelectorAll('.o')[Q[i][2]].classList.add('right');
+if(++ans==Q.length){$('#score').style.display='block';$('#score').textContent=`نتيجتك: ${sc} / ${Q.length}`}};
+</script>
+</body>
+</html>

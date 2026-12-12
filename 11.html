@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المحاضرة 11: جودة البرمجيات</title>
+<meta name="claude:search" content="شرح تفاعلي بالعربية لمحاضرة جودة البرمجيات والمتطلبات غير الوظيفية. يشمل مبادئ التصميم، القيود، الأداء وقابلية التوسع والإتاحة، محاكاة SQL Injection، ومختبر المفاضلات بين خصائص الجودة، مع اختبار قصير.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f8fafc;--card:#fff;--tx:#0f172a;--mu:#64748b;--bd:#e2e8f0;--pr:#4f46e5;--prs:#eef2ff;--ok:#059669;--oks:#d1fae5;--wa:#b45309;--was:#fef3c7;--er:#dc2626;--ers:#fee2e2}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f172a;--card:#1e293b;--tx:#f1f5f9;--mu:#94a3b8;--bd:#334155;--pr:#818cf8;--prs:#312e81;--ok:#34d399;--oks:#064e3b;--wa:#fbbf24;--was:#78350f;--er:#f87171;--ers:#7f1d1d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f172a;--card:#1e293b;--tx:#f1f5f9;--mu:#94a3b8;--bd:#334155;--pr:#818cf8;--prs:#312e81;--ok:#34d399;--oks:#064e3b;--wa:#fbbf24;--was:#78350f;--er:#f87171;--ers:#7f1d1d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,system-ui,sans-serif;line-height:1.8}
+header{padding:20px 16px 8px;max-width:900px;margin:auto}
+h1{margin:0;font-size:1.6rem;font-weight:800}
+.sub{color:var(--mu);margin:4px 0 0}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;max-width:900px;margin:auto;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+nav button{white-space:nowrap;font:inherit;font-weight:600;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 14px;border-radius:99px;cursor:pointer}
+nav button.on{background:var(--pr);border-color:var(--pr);color:#fff}
+main{max-width:900px;margin:auto;padding:8px 16px 40px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin:12px 0}
+h2{margin:0 0 6px;font-size:1.25rem}
+.mu{color:var(--mu);font-size:.92rem}
+.btn{font:inherit;font-weight:600;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 14px;border-radius:10px;cursor:pointer;margin:3px}
+.btn.on,.btn.p{background:var(--pr);color:#fff;border-color:var(--pr)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.lv{border:1px solid var(--bd);border-radius:12px;padding:10px;cursor:pointer;background:var(--card);text-align:start;font:inherit;color:var(--tx)}
+.lv.on{border-color:var(--pr);background:var(--prs)}
+.tag{display:inline-block;padding:1px 10px;border-radius:99px;font-size:.8rem;font-weight:600;background:var(--prs);color:var(--pr)}
+code,.ltr{direction:ltr;unicode-bidi:embed;font-family:ui-monospace,Menlo,monospace}
+pre{direction:ltr;text-align:left;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;overflow-x:auto;font-size:.82rem;line-height:1.5;margin:8px 0}
+.box{border-radius:10px;padding:10px 14px;margin-top:10px;background:var(--prs)}
+.ok{background:var(--oks);color:var(--ok)}.wa{background:var(--was);color:var(--wa)}.er{background:var(--ers);color:var(--er)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem;text-align:center}
+td,th{border:1px solid var(--bd);padding:5px 8px}
+tr.hit td{background:var(--oks);font-weight:800}
+tr.bad td{color:var(--mu);text-decoration:line-through}
+input[type=number]{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);width:120px;direction:ltr}
+label{margin-inline-end:14px;cursor:pointer}
+.seg{display:flex;height:46px;border-radius:10px;overflow:hidden;direction:ltr;margin:10px 0 4px;font-size:.78rem;font-weight:600}
+.seg div{display:flex;align-items:center;justify-content:center;flex:1;border-inline-end:2px solid var(--card);transition:.2s;opacity:.45}
+.seg div.hit{opacity:1;outline:3px solid var(--tx);outline-offset:-3px}
+.s0{background:var(--ers);color:var(--er)}.s1{background:var(--was);color:var(--wa)}.s2{background:var(--oks);color:var(--ok)}.s3{background:var(--prs);color:var(--pr)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;direction:ltr;justify-content:center}
+.st{padding:6px 12px;border-radius:10px;border:2px solid var(--bd);font-weight:600;font-size:.85rem;direction:ltr}
+.st.cur{border-color:var(--pr);background:var(--prs);color:var(--pr)}
+.st.dead{border-color:var(--er);background:var(--ers);color:var(--er)}
+.st.good{border-color:var(--ok);background:var(--oks);color:var(--ok)}
+svg text{font-family:Cairo,sans-serif;font-size:13px;fill:var(--tx)}
+.n rect{fill:var(--card);stroke:var(--bd);stroke-width:2}
+.n.done rect{fill:var(--oks);stroke:var(--ok)}.n.cur rect{fill:var(--was);stroke:var(--wa)}.n.stub rect{stroke-dasharray:5 3;stroke:var(--mu)}
+.q{margin:14px 0}.q .o{display:block;width:100%;text-align:start;margin:4px 0}
+.o.right{background:var(--oks);border-color:var(--ok)}.o.wrong{background:var(--ers);border-color:var(--er)}
+.bar{height:14px;border-radius:7px;background:var(--bd);overflow:hidden;direction:ltr}.bar i{display:block;height:100%;background:var(--pr);transition:.3s}.row{display:grid;grid-template-columns:130px 1fr 40px;gap:8px;align-items:center;font-size:.9rem}input[type=range]{width:100%;accent-color:var(--pr)}.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cmp>div{padding:8px;border-radius:10px}</style></head>
+<body>
+<header>
+<h1>🏛️ جودة البرمجيات</h1>
+<p class="sub">المحاضرة 11 · CMPS 310 · NFRs والقيود والأداء والأمان والمفاضلات</p>
+</header>
+<nav id="nav"></nav>
+<main>
+
+<section id="s0">
+<div class="card"><h2>المبادئ الخمسة للتصميم</h2>
+<p>هدف المعمارية هو تحقيق المتطلبات غير الوظيفية (NFRs) أي "جودة" النظام. اضغط على مبدأ:</p>
+<div id="pr"></div><div class="box" id="prInfo"></div></div>
+<div class="card"><h2>خصائص الجودة: من الغامض إلى القابل للقياس</h2>
+<p class="mu">المحاضرة تقول إن كل خاصية يجب أن تكون <b>دقيقة وقابلة للقياس والاختبار</b>. اختر خاصية:</p>
+<div id="qa"></div>
+<div class="cmp" style="margin-top:10px"><div class="er" id="qaV"></div><div class="ok" id="qaM"></div></div></div>
+</section>
+
+<section id="s1">
+<div class="card"><h2>القيود (Constraints)</h2>
+<p>القيود عوامل تحدّ ما يستطيع النظام تحقيقه، وغالباً لا تقبل التفاوض. <b>صنّف القيد التالي:</b></p>
+<div class="box" id="cQ" style="font-weight:600"></div>
+<div id="cO" style="margin-top:8px"></div><p id="cS" class="mu"></p></div>
+<div class="card"><h2>الخطوات الأربع للتعامل مع قيد</h2>
+<div class="flow" id="steps" style="direction:rtl"></div><div class="box" id="stInfo"></div></div>
+<div class="card"><h2>مثال: قيد السرعة (الروبوت)</h2>
+<p>يجب أن يكمل الروبوت لفّتين في 3 دقائق (180 ثانية)، أي بمتوسط سرعة أكبر من 13.4 سم/ث. حرّك السرعة:</p>
+<input type="range" id="spd" min="5" max="25" step="0.1" value="10"><p>السرعة: <b class="ltr" id="spdV"></b> سم/ث</p>
+<div class="box" id="spdO"></div><p class="mu">طول اللفّة المفترض: 1206 سم (13.4 × 180 ÷ 2).</p></div>
+</section>
+
+<section id="s2">
+<div class="card"><h2>الأداء: ثلاثة مقاييس</h2>
+<div class="grid">
+<div class="lv"><b>Throughput</b><br><span class="mu">كمية العمل في الوحدة الزمنية (1000 معاملة/ثانية).</span></div>
+<div class="lv"><b>Response time</b><br><span class="mu">التأخير لمعالجة طلب (95% خلال 4 ثوانٍ).</span></div>
+<div class="lv"><b>Deadline</b><br><span class="mu">يجب الانتهاء قبل وقت محدد (الرواتب قبل 2 فجراً).</span></div></div></div>
+<div class="card"><h2>مختبر قابلية التوسع (Scalability)</h2>
+<p>الطلب: <i>تحمّل ذروة من 1000 طلب متزامن</i>، وزمن الاستجابة ≤ 2 ثانية. كل خادم يتحمل 300 مستخدم تقريباً.</p>
+<label>المستخدمون المتزامنون: <b class="ltr" id="usV"></b></label><input type="range" id="us" min="100" max="3000" step="50" value="1000">
+<label>Scale-out (عدد الخوادم): <b class="ltr" id="soV"></b></label><input type="range" id="so" min="1" max="8" value="1">
+<label>Scale-up (قوة الخادم): <b class="ltr" id="suV"></b></label><input type="range" id="su" min="1" max="4" value="1">
+<div class="bar" style="height:22px;margin:12px 0"><i id="utilBar"></i></div><div class="box" id="scOut"></div>
+<p class="mu">Scale-up = تقوية جهاز واحد (له سقف وفوائده تتناقص). Scale-out = إضافة أجهزة خلف Load Balancer (خطي تقريباً). المرونة (Elasticity) = أن يتم ذلك تلقائياً.</p></div>
+<div class="card"><h2>الإتاحة (Availability) ونقطة الفشل الوحيدة</h2>
+<p>اختر إتاحة الخادم الواحد، ثم فعّل <b>failover</b> (خادمان احتياطيان) وراقب التوقف السنوي:</p>
+<div id="avB"></div><label><input type="checkbox" id="fo"> إزالة Single Point of Failure (خادمان)</label>
+<div class="box" id="avO"></div></div>
+</section>
+
+<section id="s3">
+<div class="card"><h2>جرّب SQL Injection بنفسك</h2>
+<p>الحساب الصحيح: <code>admin</code> / <code>1234</code>. جرّب تسجيل الدخول بنص ماكر مثل <code>' OR 1=1;--</code> في الاسم.</p>
+<div class="ltr"><input type="text" id="un" value="' OR 1=1;--" style="width:44%;font:inherit;padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"> <input type="text" id="pw" value="x" style="width:30%;font:inherit;padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"></div>
+<label><input type="checkbox" id="safe"> تفعيل Input Validation / استعلام معامَل</label>
+<pre id="sql"></pre><div class="box" id="sqlO"></div></div>
+<div class="card"><h2>مبادئ الأمان الخمسة</h2><div id="sp"></div><div class="box" id="spInfo"></div></div>
+<div class="card"><h2>طابق التهديد مع الآلية</h2><p class="mu">اختر الآلية الأنسب لكل تهديد:</p><div id="mt"></div></div>
+</section>
+
+<section id="s4">
+<div class="card"><h2>المفاضلات: لا توجد رصاصة فضية</h2>
+<p>خصائص الجودة تتعارض. فعّل قرارات تصميمية وشاهد تأثيرها على كل الخصائص (كلها تبدأ عند 50):</p>
+<div id="tdC"></div><div id="tdB" style="margin-top:12px"></div>
+<div class="box" id="tdO">لاحظ: لا يمكن رفع كل الأعمدة معاً. على المعماري أن يقرر ما هو الأهم لهذا التطبيق.</div></div>
+<div class="card"><h2>اختبار المتطلبات غير الوظيفية</h2>
+<div class="grid"><div class="lv"><b>Load testing</b><br><span class="mu">بعدد المستخدمين المتوقع في الواقع.</span></div>
+<div class="lv"><b>Stress testing</b><br><span class="mu">دفع النظام لأقصى سعته.</span></div>
+<div class="lv"><b>Usability</b><br><span class="mu">Hallway testing، اختبار عن بُعد، مراجعة خبراء.</span></div></div>
+<p>النتيجة تُسجّل: <span class="tag">Met</span> <span class="tag">Not met</span> <span class="tag">Not known</span>. إن لم يتحقق نفهم الانحراف ونعيد الاختبار.</p></div>
+</section>
+
+<section id="s5">
+<div class="card"><h2>اختبر نفسك</h2><div id="quiz"></div><div class="box" id="score" style="display:none"></div></div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const tabs=['المبادئ','القيود','الأداء والتوسع','الأمان','المفاضلات','مراجعة'];
+$('#nav').innerHTML=tabs.map((t,i)=>`<button data-i="${i}">${t}</button>`).join('');
+function go(i){$$('section').forEach((s,j)=>s.classList.toggle('on',i==j));$$('#nav button').forEach((b,j)=>b.classList.toggle('on',i==j));}
+$('#nav').onclick=e=>{if(e.target.dataset.i!=null)go(+e.target.dataset.i)};go(0);
+function pick(box,items,cb){$(box).innerHTML=items.map((t,i)=>`<button class="btn" data-i="${i}">${t}</button>`).join('');$(box).onclick=e=>{const b=e.target.closest('.btn');if(!b)return;$$(box+' .btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');cb(+b.dataset.i)}}
+
+/* principles */
+const PR=[['Separation of concerns','افصل المكوّنات (الحساب) عن الموصّلات (التواصل).','كالمطبخ والخدمة في المطعم: كل طرف له دور.'],['Abstraction','أخفِ تعقيد المكوّن خلف واجهة بسيطة.','تضغط زر السيارة دون معرفة تفاصيل المحرك.'],['Modularity','قسّم النظام إلى مكوّنات (فرّق تسد).','وحدات صغيرة أسهل في الفهم والاختبار.'],['High cohesion','وظائف المكوّن الواحد مترابطة ومركّزة.','وحدة "الفواتير" لا تتولى إرسال البريد.'],['Low coupling','قلّل الاعتماد بين المكوّنات.','تغيير مكوّن لا يكسر عشرة غيره، فتزداد قابلية التعديل.']];
+pick('#pr',PR.map(p=>p[0]),i=>$('#prInfo').innerHTML=`<b>${PR[i][1]}</b><br>💡 ${PR[i][2]}`);$('#prInfo').textContent='اختر مبدأ 👆';
+const QA=[['Performance','النظام سريع','يستجيب خلال 2 ثانية لـ 90% من الطلبات'],['Security','النظام آمن','كل الاتصالات بشهادات X.509 وتشفير AES-256'],['Availability','متاح دائماً','يعمل 24×7×365 بإتاحة 99%'],['Scalability','يتحمل ضغطاً كبيراً','يتحمل ذروة 2000 مستخدم متزامن وقت التسجيل'],['Reliability','لا يفقد البيانات','لا فقدان للرسائل ونتيجة كل رسالة معروفة خلال 3 ثوانٍ'],['Usability','سهل الاستخدام','الواجهة تعمل في متصفح لدعم المستخدمين عن بُعد']];
+pick('#qa',QA.map(q=>q[0]),i=>{$('#qaV').innerHTML='❌ غامض: '+QA[i][1];$('#qaM').innerHTML='✅ قابل للقياس: '+QA[i][2]});
+
+/* constraints */
+const CT=['Business','Technical','Schedule','Resource','Development','Practical'];
+const CQ=[['يجب أن تعمل التقنية كإضافة لخادم Microsoft BizTalk لأننا نريد بيعها لمايكروسوفت',0],['استخدم فقط C++ على نظام Linux',1],['يجب تسليم النسخة الأولى خلال شهر',2],['خُصص للمشروع مبرمجان ومصمم ومختبِر',3],['يجب استخدام منهجية تطوير أنظمة مهيكلة',4],['يجب أن تقل تكلفة الخادم عن 5000 ريال',5]];
+let cq=0,cs=0;
+function cr(){if(cq>=CQ.length){$('#cQ').textContent='🎉 انتهيت!';$('#cO').innerHTML='';$('#cS').textContent=`نتيجتك: ${cs}/${CQ.length}`;return}
+$('#cQ').textContent=CQ[cq][0];$('#cO').innerHTML=CT.map((t,i)=>`<button class="btn" data-i="${i}">${t}</button>`).join('')}
+$('#cO').onclick=e=>{const b=e.target.closest('.btn');if(!b||cq>=CQ.length)return;const ok=+b.dataset.i==CQ[cq][1];if(ok)cs++;$('#cS').textContent=ok?'✅ صحيح':'❌ الصحيح: '+CT[CQ[cq][1]];cq++;setTimeout(cr,900)};cr();
+const ST=[['1. حدّد','حدّد القيود ذات الصلة فقط.'],['2. صِف','عرّف القيد بوضوح مع مثال.'],['3. عالج','ما الطرق في تصميمك لتلبيته؟ (اختيار المكوّنات مثلاً)'],['4. اختبر','كيف ستتحقق أن القيد تحقق؟ (تجربة الروبوت في أسوأ مسار)']];
+$('#steps').innerHTML=ST.map((s,i)=>`<button class="btn" data-i="${i}">${s[0]}</button>`).join('←');$('#steps').onclick=e=>{const b=e.target.closest('.btn');if(!b)return;$$('#steps .btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#stInfo').textContent=ST[b.dataset.i][1]};$('#stInfo').textContent='اضغط على خطوة';
+function sp(){const v=+$('#spd').value,l=v*180/1206;$('#spdV').textContent=v.toFixed(1);const ok=v>13.4;$('#spdO').className='box '+(ok?'ok':'er');$('#spdO').innerHTML=`عدد اللفّات في 3 دقائق: <b>${l.toFixed(2)}</b> ⟵ `+(ok?'القيد متحقق ✅':'القيد غير متحقق ❌')}
+$('#spd').oninput=sp;sp();
+
+/* scalability */
+function sc(){const u=+$('#us').value,n=+$('#so').value,k=+$('#su').value,f=[1,1.6,2.2,2.8][k-1];$('#usV').textContent=u;$('#soV').textContent=n;$('#suV').textContent='×'+f;
+const cap=300*f*n,ut=u/cap;$('#utilBar').style.width=Math.min(100,ut*100)+'%';$('#utilBar').style.background=ut>=1?'var(--er)':ut>.8?'var(--wa)':'var(--ok)';
+const rt=ut>=1?Infinity:0.3/(1-ut),ok=rt<=2;$('#scOut').className='box '+(ok?'ok':'er');
+$('#scOut').innerHTML=`السعة: <b>${Math.round(cap)}</b> مستخدم · الاستخدام: <b>${Math.round(ut*100)}%</b> · الاستجابة: <b>${rt==Infinity?'انهيار':rt.toFixed(1)+' ث'}</b><br>`+(ok?'✅ يحقق الطلب':'❌ لا يحقق الطلب (≤ 2 ث)')+`<br>نسبة التوسع: <b>×${(cap/300).toFixed(1)}</b> مقابل ×${n} خوادم`+(f>1?' (Scale-up يعطي عوائد متناقصة)':'')}
+$$('#us,#so,#su').forEach(x=>x.oninput=sc);sc();
+let av=.99;pick('#avB',['99%','99.9%','99.99%','99.999%'],i=>{av=[.99,.999,.9999,.99999][i];ac()});$('#avB .btn').classList.add('on');
+function ac(){const a=$('#fo').checked?1-(1-av)**2:av,h=(1-a)*8760,t=h>=1?h.toFixed(1)+' ساعة':(h*60).toFixed(1)+' دقيقة';$('#avO').className='box '+(h<1?'ok':'wa');$('#avO').innerHTML=`الإتاحة الفعلية <b class="ltr">${(a*100).toFixed(4)}%</b> ⟵ التوقف السنوي ≈ <b>${t}</b>`}
+$('#fo').onchange=ac;ac();
+
+/* security */
+function sq(){const u=$('#un').value,p=$('#pw').value,s=$('#safe').checked;
+$('#sql').textContent=s?`SELECT * FROM users WHERE name = ? AND pass = ?\n-- values bound safely as data:\n--   ? = "${u}"`:`SELECT * FROM users WHERE name='${u}' AND pass='${p}'`;
+const inj=/'\s*or\s+1\s*=\s*1/i.test(u+p),legit=u=='admin'&&p=='1234';
+if(s){$('#sqlO').className='box '+(legit?'ok':'wa');$('#sqlO').textContent=legit?'تسجيل دخول صحيح.':'مرفوض: النص عومل كبيانات وليس كأمر SQL 🛡️'}
+else if(inj){$('#sqlO').className='box er';$('#sqlO').textContent='💥 تم تجاوز تسجيل الدخول! الشرط 1=1 دائماً صحيح والتعليق (--) أسقط التحقق من كلمة المرور.'}
+else{$('#sqlO').className='box '+(legit?'ok':'wa');$('#sqlO').textContent=legit?'تسجيل دخول صحيح.':'بيانات خاطئة.'}}
+$$('#un,#pw,#safe').forEach(x=>x.oninput=sq);sq();
+const SP=[['Least Privilege','أعطِ أقل صلاحيات لازمة (الضيف يعرض ولا يعدّل).'],['Defense in Depth','طبقات حماية متعددة: جدار ناري + تشفير + مصادقة.'],['Fail Securely','يبقى آمناً عند الأخطاء، ولا تكشف الرسائل تفاصيل النظام.'],['Secure by Design','الأمان من البداية (HTTPS افتراضياً) لا لاحقاً.'],['Keep It Simple','التعقيد يخفي الثغرات، فقلّل سطح الهجوم.']];
+pick('#sp',SP.map(s=>s[0]),i=>$('#spInfo').textContent=SP[i][1]);$('#spInfo').textContent='اختر مبدأ 👆';
+const MT=[['SQL Injection','Input Validation',['Encryption','Input Validation','Logging']],['Plaintext passwords (Insecure Storage)','Encryption',['Encryption','Authorization','Error Handling']],['Weak login / password reuse','Authentication',['Authentication','Logging','Input Validation']],['Intrusion detection','Logging and Monitoring',['Logging and Monitoring','Encryption','Authorization']],['Guest edits others’ data','Authorization',['Authorization','Encryption','Error Handling']]];
+$('#mt').innerHTML=MT.map((m,i)=>`<p><b>${m[0]}</b> ⟵ `+m[2].map(o=>`<button class="btn" data-i="${i}" data-o="${o}">${o}</button>`).join('')+'</p>').join('');
+$('#mt').onclick=e=>{const b=e.target.closest('.btn');if(!b)return;const ok=b.dataset.o==MT[b.dataset.i][1];b.classList.add(ok?'p':'er')};
+
+/* tradeoffs */
+const QN=['الأداء','الأمان','التوافق/Portability','قابلية التعديل','الكلفة'];
+const TD=[['تشفير كل الاتصالات',[-15,30,-5,0,-5]],['طبقة Cache (Redis)',[25,-5,0,-5,-10]],['Microservices',[-5,-5,10,25,-15]],['واجهات API مفتوحة',[0,-20,30,10,-5]],['كود أصلي لمنصة واحدة',[25,0,-25,-10,0]]];
+const sel=new Set();$('#tdC').innerHTML=TD.map((t,i)=>`<label><input type="checkbox" data-i="${i}"> ${t[0]}</label>`).join('');
+function td(){const v=[50,50,50,50,50];sel.forEach(i=>TD[i][1].forEach((d,k)=>v[k]+=d));
+$('#tdB').innerHTML=QN.map((n,k)=>`<div class="row"><span>${n}</span><div class="bar"><i style="width:${v[k]}%;background:${v[k]>50?'var(--ok)':v[k]<50?'var(--er)':'var(--pr)'}"></i></div><b class="ltr">${v[k]}</b></div>`).join('')}
+$('#tdC').onchange=e=>{const i=+e.target.dataset.i;e.target.checked?sel.add(i):sel.delete(i);td()};td();
+
+/* quiz */
+const Q=[['Scale-out يعني:',['ترقية RAM جهاز واحد','إضافة أجهزة خلف Load Balancer','تقليل المستخدمين'],1],['أي عبارة هي متطلب جودة قابل للقياس؟',['النظام سريع جداً','استجابة خلال 2 ث لـ 90% من الطلبات','واجهة جميلة'],1],['"يجب تسليم النسخة الأولى خلال شهر" قيد من نوع:',['Schedule','Technical','Business'],0],['كيف يعالج Input Validation هجوم SQL Injection؟',['يعامل المدخل كبيانات لا كأوامر','يشفّر القرص','يزيد الخوادم'],0],['تفضيل الأمان العالي غالباً يؤدي إلى:',['تحسين التوافق التلقائي','صعوبة التكامل أو الاستخدام','لا تأثير على شيء'],1],['الفرق بين Load وStress testing:',['لا فرق','Load بالحمل المتوقع، وStress لأقصى سعة','Load للأمان فقط'],1]];
+let sc2=0,ans=0;
+$('#quiz').innerHTML=Q.map((q,i)=>`<div class="q"><b>${i+1}. ${q[0]}</b>`+q[1].map((o,j)=>`<button class="btn o" data-q="${i}" data-o="${j}">${o}</button>`).join('')+'</div>').join('');
+$('#quiz').onclick=e=>{const b=e.target.closest('.o');if(!b||b.parentNode.dataset.d)return;const i=+b.dataset.q,j=+b.dataset.o;b.parentNode.dataset.d=1;
+b.classList.add(j==Q[i][2]?'right':'wrong');if(j==Q[i][2])sc2++;else b.parentNode.querySelectorAll('.o')[Q[i][2]].classList.add('right');
+if(++ans==Q.length){$('#score').style.display='block';$('#score').textContent=`نتيجتك: ${sc2} / ${Q.length}`}};
+</script>
+</body>
+</html>

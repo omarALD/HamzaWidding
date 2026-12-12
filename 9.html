@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المحاضرة 9: اختبار الصندوق الأسود</title>
+<meta name="claude:search" content="شرح تفاعلي بالعربية لمحاضرة اختبار الصندوق الأسود (Black-Box Testing). يضم مستويات الاختبار، الـ Stubs والـ Drivers، طرق الدمج، تقسيم المكافئات وقيم الحدود، جداول القرار، انتقال الحالات وحالات الاستخدام، مع اختبار قصير. يشبه مختبرات التعلم التفاعلية.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f8fafc;--card:#fff;--tx:#0f172a;--mu:#64748b;--bd:#e2e8f0;--pr:#4f46e5;--prs:#eef2ff;--ok:#059669;--oks:#d1fae5;--wa:#b45309;--was:#fef3c7;--er:#dc2626;--ers:#fee2e2}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f172a;--card:#1e293b;--tx:#f1f5f9;--mu:#94a3b8;--bd:#334155;--pr:#818cf8;--prs:#312e81;--ok:#34d399;--oks:#064e3b;--wa:#fbbf24;--was:#78350f;--er:#f87171;--ers:#7f1d1d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f172a;--card:#1e293b;--tx:#f1f5f9;--mu:#94a3b8;--bd:#334155;--pr:#818cf8;--prs:#312e81;--ok:#34d399;--oks:#064e3b;--wa:#fbbf24;--was:#78350f;--er:#f87171;--ers:#7f1d1d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,system-ui,sans-serif;line-height:1.8}
+header{padding:20px 16px 8px;max-width:900px;margin:auto}
+h1{margin:0;font-size:1.6rem;font-weight:800}
+.sub{color:var(--mu);margin:4px 0 0}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;max-width:900px;margin:auto;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+nav button{white-space:nowrap;font:inherit;font-weight:600;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 14px;border-radius:99px;cursor:pointer}
+nav button.on{background:var(--pr);border-color:var(--pr);color:#fff}
+main{max-width:900px;margin:auto;padding:8px 16px 40px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin:12px 0}
+h2{margin:0 0 6px;font-size:1.25rem}
+.mu{color:var(--mu);font-size:.92rem}
+.btn{font:inherit;font-weight:600;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 14px;border-radius:10px;cursor:pointer;margin:3px}
+.btn.on,.btn.p{background:var(--pr);color:#fff;border-color:var(--pr)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.lv{border:1px solid var(--bd);border-radius:12px;padding:10px;cursor:pointer;background:var(--card);text-align:start;font:inherit;color:var(--tx)}
+.lv.on{border-color:var(--pr);background:var(--prs)}
+.tag{display:inline-block;padding:1px 10px;border-radius:99px;font-size:.8rem;font-weight:600;background:var(--prs);color:var(--pr)}
+code,.ltr{direction:ltr;unicode-bidi:embed;font-family:ui-monospace,Menlo,monospace}
+pre{direction:ltr;text-align:left;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;overflow-x:auto;font-size:.82rem;line-height:1.5;margin:8px 0}
+.box{border-radius:10px;padding:10px 14px;margin-top:10px;background:var(--prs)}
+.ok{background:var(--oks);color:var(--ok)}.wa{background:var(--was);color:var(--wa)}.er{background:var(--ers);color:var(--er)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem;text-align:center}
+td,th{border:1px solid var(--bd);padding:5px 8px}
+tr.hit td{background:var(--oks);font-weight:800}
+tr.bad td{color:var(--mu);text-decoration:line-through}
+input[type=number]{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);width:120px;direction:ltr}
+label{margin-inline-end:14px;cursor:pointer}
+.seg{display:flex;height:46px;border-radius:10px;overflow:hidden;direction:ltr;margin:10px 0 4px;font-size:.78rem;font-weight:600}
+.seg div{display:flex;align-items:center;justify-content:center;flex:1;border-inline-end:2px solid var(--card);transition:.2s;opacity:.45}
+.seg div.hit{opacity:1;outline:3px solid var(--tx);outline-offset:-3px}
+.s0{background:var(--ers);color:var(--er)}.s1{background:var(--was);color:var(--wa)}.s2{background:var(--oks);color:var(--ok)}.s3{background:var(--prs);color:var(--pr)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;direction:ltr;justify-content:center}
+.st{padding:6px 12px;border-radius:10px;border:2px solid var(--bd);font-weight:600;font-size:.85rem;direction:ltr}
+.st.cur{border-color:var(--pr);background:var(--prs);color:var(--pr)}
+.st.dead{border-color:var(--er);background:var(--ers);color:var(--er)}
+.st.good{border-color:var(--ok);background:var(--oks);color:var(--ok)}
+svg text{font-family:Cairo,sans-serif;font-size:13px;fill:var(--tx)}
+.n rect{fill:var(--card);stroke:var(--bd);stroke-width:2}
+.n.done rect{fill:var(--oks);stroke:var(--ok)}.n.cur rect{fill:var(--was);stroke:var(--wa)}.n.stub rect{stroke-dasharray:5 3;stroke:var(--mu)}
+.q{margin:14px 0}.q .o{display:block;width:100%;text-align:start;margin:4px 0}
+.o.right{background:var(--oks);border-color:var(--ok)}.o.wrong{background:var(--ers);border-color:var(--er)}
+</style>
+</head>
+<body>
+<header>
+<h1>🔲 اختبار الصندوق الأسود</h1>
+<p class="sub">المحاضرة 9 · CMPS 310 · جرّب بنفسك، لا تقرأ فقط</p>
+</header>
+<nav id="nav"></nav>
+<main>
+
+<section id="s0">
+<div class="card"><h2>الفكرة الأساسية</h2>
+<p>في الصندوق الأسود نختبر البرنامج من الخارج: ندخل <b>مدخلات</b> ونقارن <b>المخرجات</b> بالمتطلبات، دون النظر إلى الكود الداخلي (عكس الـ White-box الذي رأيته سابقاً).</p>
+<div class="flow"><span class="st">Input</span>→<span class="st" style="background:#000;color:#fff;border-color:#000">Component ؟</span>→<span class="st">Output</span></div></div>
+<div class="card"><h2>مستويات الاختبار</h2><p class="mu">اضغط على أي مستوى لتعرف من ينفذه وماذا يتحقق منه.</p>
+<div class="grid" id="lvls"></div><div class="box" id="lvInfo">اختر مستوى 👆</div></div>
+</section>
+
+<section id="s1">
+<div class="card"><h2>Stubs و Drivers</h2>
+<p>أثناء اختبار وحدة لم تكتمل بيئتها، نستبدل الأجزاء الناقصة بدمى:</p>
+<p><b>Stub</b> = دالة وهمية <u>تُستدعى</u> من الوحدة المختبَرة (بديل عن وحدة سفلية).<br><b>Driver</b> = دالة وهمية <u>تستدعي</u> الوحدة المختبَرة (بديل عن وحدة علوية).</p>
+<p class="mu">جرّب: ما الذي ينقص مشروعك؟</p>
+<button class="btn on" data-m="stub">الوحدة السفلية غير جاهزة</button>
+<button class="btn" data-m="driver">الوحدة العلوية غير جاهزة</button>
+<div id="sdDia" class="flow" style="margin:14px 0"></div>
+<div class="box" id="sdInfo"></div>
+<pre id="sdCode"></pre></div>
+<div class="card"><h2>مثال المحاضرة: برنامج التقويم</h2>
+<p>وحدة <code>weekDay</code> لم تُبنَ بعد، فنكتب Stub يُرجع القيمة الصحيحة لتواريخ محددة فقط:</p>
+<pre>Procedure weekDayStub(mm, dd, yyyy, dayName)
+  If (mm=10 AND dd=28 AND yyyy=2023) Then dayName="Saturday"
+  If (mm=09 AND dd=15 AND yyyy=2023) Then dayName="Friday"
+  If (mm=10 AND dd=30 AND yyyy=2023) Then dayName="Monday"</pre>
+<p class="mu">مثال آخر: في نظام الطائرة المقاتلة، AIControl هو المختبَر، وNavigationStub وWeaponControlStub بدائل، وAIDriver يلعب دور النظام الأعلى.</p></div>
+</section>
+
+<section id="s2">
+<div class="card"><h2>Integration Testing: طرق الدمج</h2>
+<p>ندمج الوحدات المختبَرة وحدها تدريجياً. اختر الطريقة ثم تقدّم خطوة بخطوة:</p>
+<div id="itModes"></div>
+<svg id="tree" viewBox="0 0 520 230" width="100%" style="max-width:560px;display:block;margin:auto"></svg>
+<div style="text-align:center"><button class="btn" id="itPrev">◀ السابق</button><span id="itStep" class="tag">0</span><button class="btn p" id="itNext">التالي ▶</button></div>
+<div class="box" id="itInfo"></div>
+<p class="mu">🟩 مختبَرة · 🟨 قيد الاختبار · المتقطع = Stub بديل · "D" = Driver</p></div>
+</section>
+
+<section id="s3">
+<div class="card"><h2>1) Equivalence Partitioning ثم 2) Boundary Values</h2>
+<p>حساب فائدة حساب توفير: <b>0–100 دولار ⟵ 3%</b>، <b>أكثر من 100 حتى 1000 ⟵ 5%</b>، <b>1000 فأكثر ⟵ 7%</b>، والسالب مرفوض.</p>
+<p><b>EP:</b> قسّم المدخلات إلى أقسام سلوكها واحد واختبر قيمة واحدة من كل قسم. <b>BVA:</b> الأخطاء تختبئ عند الحدود، فاختبر على جانبيها.</p>
+<label>الرصيد: <input type="number" id="bal" value="500" step="0.01"></label>
+<button class="btn" data-v="-10">-10</button><button class="btn" data-v="0">0</button><button class="btn" data-v="100">100</button><button class="btn" data-v="100.01">100.01</button><button class="btn" data-v="999.99">999.99</button><button class="btn" data-v="1000">1000</button>
+<div class="seg"><div class="s0">غير صالح</div><div class="s1">3%</div><div class="s2">5%</div><div class="s3">7%</div></div>
+<div class="box" id="epOut"></div></div>
+<div class="card"><h2>كم قسماً غطّيتَ؟</h2><p class="mu">كل قيمة تجربها تُسجَّل هنا. الهدف: تغطية الأقسام الأربعة (EP) ثم الحدود الستة (BVA).</p>
+<div id="cov"></div></div>
+<div class="card"><h2>لماذا الاثنان معاً؟</h2><p>لو اختبرت الحدود فقط وفشل الاختبار، لن تعرف هل القسم كله خاطئ أم الحد فقط. ولهذا يُنصح باختيار قيم الأقسام <b>بعيدة عن الحدود</b>. وعند اختبار الأقسام غير الصالحة، غطِّ شرطاً غير صالح واحداً في كل اختبار.</p></div>
+</section>
+
+<section id="s4">
+<div class="card"><h2>Decision Table</h2>
+<p>عندما تتفاعل عدة شروط معاً، ضعها في جدول (T/F) واختبر التوليفات. مثال بطاقة ائتمانية: عميل جديد 15%، حامل بطاقة ولاء 10%، كوبون 20% (لا يجتمع مع خصم العميل الجديد)، والخصومات تُجمع.</p>
+<label><input type="checkbox" id="c1"> عميل جديد</label><label><input type="checkbox" id="c2"> بطاقة ولاء</label><label><input type="checkbox" id="c3"> كوبون</label>
+<div class="scroll"><table id="dt"></table></div>
+<div class="box" id="dtOut"></div></div>
+</section>
+
+<section id="s5">
+<div class="card"><h2>State Transition: إدخال PIN</h2>
+<p>نمثل النظام بحالات وأحداث وانتقالات. هنا 7 حالات تقريباً: start وwait وثلاث محاولات وeat card وaccess. جرّب وحاول أيضاً الانتقالات <b>غير الصالحة</b>!</p>
+<div class="flow" id="pinSt"></div>
+<div style="text-align:center;margin-top:10px"><button class="btn" data-e="card">Card_Inserted</button><button class="btn" data-e="ok">PIN_OK</button><button class="btn" data-e="bad">PIN_NOT_OK</button><button class="btn" data-e="reset">إعادة</button></div>
+<div class="box" id="pinMsg">أدخل البطاقة للبدء.</div>
+<p class="ltr mu" id="pinLog"></p></div>
+<div class="card"><h2>اختبارات المحاضرة الأربعة (حققها بنفسك)</h2><div id="pinTests"></div>
+<p class="mu">قصور الرسم وحده: يُظهر الانتقالات الصالحة بوضوح، أما السلبية فنكشفها بجدول الحالات: جرّب ضغط PIN_OK بعد أكل البطاقة.</p></div>
+</section>
+
+<section id="s6">
+<div class="card"><h2>Use Case + الأنواع الأخرى</h2>
+<p><b>Use Case Testing:</b> اختبار لسيناريو النجاح، + اختبار لكل امتداد (extension) في حالة الاستخدام.</p>
+<p><b>Acceptance:</b> <span class="tag">Alpha</span> داخل المؤسسة المطورة، <span class="tag">Beta</span> عملاء ودودون يجرّبون. <b>Stress:</b> دفع النظام لأقصى حدوده (JMeter). <b>Interface:</b> اختبار واجهة المكوّن المركّب. <b>Release:</b> إقناع العميل أنه جاهز.</p></div>
+<div class="card"><h2>اختبر نفسك</h2><div id="quiz"></div><div class="box" id="score" style="display:none"></div></div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const tabs=['الخريطة','Stubs و Drivers','الدمج','EP و BVA','Decision Table','الحالات','مراجعة'];
+$('#nav').innerHTML=tabs.map((t,i)=>`<button data-i="${i}">${t}</button>`).join('');
+function go(i){$$('section').forEach((s,j)=>s.classList.toggle('on',i==j));$$('#nav button').forEach((b,j)=>b.classList.toggle('on',i==j));}
+$('#nav').onclick=e=>{if(e.target.dataset.i!=null)go(+e.target.dataset.i)};go(0);
+
+/* levels */
+const LV=[['Unit','المطوّر','يتأكد أن كل مكوّن يعمل كما هو محدد (قد يكون White أو Black).'],['Integration','المطوّر','يختبر الواجهات بين الأنظمة الفرعية حتى النظام الكامل.'],['System','المطوّر','هل يحقق النظام كله المتطلبات الوظيفية وغير الوظيفية؟'],['Acceptance','العميل','يثبت للعميل أن النظام يلبي طلبه (Alpha وBeta).'],['Interface','المطوّر','اختبار واجهة المكوّن المركّب من A وB وC.'],['Release','فريق مستقل','إقناع العميل بأن الإصدار صالح للاستخدام، من المواصفات فقط.'],['User','مستخدمون','اختبار في بيئة المستخدم الفعلية.']];
+$('#lvls').innerHTML=LV.map((l,i)=>`<button class="lv" data-i="${i}"><b class="ltr">${l[0]}</b><br><span class="mu">${l[1]}</span></button>`).join('');
+$('#lvls').onclick=e=>{const b=e.target.closest('.lv');if(!b)return;$$('.lv').forEach(x=>x.classList.remove('on'));b.classList.add('on');const l=LV[b.dataset.i];$('#lvInfo').innerHTML=`<b>${l[0]} testing</b> · ينفذه: ${l[1]}<br>${l[2]}`};
+
+/* stubs & drivers */
+function sd(m){$$('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m==m));
+const s=m=='stub';
+$('#sdDia').innerHTML=s?'<span class="st good">Module A (مختبَرة)</span>→<span class="st" style="border-style:dashed">Stub B</span>':'<span class="st" style="border-style:dashed">Driver</span>→<span class="st good">Module B (مختبَرة)</span>';
+$('#sdInfo').innerHTML=s?'الوحدة المختبَرة <b>تستدعي</b> وحدة غير جاهزة، فنضع <b>Stub</b> يُرجع قيماً جاهزة (يُستخدم في Top-down).':'لا توجد وحدة عليا تستدعي المختبَرة، فنكتب <b>Driver</b> يمرر المدخلات ويجمع النتائج (يُستخدم في Bottom-up).';
+$('#sdCode').textContent=s?'int A(){ return B(); }      // B not ready\nint B_stub(){ return 42; }  // fake answer':'void driver(){ assert(B(2,3)==5); } // calls B directly\nint B(a,b){ return a+b; }   // module under test';}
+$$('[data-m]').forEach(b=>b.onclick=()=>sd(b.dataset.m));sd('stub');
+
+/* integration */
+const P={A:[260,30],B:[130,110],C:[390,110],D:[60,190],E:[200,190],F:[320,190],G:[460,190]},PAR={B:'A',C:'A',D:'B',E:'B',F:'C',G:'C'};
+const MODES={
+td:{n:'Top-down',st:[['A'],['B'],['C'],['D'],['E'],['F'],['G']],i:'من الأعلى للأسفل (هنا Breadth-first). تحتاج Stubs ولا تحتاج Drivers. عيبها جهد كتابة الـ Stubs وصعوبة تحديد سبب الخطأ.',stub:1},
+bu:{n:'Bottom-up',st:[['D','E'],['F','G'],['B'],['C'],['A']],i:'نبدأ بالوحدات الطرفية في مجموعات (Clusters)، كل مجموعة بـ Driver يُحذف عند الصعود. تحتاج Drivers ولا تحتاج Stubs.',drv:1},
+sw:{n:'Sandwich',st:[['A'],['D','E','F','G'],['B'],['C']],i:'تجمع الاثنتين: الأعلى بـ Stubs والأسفل بـ Drivers، ثم يلتقيان في المنتصف.',stub:1,drv:1},
+bb:{n:'Big-bang',st:[['A','B','C','D','E','F','G']],i:'كل وحدة تُختبر منفردة ثم تُدمج جميعها دفعة واحدة. لا Stub ولا Driver، لكن يصعب عزل الأخطاء.'}};
+let mode='td',step=0;
+$('#itModes').innerHTML=Object.entries(MODES).map(([k,v])=>`<button class="btn" data-k="${k}">${v.n}</button>`).join('');
+function drawIt(){const M=MODES[mode];$$('#itModes .btn').forEach(b=>b.classList.toggle('on',b.dataset.k==mode));
+const done=new Set(M.st.slice(0,Math.max(0,step-1)).flat()),cur=step?M.st[step-1]:[];
+let h='';for(const c in PAR){const[a,b]=P[PAR[c]],[x,y]=P[c];h+=`<line x1="${a}" y1="${b+16}" x2="${x}" y2="${y-16}" stroke="var(--bd)" stroke-width="2"/>`}
+for(const k in P){const[x,y]=P[k];let cl='n';const isCur=cur.includes(k),isDone=done.has(k);
+if(isCur)cl+=' cur';else if(isDone)cl+=' done';else if(M.stub&&step&&PAR[k]&&(done.has(PAR[k])||cur.includes(PAR[k])))cl+=' stub';
+const drv=M.drv&&isCur&&k!='A'&&!(mode=='sw'&&step>2);
+h+=`<g class="${cl}"><rect x="${x-24}" y="${y-16}" width="48" height="32" rx="8"/><text x="${x}" y="${y+5}" text-anchor="middle">${k}${cl.includes('stub')?' (stub)':''}</text></g>`;
+if(drv)h+=`<text x="${x+30}" y="${y-18}" fill="var(--pr)" style="fill:var(--pr);font-weight:800">D</text>`}
+$('#tree').innerHTML=h;$('#itStep').textContent=step+' / '+M.st.length;
+$('#itInfo').innerHTML=`<b>${M.n}:</b> ${M.i}`+(step?`<br>الخطوة ${step}: اختبار <b class="ltr">${cur.join(' + ')}</b>`:'')}
+$('#itModes').onclick=e=>{if(e.target.dataset.k){mode=e.target.dataset.k;step=0;drawIt()}};
+$('#itNext').onclick=()=>{if(step<MODES[mode].st.length)step++;drawIt()};$('#itPrev').onclick=()=>{if(step>0)step--;drawIt()};drawIt();
+
+/* EP BVA */
+const BP=[[ -Infinity,-0.005,'غير صالح (سالب)',0],[0,100,'3%',1],[100.005,1000-0.005,'5%',2],[1000,Infinity,'7%',3]];
+const seen=new Set(),seenB=new Set(),BV=[-0.01,0,100,100.01,999.99,1000];
+function ep(v){const x=parseFloat(v);if(isNaN(x))return;const r=x<0?BP[0]:x<=100?BP[1]:x<1000?BP[2]:BP[3];
+$$('.seg div').forEach((d,i)=>d.classList.toggle('hit',i==r[3]));seen.add(r[3]);const isB=BV.some(b=>Math.abs(b-x)<1e-9);if(isB)seenB.add(+x.toFixed(2));
+$('#epOut').className='box '+(r[3]?'ok':'er');
+$('#epOut').innerHTML=`القيمة <b class="ltr">${x}</b> ⟵ القسم: <b>${r[2]}</b>`+(isB?' · 🎯 <b>قيمة حدّية (BVA)</b>':' · قيمة عادية داخل القسم');
+$('#cov').innerHTML=`<p>الأقسام (EP): <b>${seen.size}/4</b> ${'🟩'.repeat(seen.size)}${'⬜'.repeat(4-seen.size)}</p><p>الحدود (BVA): <b>${seenB.size}/6</b> ${BV.map(b=>`<span class="tag ltr" style="${seenB.has(b)?'':'opacity:.4'}">${b}</span>`).join(' ')}</p>`+(seen.size==4&&seenB.size==6?'<div class="box ok">🎉 غطّيت كل الأقسام وكل الحدود!</div>':'')}
+$('#bal').oninput=e=>ep(e.target.value);$$('[data-v]').forEach(b=>b.onclick=()=>{$('#bal').value=b.dataset.v;ep(b.dataset.v)});ep(500);
+
+/* decision table */
+const R=[];for(let i=0;i<8;i++)R.push([!(i&4),!(i&2),!(i&1)]);
+const DISC=['X','X',20,15,30,10,20,0];
+$('#dt').innerHTML='<tr><th>الشرط</th>'+R.map((_,i)=>`<th>R${i+1}</th>`).join('')+'</tr>'+['عميل جديد (15%)','بطاقة ولاء (10%)','كوبون (20%)'].map((n,k)=>`<tr><td>${n}</td>`+R.map(r=>`<td>${r[k]?'T':'F'}</td>`).join('')+'</tr>').join('')+'<tr><td><b>الخصم %</b></td>'+DISC.map(d=>`<td>${d=='X'?'✗':d}</td>`).join('')+'</tr>';
+function dt(){const v=['#c1','#c2','#c3'].map(s=>$(s).checked);const i=R.findIndex(r=>r.every((x,k)=>x==v[k]));
+$$('#dt tr').forEach(tr=>[...tr.children].forEach((td,j)=>td.style.background=j==i+1?'var(--oks)':''));
+const bad=DISC[i]=='X';$('#dtOut').className='box '+(bad?'er':'ok');
+$('#dtOut').innerHTML=`القاعدة <b>R${i+1}</b>: `+(bad?'مستحيلة! لا يمكن أن يكون العميل جديداً وصاحب بطاقة ولاء معاً (القاعدتان 1 و2).':`الخصم = <b>${DISC[i]}%</b>`)}
+$$('#c1,#c2,#c3').forEach(c=>c.onchange=dt);dt();
+
+/* state transition */
+const NEXT={start:{card:'wait'},wait:{},t1:{ok:'access',bad:'t2'},t2:{ok:'access',bad:'t3'},t3:{ok:'access',bad:'eat'},access:{},eat:{}};
+let ps='start',path=[];const SN=['start','wait','t1','t2','t3','access','eat'],LB={wait:'wait for PIN',t1:'1st try',t2:'2nd try',t3:'3rd try',access:'access',eat:'eat card'};
+const PT=[['الصحيح من أول مرة','card,ok'],['خطأ في كل المحاولات فتؤكل البطاقة','card,bad,bad,bad'],['خطأ ثم صحيح في الثانية','card,bad,ok'],['صحيح في المحاولة الثالثة','card,bad,bad,ok']];
+const done=new Set();
+function pin(e){let msg;if(e=='reset'){ps='start';path=[];msg='تمت الإعادة.'}else{
+let to=NEXT[ps][e];if(ps=='wait'&&!to&&(e=='ok'||e=='bad'))to=null;
+if(ps=='wait'&&(e=='ok'||e=='bad'))to=null;
+if(ps=='start'&&e=='card')to='t1';
+if(!to){msg=`⚠️ انتقال غير صالح: الحدث ${e=='card'?'Card_Inserted':e=='ok'?'PIN_OK':'PIN_NOT_OK'} من حالة ${LB[ps]||ps}. يجب أن يرفضه النظام.`;$('#pinMsg').className='box er';$('#pinMsg').textContent=msg;return}
+ps=to;path.push(e);msg='انتقل النظام إلى: '+(LB[ps]||ps);if(ps=='t1')msg='تم إدخال البطاقة، المحاولة الأولى.';
+PT.forEach((t,i)=>{if(t[1]==path.join(',')&&(ps=='access'||ps=='eat'))done.add(i)})}
+$('#pinMsg').className='box'+(ps=='eat'?' er':ps=='access'?' ok':'');$('#pinMsg').textContent=msg;
+$('#pinSt').innerHTML=['start','t1','t2','t3','access','eat'].map(s=>`<span class="st ${s==ps?(s=='eat'?'dead':s=='access'?'good':'cur'):''}">${LB[s]||s}</span>`).join('→');
+$('#pinLog').textContent='path: '+(path.join(' → ')||'-');
+$('#pinTests').innerHTML=PT.map((t,i)=>`<p>${done.has(i)?'✅':'⬜'} ${i+1}. ${t[0]}</p>`).join('')}
+$$('[data-e]').forEach(b=>b.onclick=()=>pin(b.dataset.e));pin('reset');
+
+/* quiz */
+const Q=[['Stub هو:',['دالة وهمية تستدعي الوحدة المختبَرة','دالة وهمية تُستدعى من الوحدة المختبَرة','أداة لقياس التغطية'],1],['أي طريقة دمج تحتاج Drivers ولا تحتاج Stubs؟',['Top-down','Bottom-up','لا واحدة'],1],['الرصيد 100.01 في مثال البنك هو:',['قيمة حدّية','قسم غير صالح','قيمة تعطي 3%'],0],['لماذا نتجنب أخذ قيم الأقسام عند الحدود؟',['لتسهيل معرفة سبب الفشل','لأنها مكلفة دائماً','لأنها غير صالحة'],0],['الـ Beta testing يقوم به:',['فريق التطوير داخلياً','مجموعة عملاء ودودين','المترجم'],1]];
+let sc=0,ans=0;
+$('#quiz').innerHTML=Q.map((q,i)=>`<div class="q"><b>${i+1}. ${q[0]}</b>`+q[1].map((o,j)=>`<button class="btn o" data-q="${i}" data-o="${j}">${o}</button>`).join('')+'</div>').join('');
+$('#quiz').onclick=e=>{const b=e.target.closest('.o');if(!b||b.parentNode.dataset.d)return;const i=+b.dataset.q,j=+b.dataset.o;b.parentNode.dataset.d=1;
+b.classList.add(j==Q[i][2]?'right':'wrong');if(j==Q[i][2])sc++;else b.parentNode.querySelectorAll('.o')[Q[i][2]].classList.add('right');
+if(++ans==Q.length){$('#score').style.display='block';$('#score').textContent=`نتيجتك: ${sc} / ${Q.length} ${sc==Q.length?'🎉':'، راجع التبويبات وأعد المحاولة'}`}};
+</script>
+</body>
+</html>

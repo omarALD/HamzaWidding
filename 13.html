@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مختبر المحاضرة 13: Architectural Styles Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .code-font {
+      font-family: 'Fira Code', monospace;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    .tab-panel {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pulse-ring {
+      animation: pulseRing 1.4s infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(79, 70, 229, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-extrabold text-sm shadow-sm code-font">L13</span>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">Architectural Styles Studio</h1>
+          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">CMPS 310 • Lecture 13</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">شرح تفاعلي شامل: العناصر المعمارية، الطبقات وMVC، المكونات المستقلة وMOM، تدفق البيانات والآلات الافتراضية والبيانات المركزية.</p>
+      </div>
+
+      <!-- Main Navigation Tabs -->
+      <nav class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200" aria-label="أقسام المحاضرة 13">
+        <button type="button" data-tab="basics" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-indigo-700 shadow-sm">
+          1. الأساسيات والخريطة
+        </button>
+        <button type="button" data-tab="layered" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900">
+          2. الطبقات و MVC
+        </button>
+        <button type="button" data-tab="independent" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900">
+          3. MOM و P2P
+        </button>
+        <button type="button" data-tab="data-vm" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900">
+          4. Data Flow و Blackboard
+        </button>
+        <button type="button" data-tab="quiz" class="nav-tab px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900 flex items-center gap-1">
+          <span>5. اختبر فهمك</span>
+          <span id="quizBadge" class="px-1.5 py-0.2 rounded-md bg-emerald-100 text-emerald-700 text-[10px] code-font">0/8</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- ============================================================
+         TAB 1: FUNDAMENTALS, ELEMENTS, PROPERTIES & 5 FAMILIES MAP
+         ============================================================ -->
+    <section id="tab-basics" class="tab-panel space-y-5">
+      <!-- Style vs Pattern + Component vs Connector -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Style vs Pattern -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h2 class="text-base font-extrabold text-slate-900">1. الفرق بين Style و Pattern</h2>
+            <span class="px-2.5 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">سؤال مقارنة مهم</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-1.5">
+              <div class="font-extrabold text-indigo-800 code-font text-sm">Architectural Style</div>
+              <p class="text-slate-700 leading-relaxed">مجموعة <strong>مبادئ وإرشادات شاملة</strong> لتصميم الهيكل العام للنظام بالكامل (High-level design choice).</p>
+              <div class="pt-1 text-[11px] font-bold text-indigo-700">مثال: Layered Style, Client-Server</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+              <div class="font-extrabold text-emerald-800 code-font text-sm">Architectural Pattern</div>
+              <p class="text-slate-700 leading-relaxed">حل <strong>محدد وقابل لإعادة الاستخدام</strong> لمشكلة معمارية متكررة ومحددة داخل النظام.</p>
+              <div class="pt-1 text-[11px] font-bold text-emerald-700">مثال: MVC, Microkernel (Plug-in), Microservices</div>
+            </div>
+          </div>
+
+          <!-- 3 Basic Properties -->
+          <div class="pt-2">
+            <div class="text-xs font-extrabold text-slate-800 mb-2">الخصائص الثلاث الأساسية لأي نمط معماري (Taylor et al. 2009):</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="font-extrabold text-indigo-700">1. Vocabulary</div>
+                <p class="text-slate-600 mt-0.5">أنواع المكونات والموصلات (مثل pipes, filters, servers).</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="font-extrabold text-emerald-700">2. Configuration Rules</div>
+                <p class="text-slate-600 mt-0.5">قيود طوبولوجية تحدد التركيبات المسموحة بين العناصر.</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="font-extrabold text-amber-700">3. Semantic Interpretation</div>
+                <p class="text-slate-600 mt-0.5">تفسير دلالي واضح لمعنى كل تركيب وتفاعل.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Component vs Connector -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h2 class="text-base font-extrabold text-slate-900">2. العناصر المعمارية (Architectural Elements)</h2>
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold code-font">Components + Connectors</span>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold code-font shrink-0">Component</span>
+              <div class="space-y-1">
+                <div class="font-bold text-slate-900">المكوّن (Application-specific services)</div>
+                <p class="text-slate-600">يغلّف جزءاً من وظائف النظام أو بياناته، ويقيّد الوصول إليه عبر <strong>واجهة صريحة (Explicit Interface)</strong>.</p>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold code-font shrink-0">Connector</span>
+              <div class="space-y-1">
+                <div class="font-bold text-slate-900">الموصّل (Application-independent interaction)</div>
+                <p class="text-slate-600">ينظّم التفاعل والتواصل بين المكونات. أمثلته الخمسة في المحاضرة:</p>
+                <div class="flex flex-wrap gap-1.5 pt-1 code-font text-[11px]" dir="ltr">
+                  <span class="px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700">Procedure Calls</span>
+                  <span class="px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700">Message Passing</span>
+                  <span class="px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700">Pipe</span>
+                  <span class="px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700">Shared Memory</span>
+                  <span class="px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-700">Event Broadcast</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6 Benefits strip -->
+          <div class="pt-1">
+            <div class="text-xs font-extrabold text-slate-800 mb-1.5">الفوائد الست لاستخدام الأنماط المعمارية:</div>
+            <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">1. Design Reuse</span>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200">2. Code Reuse</span>
+              <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200">3. Understandability</span>
+              <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200">4. Interoperability</span>
+              <span class="px-2.5 py-1 rounded-lg bg-violet-50 text-violet-800 border border-violet-200">5. Style-specific Analyses</span>
+              <span class="px-2.5 py-1 rounded-lg bg-violet-50 text-violet-800 border border-violet-200">6. Visualizations</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 5 Families Taxonomy + Lunar Lander Case -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">3. خريطة العائلات المعمارية الخمس (اضغط على أي عائلة لاستكشافها والانتقال لمختبرها)</h2>
+            <p class="text-xs text-slate-500">نفس التطبيق (مثل لعبة <strong>Lunar Lander</strong> في السلايد 5) يمكن بناؤه بنمط Layered أو Pipe & Filter أو Blackboard!</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <button type="button" onclick="selectFamily('call')" id="fam-call" class="fam-card text-right p-3.5 rounded-2xl border-2 border-indigo-400 bg-indigo-50/60 transition space-y-1.5">
+            <span class="text-[11px] font-extrabold text-indigo-700 code-font">1. Call-and-Return</span>
+            <div class="text-sm font-extrabold text-slate-900">الاستدعاء والإرجاع</div>
+            <div class="text-[11px] text-slate-600">• Layered Style<br>• (+ MVC Pattern)</div>
+          </button>
+
+          <button type="button" onclick="selectFamily('indep')" id="fam-indep" class="fam-card text-right p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/70 hover:border-emerald-400 transition space-y-1.5">
+            <span class="text-[11px] font-extrabold text-emerald-700 code-font">2. Independent Comp.</span>
+            <div class="text-sm font-extrabold text-slate-900">المكونات المستقلة</div>
+            <div class="text-[11px] text-slate-600">• Implicit (Pub-Sub / Event)<br>• Client-Server & P2P</div>
+          </button>
+
+          <button type="button" onclick="selectFamily('flow')" id="fam-flow" class="fam-card text-right p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/70 hover:border-amber-400 transition space-y-1.5">
+            <span class="text-[11px] font-extrabold text-amber-700 code-font">3. Data Flow</span>
+            <div class="text-sm font-extrabold text-slate-900">تدفق البيانات</div>
+            <div class="text-[11px] text-slate-600">• Pipes and Filters<br>• Batch Sequential</div>
+          </button>
+
+          <button type="button" onclick="selectFamily('vm')" id="fam-vm" class="fam-card text-right p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/70 hover:border-violet-400 transition space-y-1.5">
+            <span class="text-[11px] font-extrabold text-violet-700 code-font">4. Virtual Machines</span>
+            <div class="text-sm font-extrabold text-slate-900">الآلات الافتراضية</div>
+            <div class="text-[11px] text-slate-600">• Interpreters<br>• Rule-based Systems</div>
+          </button>
+
+          <button type="button" onclick="selectFamily('data')" id="fam-data" class="fam-card text-right p-3.5 rounded-2xl border-2 border-slate-200 bg-slate-50/70 hover:border-rose-400 transition space-y-1.5">
+            <span class="text-[11px] font-extrabold text-rose-700 code-font">5. Data-Centric</span>
+            <div class="text-sm font-extrabold text-slate-900">البيانات المركزية</div>
+            <div class="text-[11px] text-slate-600">• Blackboard (Active)<br>• Repository (Passive)</div>
+          </button>
+        </div>
+
+        <div id="familyDetailPanel" class="p-4 rounded-2xl bg-slate-900 text-slate-100 text-xs sm:text-sm leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 2: LAYERED STYLE, TIERS, WEB VS APP SERVER & MVC LAB
+         ============================================================ -->
+    <section id="tab-layered" class="tab-panel hidden space-y-5">
+      <!-- Top Row: Interactive Layered Stack & Tiers Deployment -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Interactive Layered Architecture Stack -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">1. المعمارية الطبقية (Layered Style)</h2>
+              <p class="text-xs text-slate-500">اضغط على أي طبقة أو غيّر المثال لرؤية قاعدة الجوار (Adjacent Layers Only).</p>
+            </div>
+            <div class="flex gap-1 bg-slate-100 p-1 rounded-xl text-[11px] font-bold">
+              <button type="button" data-lstack="enterprise" class="lstack-btn px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-sm">Enterprise / Google</button>
+              <button type="button" data-lstack="os" class="lstack-btn px-2.5 py-1 rounded-lg text-slate-600">OS Layers</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-12 gap-3 items-stretch">
+            <!-- Stack Layers -->
+            <div id="layeredStackBox" class="col-span-9 space-y-2"></div>
+            <!-- Cross-cutting concerns sidebar -->
+            <div class="col-span-3 rounded-xl bg-amber-50 border-2 border-dashed border-amber-300 p-2 flex flex-col items-center justify-center text-center">
+              <div class="text-[11px] font-extrabold text-amber-900 mb-1">Cross-Cutting Concerns</div>
+              <div class="text-[10px] text-amber-800 space-y-1 font-semibold">
+                <div class="px-1.5 py-0.5 rounded bg-white border border-amber-200">Authentication</div>
+                <div class="px-1.5 py-0.5 rounded bg-white border border-amber-200">Authorization</div>
+                <div class="px-1.5 py-0.5 rounded bg-white border border-amber-200">Logging</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="layerExplain" class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs text-slate-800 leading-relaxed"></div>
+
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
+              <strong>المميزات:</strong> High Cohesion، Low Coupling، Modifiability (التعديل يؤثر على طبقتين كحد أقصى)، Reusability، Portability.
+            </div>
+            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-950">
+              <strong>العيوب:</strong> إضافة طبقات غير ضرورية يسبب <strong>بطء الأداء (Performance Overhead)</strong>، وليست كل الأنظمة قابلة للتقسيم الطبقي، وطبقة البيانات قد تصبح عنق زجاجة (Bottleneck).
+            </div>
+          </div>
+        </div>
+
+        <!-- Deployment Tiers + Web Server vs App Server -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+              <h2 class="text-base font-extrabold text-slate-900">2. أنماط النشر (Tiers) و Web vs App Server</h2>
+              <div class="flex gap-1 bg-slate-100 p-1 rounded-xl text-[11px] font-bold code-font">
+                <button type="button" data-tier="2" class="tier-btn px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-sm">2-Tier</button>
+                <button type="button" data-tier="3" class="tier-btn px-2.5 py-1 rounded-lg text-slate-600">3-Tier</button>
+                <button type="button" data-tier="4" class="tier-btn px-2.5 py-1 rounded-lg text-slate-600">4-Tier</button>
+              </div>
+            </div>
+
+            <div id="tierVisual" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 min-h-[108px] flex items-center justify-center gap-2 flex-wrap"></div>
+            <p class="text-xs text-slate-600">
+              <strong>مرونة النشر:</strong> لا قيود على توزيع الطبقات؛ يمكن تشغيلها جميعاً على جهاز واحد أو توزيع كل طبقة (Tier) على خادم مستقل مع إمكانية النسخ المتكرر (Replication) لرفع <strong>Availability</strong> و<strong>Scalability</strong>.
+            </p>
+          </div>
+
+          <!-- Web Server vs Application Server -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-slate-100">
+            <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200 space-y-1">
+              <div class="font-extrabold text-sky-900 code-font">Web Server (Static)</div>
+              <p class="text-slate-700">يُسلّم المحتوى <strong>الثابت</strong> (HTML, Images, Files, Video) عبر HTTP.</p>
+              <div class="text-[11px] font-bold text-sky-800 code-font">Nginx, IIS, Cloudflare, Tomcat</div>
+            </div>
+            <div class="p-3 rounded-xl bg-violet-50/70 border border-violet-200 space-y-1">
+              <div class="font-extrabold text-violet-900 code-font">Application Server (Dynamic)</div>
+              <p class="text-slate-700">يُشغّل كود التطبيق لتوليد محتوى <strong>ديناميكي</strong> (معاملات، تحليلات). <em>الـ Web Server يُعد مجموعة جزئية منه!</em></p>
+              <div class="text-[11px] font-bold text-violet-800 code-font">JBoss, Glassfish, WebSphere, WebLogic</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Interactive MVC Pattern Simulator + Layered vs MVC -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold mb-1">Model-View-Controller (MVC) Pattern</span>
+            <h2 class="text-base font-extrabold text-slate-900">3. محاكي دورة MVC التفاعلي ومقارنته مع Layered Style</h2>
+            <p class="text-xs text-slate-500">اضغط على "الخطوة التالية" لتتبع رحلة طلب المستخدم (مثلاً إضافة منتج لسلة التسوق) داخل MVC.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnMvcStep" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+              ▶ الخطوة التالية في MVC
+            </button>
+            <button type="button" id="btnMvcReset" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              إعادة
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <!-- Interactive MVC SVG -->
+          <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-3">
+            <svg id="mvcSvg" class="w-full h-auto max-h-[250px]" viewBox="0 0 600 230" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+
+          <!-- Live Step Explanation & Layered vs MVC -->
+          <div class="lg:col-span-5 space-y-3 text-xs">
+            <div id="mvcStepBox" class="p-3.5 rounded-2xl bg-indigo-50 border-2 border-indigo-200 text-indigo-950 leading-relaxed"></div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div class="font-extrabold text-slate-900">الفرق الجوهري: Layered Style مقابل MVC Pattern</div>
+              <p class="text-slate-600">• <strong>النطاق:</strong> الـ Layered يغطي <strong>النظام بالكامل</strong>، بينما MVC يُستخدم غالباً داخل <strong>طبقة العرض (Presentation Layer)</strong> فقط.</p>
+              <p class="text-slate-600">• <strong>الترابط:</strong> في MVC تتخاطب المكونات الثلاثة مباشرة، أما Layered فيقيد التواصل بين الطبقات المتجاورة فقط.</p>
+              <p class="text-slate-600">• <strong>مزايا MVC:</strong> فصل الاهتمامات، مرونة تغيير الواجهة دون لمس الـ Model، إعادة استخدام نفس الـ Model لواجهة Web وMobile. <strong>عيبه:</strong> الاعتماد الكبير على إطار عمل (ASP.NET MVC, Ruby on Rails).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 3: INDEPENDENT COMPONENTS (MOM, PUB-SUB, EVENT, C/S, P2P)
+         ============================================================ -->
+    <section id="tab-independent" class="tab-panel hidden space-y-5">
+      <!-- Interactive MOM Queue Simulator -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold mb-1">2.1 Implicit Invocation • Message-Oriented Middleware (MOM)</span>
+            <h2 class="text-base font-extrabold text-slate-900">محاكي طوابير الرسائل غير المتزامنة (Put / Fetch & Single Point of Failure)</h2>
+            <p class="text-xs text-slate-500">جرّب إرسال رسائل (<span class="code-font font-bold">Put</span>) وسحبها (<span class="code-font font-bold">Fetch</span>)، أو تعطيل الـ MOM لترى لماذا يُعد نقطة فشل وحيدة (SPOF)!</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnMomPut" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition code-font">
+              + Put(queue, msg)
+            </button>
+            <button type="button" id="btnMomFetch" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition code-font">
+              → Fetch(queue, msg)
+            </button>
+            <button type="button" id="btnMomCrash" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 text-xs font-bold transition">
+              💥 محاكاة تعطل MOM
+            </button>
+          </div>
+        </div>
+
+        <!-- Visual Queue Pipeline -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <!-- Sender -->
+          <div class="md:col-span-3 p-4 rounded-2xl bg-indigo-50/70 border-2 border-indigo-200 text-center space-y-1">
+            <div class="text-xs font-extrabold text-indigo-800 code-font">Sender / Publisher</div>
+            <div class="text-[11px] text-slate-600">لا يعرف هوية المستقبل! يضع الرسالة في الطابور ويكمل عمله (Async).</div>
+            <div id="momSentCount" class="text-xs font-extrabold text-indigo-700 code-font pt-1">Sent: 0</div>
+          </div>
+
+          <!-- MOM Queue -->
+          <div id="momQueueBox" class="md:col-span-6 p-4 rounded-2xl bg-slate-900 text-slate-100 border-2 border-slate-700 space-y-2 transition">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-extrabold text-amber-300 code-font">MOM Message Queue</span>
+              <span id="momStatusBadge" class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold text-[11px]">ONLINE ●</span>
+            </div>
+            <div id="momQueueItems" class="min-h-[54px] flex items-center gap-2 overflow-x-auto p-2 rounded-xl bg-slate-800/80 border border-slate-700" dir="ltr">
+              <span class="text-xs text-slate-400 font-sans">الطابور فارغ — اضغط Put لإرسال رسالة.</span>
+            </div>
+            <div class="text-[11px] text-slate-400 flex justify-between">
+              <span>آلاف الرسائل/ثانية (High Performance)</span>
+              <span>التكرار عبر Clusters يرفع Availability & Scalability</span>
+            </div>
+          </div>
+
+          <!-- Receiver -->
+          <div class="md:col-span-3 p-4 rounded-2xl bg-emerald-50/70 border-2 border-emerald-200 text-center space-y-1">
+            <div class="text-xs font-extrabold text-emerald-800 code-font">Listener / Receiver</div>
+            <div class="text-[11px] text-slate-600">يقرأ الرسائل من الطابور ويعالجها باستقلالية تامة (Low Coupling).</div>
+            <div id="momRecvCount" class="text-xs font-extrabold text-emerald-700 code-font pt-1">Processed: 0</div>
+          </div>
+        </div>
+
+        <!-- Pros / Cons & Quality Attributes -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-1">
+            <div class="font-extrabold text-emerald-900">مميزات MOM والـ Implicit Invocation:</div>
+            <p class="text-slate-700">• <strong>فك الارتباط (Lower Coupling):</strong> المرسل والمستقبل منفصلان تماماً؛ تعطل أحدهما لا يوقف الآخر.<br>• <strong>إعادة الاستخدام العالية</strong> وسهولة استبدال المكونات.<br>• <strong>أداء وتوسّع عالٍ</strong> (آلاف الرسائل/ثانية مع نسخ الطوابير عبر الخوادم).</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200 space-y-1">
+            <div class="font-extrabold text-rose-900">عيوب ومخاطر MOM:</div>
+            <p class="text-slate-700">• <strong>نقطة فشل وحيدة (Single Point of Failure):</strong> تعطل الـ MOM يوقف النظام بالكامل.<br>• <strong>انخفاض قابلية الفهم (Lower Understandability):</strong> لا نعرف مسبقاً أي مكون سيستجيب للحدث أو بترتيب محدد.<br>• <strong>الاعتماد على صيغة الرسالة (Message Format):</strong> تغييرها يضطر لتعديل المستقبلين.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Pub-Sub vs Event-Based + Client-Server vs Peer-to-Peer -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Pub-Sub vs Event-Based -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+            <span>فئتا الاستدعاء الضمني (Implicit Invocation)</span>
+          </h2>
+          <div class="space-y-2.5 text-xs">
+            <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-indigo-900 code-font">2.1.1 Publish-Subscribe (Pub-Sub)</span>
+                <span class="px-2 py-0.5 rounded bg-white border border-indigo-200 text-indigo-700 code-font font-bold text-[10px]">Redis, RabbitMQ</span>
+              </div>
+              <p class="text-slate-700">المشتركون يسجلون/يلغون اشتراكهم (register/deregister) لاستقبال رسائل محددة، والناشرون يبثون الرسائل بشكل غير متزامن.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-violet-50/60 border border-violet-200 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-violet-900 code-font">2.1.2 Event-Based Style</span>
+                <span class="px-2 py-0.5 rounded bg-white border border-violet-200 text-violet-700 code-font font-bold text-[10px]">Apache Kafka, Java Spring</span>
+              </div>
+              <p class="text-slate-700">مكونات مستقلة تُصدر وتستقبل الأحداث بشكل غير متزامن عبر <strong>ناقل أحداث (Event Bus)</strong> واحد على الأقل، ولا تتخاطب المكونات مباشرة مع بعضها.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Client-Server vs Peer-to-Peer -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <h2 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <span>2.2 العمليات المتواصلة (Communicating Processes)</span>
+          </h2>
+          <div class="space-y-2.5 text-xs">
+            <div class="p-3.5 rounded-xl bg-sky-50/60 border border-sky-200 space-y-1">
+              <div class="font-extrabold text-sky-900 code-font">2.2.1 Client-Server Style</div>
+              <p class="text-slate-700">• المكونات هي عملاء (Clients) وخوادم (Servers).<br>• <strong>قاعدة المعرفة:</strong> العميل يعرف هوية الخادم، لكن <strong>الخادم لا يعرف عدد أو هويات العملاء</strong> مسبقاً.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200 space-y-1">
+              <div class="font-extrabold text-amber-900 code-font">2.2.2 Peer-to-Peer (P2P) Style</div>
+              <p class="text-slate-700">• الحالة والسلوك موزّعان بين الأقران (Peers)؛ كل قرين يمكنه العمل <strong>كعميل وكخادم معاً</strong> وله حالته وخيط تنفيذه المستقل.<br>• الموصلات: Network Protocols | البيانات: Network Messages.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 4: DATA FLOW (PIPE & FILTER / BATCH), VM & DATA-CENTRIC
+         ============================================================ -->
+    <section id="tab-data-vm" class="tab-panel hidden space-y-5">
+      <!-- 1. Interactive Pipe & Filter Simulator (Enterprise Order Slide 40) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <span class="inline-block px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold mb-1">3. Data Flow Style • مثال السلايد 40 (معالجة الطلبات)</span>
+            <h2 class="text-base font-extrabold text-slate-900">1. محاكي Pipe-and-Filter ومقارنته مع Batch Sequential</h2>
+            <p class="text-xs text-slate-500">أرسل طلباً مشفراً (أو طلباً مكرراً) عبر خط الأنابيب وشاهد كل <strong>Filter (مكون)</strong> يحوّل تدفق البيانات ويمرره عبر <strong>Pipe (موصل)</strong>.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnPipeValid" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+              ▶ أرسل طلب صالح (#101)
+            </button>
+            <button type="button" id="btnPipeDup" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition">
+              ♻️ أرسل طلب مكرر (#101)
+            </button>
+            <button type="button" id="btnPipeBadAuth" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
+              🚫 شهادة غير موثوقة
+            </button>
+          </div>
+        </div>
+
+        <!-- Pipeline Visual Nodes -->
+        <div class="grid grid-cols-1 sm:grid-cols-7 gap-2 items-center text-center text-xs" dir="ltr">
+          <div id="pf-in" class="p-3 rounded-xl bg-slate-100 border-2 border-slate-300 font-bold transition">
+            <div class="text-[10px] text-slate-500">Incoming Stream</div>
+            <div class="code-font text-slate-800 mt-0.5">Encrypted Msg</div>
+          </div>
+          <div class="text-slate-400 font-extrabold text-sm">── Pipe ──▶</div>
+          <div id="pf-f1" class="p-3 rounded-xl bg-white border-2 border-indigo-200 transition">
+            <div class="text-[10px] text-indigo-600 font-bold">Filter 1</div>
+            <div class="code-font font-extrabold text-slate-900">Decrypt</div>
+          </div>
+          <div class="text-slate-400 font-extrabold text-sm">── Pipe ──▶</div>
+          <div id="pf-f2" class="p-3 rounded-xl bg-white border-2 border-emerald-200 transition">
+            <div class="text-[10px] text-emerald-600 font-bold">Filter 2</div>
+            <div class="code-font font-extrabold text-slate-900">Authenticate</div>
+          </div>
+          <div class="text-slate-400 font-extrabold text-sm">── Pipe ──▶</div>
+          <div id="pf-f3" class="p-3 rounded-xl bg-white border-2 border-amber-200 transition">
+            <div class="text-[10px] text-amber-700 font-bold">Filter 3</div>
+            <div class="code-font font-extrabold text-slate-900">De-Duplicate</div>
+          </div>
+        </div>
+
+        <div id="pipeLogBox" class="p-3.5 rounded-xl bg-slate-900 text-slate-100 text-xs code-font leading-relaxed" dir="ltr">
+          // Ready: Click any button above to trace the data stream through the Filters & Pipes...
+        </div>
+
+        <!-- Pipe & Filter vs Batch Sequential -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-1">
+            <div class="font-extrabold text-indigo-900">3.1 Pipe-and-Filter (UNIX Shell, Compilers, Signal Processing)</div>
+            <p class="text-slate-700">• <strong>التوازي ممكن (Concurrency Possible)</strong> والنتائج تبدأ بالظهور فوراً بتدفق مستمر.<br>• الفلاتر عالية التماسك وسهلة إعادة الترتيب أو الإضافة (مثال: <span class="code-font font-bold" dir="ltr">ls invoices | grep -e August | sort</span>).<br>• <strong>العيب:</strong> ممتاز للمعالجة الدفعية الثقيلة لكنه ضعيف مع التفاعل المباشر للمستخدم (UI).</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200 space-y-1">
+            <div class="font-extrabold text-amber-900">3.2 Batch Sequential ("The Granddaddy of Styles")</div>
+            <p class="text-slate-700">• برامج مستقلة تعمل بالتتابع؛ كل برنامج ينتظر اكتمال السابق وتُمرَّر البيانات <strong>ككتلة مجمّعة (Aggregate)</strong>.<br>• <strong>الفرق الحاسم:</strong> <strong>لا يوجد توازي (No Concurrency)</strong> و<strong>زمن انتظار مرتفع (High Latency)</strong>.<br>• مثال: أنظمة المعاملات المالية والرواتب.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Virtual Machines (4) + Interactive Data-Centric Blackboard vs Repository (5) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- 4. Virtual Machines -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-violet-600"></span>
+            <span>4. الآلات الافتراضية (Virtual Machines)</span>
+          </h2>
+
+          <div class="space-y-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-violet-50/60 border border-violet-200 space-y-1">
+              <div class="font-extrabold text-violet-900 code-font">4.1 Interpreters (المفسرات)</div>
+              <p class="text-slate-700">المفسر يحلل وينفذ الأوامر المدخلة ويحدّث الحالة الداخلية.<br>• <strong>المكونات:</strong> Command Interpreter، Program/Interpreter State، UI.<br>• <strong>الموصلات:</strong> مترابطة جداً (Direct procedure calls & shared state).<br>• <strong>مثالي عندما يبرمج المستخدم بنفسه:</strong> صيغ <strong>Excel</strong> ولغات المجال المخصصة (<strong>DSLs</strong>).</p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-sky-50/60 border border-sky-200 space-y-1">
+              <div class="font-extrabold text-sky-900 code-font">4.2 Rule-Based Systems (الأنظمة القائمة على القواعد)</div>
+              <p class="text-slate-700">• <strong>المكونات:</strong> User Interface، <strong>Inference Engine</strong>، و <strong>Knowledge Base</strong>.<br>• <strong>آلية العمل:</strong> يحلل محرك الاستدلال مدخل المستخدم:<br>&nbsp;&nbsp;– إذا كان <strong>حقيقة/قاعدة (Fact/Rule)</strong> → يضيفها لقاعدة المعرفة.<br>&nbsp;&nbsp;– إذا كان <strong>استعلاماً (Query)</strong> → يبحث في قاعدة المعرفة لحله.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Interactive Data-Centric Simulator (Blackboard vs Repository) -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>
+                <span>5. البيانات المركزية: Blackboard مقابل Repository</span>
+              </h2>
+              <p class="text-xs text-slate-500">بدّل بين النمطين واضغط على "تحديث قاعدة البيانات" لملاحظة الفرق الجوهري!</p>
+            </div>
+            <div class="flex gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+              <button type="button" data-dc="blackboard" class="dc-btn px-3 py-1 rounded-lg bg-white text-indigo-700 shadow-sm">Blackboard (Active)</button>
+              <button type="button" data-dc="repository" class="dc-btn px-3 py-1 rounded-lg text-slate-600">Repository (Passive)</button>
+            </div>
+          </div>
+
+          <!-- Interactive Hospital Patient Database Diagram (Slide 52!) -->
+          <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div class="grid grid-cols-2 gap-2 w-full sm:w-auto text-xs font-bold text-center">
+                <div id="dc-c1" class="px-3 py-2 rounded-xl bg-white border-2 border-slate-300 transition">🩺 Physician Diagnosis</div>
+                <div id="dc-c2" class="px-3 py-2 rounded-xl bg-white border-2 border-slate-300 transition">🧪 Lab Testing</div>
+                <div id="dc-c3" class="px-3 py-2 rounded-xl bg-white border-2 border-slate-300 transition">💊 Pharmacy & Drugs</div>
+                <div id="dc-c4" class="px-3 py-2 rounded-xl bg-white border-2 border-slate-300 transition">🧾 Accounting</div>
+              </div>
+
+              <div class="flex flex-col items-center gap-2">
+                <div id="dc-store" class="px-5 py-3.5 rounded-2xl bg-indigo-600 text-white font-extrabold text-xs text-center shadow-md transition">
+                  <div>🗄️ Shared Data Store</div>
+                  <div class="text-[10px] font-normal opacity-90 code-font">(Patient Database)</div>
+                </div>
+                <button type="button" id="btnDcTrigger" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
+                  ⚡ تحديث بيانات المريض
+                </button>
+              </div>
+            </div>
+
+            <div id="dcStatusBox" class="p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-700 leading-relaxed"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
+              <strong>المميزات:</strong> تماسك عالٍ، واقتران منخفض بين الوحدات (مقتصر على البيانات المشتركة)، وسهولة النسخ الاحتياطي والأمان (Backup & Security).
+            </div>
+            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-950">
+              <strong>العيوب:</strong> اقتران عالٍ بصيغة البيانات (تغيير الـ Schema يؤثر على الجميع)، ومخزن البيانات يمثل <strong>Single Point of Failure</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 5: INTERACTIVE QUIZ (8 EXAM-STYLE QUESTIONS)
+         ============================================================ -->
+    <section id="tab-quiz" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">اختبار شامل للمحاضرة 13 (8 أسئلة مركزة على نمط الفاينل)</h2>
+          <p class="text-xs text-slate-500">يغطي الفروقات الدقيقة بين Style/Pattern، Layered/MVC، Web/App Server، MOM، Pipe&Filter/Batch، وBlackboard/Repository.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="quizScoreText" class="px-3.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-extrabold code-font">Score: 0 / 8</span>
+          <button type="button" id="btnResetQuiz" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">إعادة المحاولة</button>
+        </div>
+      </div>
+      <div id="quizContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Toast Box -->
+  <div id="toastBox" class="fixed bottom-4 left-4 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    /* ============================================================================
+       0. UTILITIES & NAVIGATION
+       ============================================================================ */
+    const NS = 'http://www.w3.org/2000/svg';
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('opacity-0');
+      clearTimeout(box._t);
+      box._t = setTimeout(() => box.classList.add('opacity-0'), 2200);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-indigo-700', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+    }
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function svgEl(tag, attrs = {}, text = null) {
+      const el = document.createElementNS(NS, tag);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      if (text !== null) el.textContent = text;
+      return el;
+    }
+
+    /* ============================================================================
+       1. TAB 1: 5 ARCHITECTURAL FAMILIES EXPLORER
+       ============================================================================ */
+    const FAMILIES = {
+      call: {
+        tab: 'layered',
+        title: '1. Call-and-Return (Layered Style & MVC)',
+        desc: 'ترتيب الحساب ثابت وتتوقف المكونات بانتظار نتيجة الاستدعاء. يضم النمط الطبقي (Layered) السائد منذ 40 عاماً، ويحقق Modifiability وReusability وPortability.'
+      },
+      indep: {
+        tab: 'independent',
+        title: '2. Independent Components (MOM, Pub-Sub, Event-Based, C/S, P2P)',
+        desc: 'مكونات مستقلة تتواصل برسائل غير متزامنة عبر طوابير (MOM) أو ناقل أحداث (Event Bus)، أو عبر الشبكة بنمط Client-Server أو Peer-to-Peer.'
+      },
+      flow: {
+        tab: 'data-vm',
+        title: '3. Data Flow (Pipes & Filters vs. Batch Sequential)',
+        desc: 'تقسيم المعالجة إلى خطوات مستقلة تحوّل تدفق البيانات (Filters) عبر قنوات (Pipes) بتوازي فوري، أو بالتتابع الكتلي (Batch Sequential).'
+      },
+      vm: {
+        tab: 'data-vm',
+        title: '4. Virtual Machines (Interpreters & Rule-Based Systems)',
+        desc: 'تُستخدم عندما نريد تمكين المستخدم من البرمجة بنفسه (Excel, DSLs) أو الاستنتاج المنطقي عبر Inference Engine و Knowledge Base.'
+      },
+      data: {
+        tab: 'data-vm',
+        title: '5. Data-Centric (Blackboard vs. Repository)',
+        desc: 'مخزن بيانات مركزي هو "مركز القيادة": في Blackboard يُنبّه المخزن المشتركين تلقائياً (Active)، وفي Repository تقوم الوحدات بالاستعلام عنه (Passive).'
+      }
+    };
+
+    function selectFamily(key) {
+      const f = FAMILIES[key];
+      ['call', 'indep', 'flow', 'vm', 'data'].forEach(k => {
+        const el = document.getElementById('fam-' + k);
+        el.classList.toggle('border-indigo-400', k === key);
+        el.classList.toggle('bg-indigo-50/60', k === key);
+        el.classList.toggle('border-slate-200', k !== key);
+        el.classList.toggle('bg-slate-50/70', k !== key);
+      });
+      document.getElementById('familyDetailPanel').innerHTML = `
+        <div>
+          <div class="font-extrabold text-indigo-300 code-font mb-1">${f.title}</div>
+          <p class="text-slate-300">${f.desc}</p>
+        </div>
+        <button type="button" onclick="switchTab('${f.tab}')" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+          افتح المختبر التفاعلي ←
+        </button>
+      `;
+    }
+
+    /* ============================================================================
+       2. TAB 2: LAYERED STACK, TIERS & MVC STEPPER
+       ============================================================================ */
+    const STACKS = {
+      enterprise: [
+        { name: 'Presentation Layer (UI / Web / Mobile)', color: 'bg-indigo-50 border-indigo-300 text-indigo-900', desc: 'واجهة المستخدم (قد تستخدم نمط MVC داخلياً). تتواصل فقط مع طبقة Business/Application Logic أسفلها.' },
+        { name: 'Application / Business Logic Layer', color: 'bg-emerald-50 border-emerald-300 text-emerald-900', desc: 'منطق العمل الأساسي؛ يمكن إعادة استخدامه من قِبل عدة واجهات عرض (Web وMobile) وطبقة الخدمات.' },
+        { name: 'Data / Persistence Layer', color: 'bg-sky-50 border-sky-300 text-sky-900', desc: 'إدارة قواعد البيانات والوصول للبيانات. غالباً ما تكون عنق الزجاجة (Bottleneck) عند التوسع العالي.' }
+      ],
+      os: [
+        { name: 'Utilities (Editors, Compilers, Libraries)', color: 'bg-indigo-50 border-indigo-300 text-indigo-900', desc: 'الطبقة العليا لأدوات المستخدم والمترجمات؛ تطلب خدماتها من طبقة إدارة الموارد.' },
+        { name: 'Resource Management (I/O, Network, Files)', color: 'bg-emerald-50 border-emerald-300 text-emerald-900', desc: 'إدارة الإدخال والإخراج، الشبكة، الملفات، والصفحات (Paging).' },
+        { name: 'Kernel (Device & Memory Drivers)', color: 'bg-amber-50 border-amber-300 text-amber-900', desc: 'النواة وبرامج تشغيل الأجهزة وإدارة الذاكرة الفيزيائية.' },
+        { name: 'Process Management (Hardware Core)', color: 'bg-slate-200 border-slate-400 text-slate-900', desc: 'الطبقة الدنيا التي توفر الوظائف الأساسية للعتاد وتصنيف العمليات.' }
+      ]
+    };
+
+    let currentStack = 'enterprise';
+    let selectedLayerIdx = 0;
+
+    function renderLayeredStack() {
+      const box = document.getElementById('layeredStackBox');
+      const layers = STACKS[currentStack];
+      box.innerHTML = '';
+
+      layers.forEach((l, idx) => {
+        const isSel = idx === selectedLayerIdx;
+        const isAdj = Math.abs(idx - selectedLayerIdx) === 1;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-right px-3.5 py-2.5 rounded-xl border-2 text-xs font-bold transition flex items-center justify-between ${l.color} ${
+          isSel ? 'ring-2 ring-indigo-500 scale-[1.01]' : isAdj ? 'opacity-95' : 'opacity-55'
+        }`;
+        btn.innerHTML = `
+          <span>${idx + 1}. ${l.name}</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-md bg-white/80 font-extrabold">
+            ${isSel ? 'الطبقة المحددة' : isAdj ? 'مسموح بالتواصل ✓' : 'تواصل مباشر ممنوع ✗'}
+          </span>
+        `;
+        btn.onclick = () => { selectedLayerIdx = idx; renderLayeredStack(); };
+        box.appendChild(btn);
+      });
+
+      const cur = layers[selectedLayerIdx];
+      document.getElementById('layerExplain').innerHTML = `<strong>${cur.name}:</strong> ${cur.desc} <span class="text-indigo-700 font-bold">(القاعدة: التعديل هنا يؤثر على طبقتين مجاورتين كحد أقصى ما دامت الواجهة ثابتة).</span>`;
+    }
+
+    document.querySelectorAll('.lstack-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentStack = btn.dataset.lstack;
+        selectedLayerIdx = 0;
+        document.querySelectorAll('.lstack-btn').forEach(b => {
+          const act = b.dataset.lstack === currentStack;
+          b.classList.toggle('bg-white', act); b.classList.toggle('text-indigo-700', act); b.classList.toggle('shadow-sm', act);
+          b.classList.toggle('text-slate-600', !act);
+        });
+        renderLayeredStack();
+      });
+    });
+
+    // Tiers Deployment Visual
+    const TIERS = {
+      '2': ['Client (UI + Logic)', 'Database Server'],
+      '3': ['Client (Presentation)', 'Application Server (Logic)', 'Database Server'],
+      '4': ['Client Browser', 'Web Server (Static)', 'App Server (Dynamic)', 'Database Server']
+    };
+
+    function renderTier(t) {
+      const box = document.getElementById('tierVisual');
+      box.innerHTML = '';
+      TIERS[t].forEach((node, i) => {
+        const div = document.createElement('div');
+        div.className = 'px-3 py-2 rounded-xl bg-white border-2 border-indigo-300 text-xs font-extrabold text-slate-800 shadow-sm code-font';
+        div.textContent = `Tier ${i + 1}: ${node}`;
+        box.appendChild(div);
+        if (i < TIERS[t].length - 1) {
+          const arr = document.createElement('span');
+          arr.className = 'text-indigo-500 font-extrabold text-sm';
+          arr.textContent = '⇄';
+          box.appendChild(arr);
+        }
+      });
+    }
+
+    document.querySelectorAll('.tier-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tier-btn').forEach(b => {
+          const act = b === btn;
+          b.classList.toggle('bg-white', act); b.classList.toggle('text-indigo-700', act); b.classList.toggle('shadow-sm', act);
+          b.classList.toggle('text-slate-600', !act);
+        });
+        renderTier(btn.dataset.tier);
+      });
+    });
+
+    // Interactive MVC Stepper
+    let mvcStep = 0;
+    const MVC_STEPS = [
+      { title: 'الحالة الأولية (Ready)', desc: 'اضغط على "الخطوة التالية في MVC" لبدء طلب مستخدم (مثل النقر على "إضافة منتج إلى السلة").', active: [] },
+      { title: '1. User Request → Controller', desc: 'يستقبل الـ <strong>Controller</strong> إدخال المستخدم (نقرة زر / طلب HTTP) ويتولى منطق التنسيق (Coordination Logic).', active: ['ctrl', 'e_req'] },
+      { title: '2. Controller → Model', desc: 'يوجه الـ Controller أوامر إلى الـ <strong>Model</strong> لتنفيذ منطق العمل وحفظ الحالة (مثلاً إضافة المنتج وتحديث قاعدة البيانات).', active: ['model', 'e_cm'] },
+      { title: '3. Model → View', desc: 'يمرر الـ <strong>Model</strong> البيانات المحدثة إلى الـ <strong>View</strong> ليحولها إلى صيغة عرض مناسبة (HTML / JSON / Mobile UI).', active: ['view', 'e_mv'] },
+      { title: '4. View → Response', desc: 'يُعيد الـ <strong>View</strong> الاستجابة المرئية النهائية للمستخدم دون أن يلمس منطق العمل!', active: ['view', 'e_res'] }
+    ];
+
+    function renderMvcSvg() {
+      const svg = document.getElementById('mvcSvg');
+      svg.innerHTML = '';
+      const st = MVC_STEPS[mvcStep];
+      const isA = id => st.active.includes(id);
+
+      const defs = svgEl('defs');
+      const addM = (id, col) => {
+        const m = svgEl('marker', { id, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' });
+        m.appendChild(svgEl('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: col }));
+        defs.appendChild(m);
+      };
+      addM('mv-gray', '#94a3b8');
+      addM('mv-act', '#4f46e5');
+      svg.appendChild(defs);
+
+      // Helper box
+      const drawBox = (id, x, y, w, h, title, sub) => {
+        const act = isA(id);
+        svg.appendChild(svgEl('rect', {
+          x, y, width: w, height: h, rx: 12,
+          fill: act ? '#eef2ff' : '#ffffff',
+          stroke: act ? '#4f46e5' : '#94a3b8',
+          'stroke-width': act ? 3 : 2
+        }));
+        svg.appendChild(svgEl('text', { x: x + w / 2, y: y + 26, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, 'font-family': 'Fira Code, monospace', fill: act ? '#3730a3' : '#0f172a' }, title));
+        svg.appendChild(svgEl('text', { x: x + w / 2, y: y + 44, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#64748b' }, sub));
+      };
+
+      // User Circle
+      svg.appendChild(svgEl('circle', { cx: 55, cy: 115, r: 28, fill: '#f1f5f9', stroke: '#475569', 'stroke-width': 2 }));
+      svg.appendChild(svgEl('text', { x: 55, y: 119, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 800, fill: '#0f172a' }, 'User'));
+
+      drawBox('ctrl', 180, 22, 165, 58, 'Controller', 'Input & Coordination');
+      drawBox('model', 425, 86, 155, 58, 'Model', 'Data & App Logic');
+      drawBox('view', 180, 150, 165, 58, 'View', 'Visual Output (UI)');
+
+      // Edges
+      const edge = (id, x1, y1, x2, y2, lbl, lx, ly) => {
+        const act = isA(id);
+        svg.appendChild(svgEl('line', {
+          x1, y1, x2, y2,
+          stroke: act ? '#4f46e5' : '#cbd5e1',
+          'stroke-width': act ? 3.5 : 2,
+          'marker-end': act ? 'url(#mv-act)' : 'url(#mv-gray)'
+        }));
+        svg.appendChild(svgEl('text', { x: lx, y: ly, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 700, fill: act ? '#4f46e5' : '#64748b' }, lbl));
+      };
+
+      edge('e_req', 80, 100, 175, 55, '1. Request', 115, 62);
+      edge('e_cm', 345, 55, 422, 98, '2. Update', 398, 66);
+      edge('e_mv', 422, 132, 348, 174, '3. Pass Data', 398, 170);
+      edge('e_res', 175, 174, 80, 130, '4. Response', 115, 172);
+
+      document.getElementById('mvcStepBox').innerHTML = `<div class="font-extrabold text-sm mb-1">${st.title}</div><p>${st.desc}</p>`;
+    }
+
+    document.getElementById('btnMvcStep').addEventListener('click', () => {
+      mvcStep = (mvcStep + 1) % MVC_STEPS.length;
+      if (mvcStep === 0) mvcStep = 1;
+      renderMvcSvg();
+    });
+    document.getElementById('btnMvcReset').addEventListener('click', () => {
+      mvcStep = 0; renderMvcSvg();
+    });
+
+    /* ============================================================================
+       3. TAB 3: MOM QUEUE SIMULATOR
+       ============================================================================ */
+    let momQueue = [];
+    let momMsgId = 1;
+    let momSent = 0, momRecv = 0;
+    let momCrashed = false;
+
+    function renderMom() {
+      const box = document.getElementById('momQueueBox');
+      const items = document.getElementById('momQueueItems');
+      const badge = document.getElementById('momStatusBadge');
+      const crashBtn = document.getElementById('btnMomCrash');
+
+      document.getElementById('momSentCount').textContent = `Sent: ${momSent}`;
+      document.getElementById('momRecvCount').textContent = `Processed: ${momRecv}`;
+
+      if (momCrashed) {
+        box.className = 'md:col-span-6 p-4 rounded-2xl bg-rose-950 text-rose-100 border-2 border-rose-500 space-y-2 transition';
+        badge.className = 'px-2 py-0.5 rounded-md bg-rose-500/30 text-rose-200 font-bold text-[11px]';
+        badge.textContent = 'CRASHED (SPOF!) ✕';
+        crashBtn.textContent = '🔧 إعادة تشغيل MOM';
+        items.innerHTML = `<span class="text-xs text-rose-300 font-sans font-bold">⚠️ النظام متوقف بالكامل لأن MOM نقطة فشل وحيدة (Single Point of Failure)!</span>`;
+        return;
+      }
+
+      box.className = 'md:col-span-6 p-4 rounded-2xl bg-slate-900 text-slate-100 border-2 border-slate-700 space-y-2 transition';
+      badge.className = 'px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold text-[11px]';
+      badge.textContent = 'ONLINE ●';
+      crashBtn.textContent = '💥 محاكاة تعطل MOM';
+
+      if (momQueue.length === 0) {
+        items.innerHTML = `<span class="text-xs text-slate-400 font-sans">الطابور فارغ — اضغط Put لإرسال رسالة.</span>`;
+      } else {
+        items.innerHTML = '';
+        momQueue.forEach(m => {
+          const pill = document.createElement('span');
+          pill.className = 'px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-xs code-font shrink-0 shadow';
+          pill.textContent = m;
+          items.appendChild(pill);
+        });
+      }
+    }
+
+    document.getElementById('btnMomPut').addEventListener('click', () => {
+      if (momCrashed) { showToast('فشل Put: الـ MOM متعطل حالياً!'); return; }
+      momQueue.push(`Msg#${momMsgId++}`);
+      momSent++;
+      renderMom();
+    });
+    document.getElementById('btnMomFetch').addEventListener('click', () => {
+      if (momCrashed) { showToast('فشل Fetch: الـ MOM متعطل حالياً!'); return; }
+      if (momQueue.length === 0) { showToast('الطابور فارغ!'); return; }
+      const m = momQueue.shift();
+      momRecv++;
+      renderMom();
+      showToast(`تم سحب ومعالجة ${m} بنجاح`);
+    });
+    document.getElementById('btnMomCrash').addEventListener('click', () => {
+      momCrashed = !momCrashed;
+      renderMom();
+      showToast(momCrashed ? 'تعطل MOM: توقف التواصل بالكامل (SPOF)!' : 'تمت إعادة تشغيل MOM');
+    });
+
+    /* ============================================================================
+       4. TAB 4: PIPE & FILTER SIMULATOR + BLACKBOARD VS REPOSITORY
+       ============================================================================ */
+    let seenOrders = new Set();
+
+    function resetPipeVisual() {
+      ['pf-in', 'pf-f1', 'pf-f2', 'pf-f3'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('bg-emerald-100', 'border-emerald-500', 'bg-rose-100', 'border-rose-500');
+      });
+    }
+
+    function runPipe(mode) {
+      resetPipeVisual();
+      const log = document.getElementById('pipeLogBox');
+      const setOk = id => { document.getElementById(id).classList.add('bg-emerald-100', 'border-emerald-500'); };
+      const setErr = id => { document.getElementById(id).classList.add('bg-rose-100', 'border-rose-500'); };
+
+      setOk('pf-in');
+      setOk('pf-f1');
+
+      if (mode === 'badAuth') {
+        setErr('pf-f2');
+        log.innerHTML = `[1] Decrypt Filter: ✓ Decrypted payload.<br>[2] Authenticate Filter: <span class="text-rose-400 font-bold">✗ REJECTED (Invalid Digital Certificate!) — Stream dropped.</span>`;
+        return;
+      }
+
+      setOk('pf-f2');
+      if (mode === 'dup' && seenOrders.has('101')) {
+        setErr('pf-f3');
+        log.innerHTML = `[1] Decrypt Filter: ✓ Decrypted Order #101.<br>[2] Authenticate Filter: ✓ Certificate verified.<br>[3] De-Duplicate Filter: <span class="text-amber-300 font-bold">✗ DROPPED (Order #101 already processed — Duplicate shipment prevented!)</span>`;
+        return;
+      }
+
+      if (mode === 'valid') seenOrders.add('101');
+      if (mode === 'dup' && !seenOrders.has('101')) {
+        seenOrders.add('101');
+        setOk('pf-f3');
+        log.innerHTML = `[1] Decrypt: ✓ | [2] Auth: ✓ | [3] De-Duplicate: ✓ First time seeing #101 (جرب الضغط مرة أخرى على "طلب مكرر" لرؤية الحجب!).`;
+        return;
+      }
+
+      setOk('pf-f3');
+      log.innerHTML = `[1] Decrypt Filter: ✓ Plain-text Order #101.<br>[2] Authenticate Filter: ✓ Trusted customer verified.<br>[3] De-Duplicate Filter: <span class="text-emerald-400 font-bold">✓ PASSED → Clean unique plain-text order delivered!</span>`;
+    }
+
+    document.getElementById('btnPipeValid').addEventListener('click', () => runPipe('valid'));
+    document.getElementById('btnPipeDup').addEventListener('click', () => runPipe('dup'));
+    document.getElementById('btnPipeBadAuth').addEventListener('click', () => runPipe('badAuth'));
+
+    // Data-Centric: Blackboard vs Repository
+    let dcMode = 'blackboard';
+
+    function renderDcMode(triggered = false) {
+      const box = document.getElementById('dcStatusBox');
+      const btn = document.getElementById('btnDcTrigger');
+      const clients = ['dc-c1', 'dc-c2', 'dc-c3', 'dc-c4'].map(id => document.getElementById(id));
+
+      clients.forEach(c => {
+        c.classList.remove('bg-emerald-100', 'border-emerald-500', 'bg-amber-100', 'border-amber-500');
+      });
+
+      if (dcMode === 'blackboard') {
+        btn.textContent = '⚡ تحديث بيانات المريض (Push Alert)';
+        if (triggered) {
+          clients.forEach(c => c.classList.add('bg-emerald-100', 'border-emerald-500'));
+          box.innerHTML = `<strong class="text-emerald-800">🔔 Blackboard (Active Repository):</strong> بمجرد تغيّر نتيجة التحليل في قاعدة البيانات، <strong>أرسل المخزن إشعارات تلقائية فوراً</strong> لكل المشتركين المهتمين (الطبيب، الصيدلية، المحاسبة)! مثالي للذكاء الاصطناعي والـ Compilers.`;
+        } else {
+          box.innerHTML = `<strong>نمط Blackboard (Active Repository):</strong> مخزن البيانات المشترك يراقب التغييرات <strong>ويُنبّه (Alerts)</strong> الأطراف المشاركة تلقائياً عند حدوث أي تغيير يهمها.`;
+        }
+      } else {
+        btn.textContent = '🔍 استعلام الوحدات (Pull Query)';
+        if (triggered) {
+          clients[0].classList.add('bg-amber-100', 'border-amber-500');
+          clients[2].classList.add('bg-amber-100', 'border-amber-500');
+          box.innerHTML = `<strong class="text-amber-900">📥 Repository (Passive Database):</strong> المخزن لا يرسل تنبيهات! بل تقوم الأنظمة المستقلة (مثل الطبيب أو الصيدلية) <strong>بفحص واستعلام (Query/Update)</strong> قاعدة البيانات بنفسها متى احتاجت. مثالي لحجز الطيران وتحديد مواقع السفن.`;
+        } else {
+          box.innerHTML = `<strong>نمط Repository (Passive):</strong> قاعدة بيانات مركزية تمثل الحالة الحالية، وتقوم الأنظمة المستقلة بفحصها وتحديثها عبر <strong>Queries & Updates</strong>.`;
+        }
+      }
+    }
+
+    document.querySelectorAll('.dc-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        dcMode = btn.dataset.dc;
+        document.querySelectorAll('.dc-btn').forEach(b => {
+          const act = b.dataset.dc === dcMode;
+          b.classList.toggle('bg-white', act); b.classList.toggle('text-indigo-700', act); b.classList.toggle('shadow-sm', act);
+          b.classList.toggle('text-slate-600', !act);
+        });
+        renderDcMode(false);
+      });
+    });
+    document.getElementById('btnDcTrigger').addEventListener('click', () => renderDcMode(true));
+
+    /* ============================================================================
+       5. TAB 5: COMPREHENSIVE LECTURE 13 QUIZ (8 QUESTIONS)
+       ============================================================================ */
+    const QUIZ_QUESTIONS = [
+      {
+        q: '1. ما الفرق الأدق بين Architectural Style و Architectural Pattern؟',
+        options: [
+          'الـ Style يصف مبادئ شاملة للهيكل العام للنظام (مثل Layered)، بينما الـ Pattern حل محدد لمشكلة متكررة (مثل MVC أو Microkernel).',
+          'الـ Pattern أوسع وأشمل من الـ Style ويشمل كل النظام.',
+          'كلاهما مترادفان تماماً في هندسة البرمجيات.'
+        ],
+        correct: 0,
+        explain: 'النمط المعماري (Style) قرار عالي المستوى لتنظيم النظام بالكامل، بينما الـ Pattern حل قابل لإعادة الاستخدام لتحدٍّ معماري محدد.'
+      },
+      {
+        q: '2. في العناصر المعمارية (Architectural Elements)، ما دور الموصّل (Connector)؟',
+        options: [
+          'تقديم خدمات خاصة بالتطبيق وتغليف بيانات المستخدم.',
+          'تنظيم التفاعلات بين المكونات وتوفير آليات اتصال مستقلة عن التطبيق (مثل Pipes, Message Passing, Event Broadcast).',
+          'كتابة واجهات المستخدم الرسومية فقط.'
+        ],
+        correct: 1,
+        explain: 'المكونات (Components) تقدم خدمات خاصة بالتطبيق، بينما الموصلات (Connectors) تنظم التفاعل بينها بآليات مستقلة عن التطبيق.'
+      },
+      {
+        q: '3. أيُّ عبارة تصف العلاقة بين Web Server و Application Server بدقة وفق المحاضرة 13؟',
+        options: [
+          'الـ Web Server للمحتوى الديناميكي فقط، والـ Application Server للمحتوى الثابت فقط.',
+          'الـ Web Server يُسلّم المحتوى الثابت (HTML/Images)، بينما Application Server يولّد المحتوى الديناميكي؛ وبالمعنى الدقيق يُعد Web Server مجموعة جزئية من Application Server.',
+          'لا يمكن لـ Application Server تسليم محتوى ويب أبداً.'
+        ],
+        correct: 1,
+        explain: 'كما ورد في سلايد 18: Web Server يسلم المحتوى الثابت (Nginx, IIS)، وApplication Server يولد الديناميكي (JBoss, WebLogic)، والـ Web Server مجموعة جزئية منه.'
+      },
+      {
+        q: '4. ما الفرق الجوهري بين Layered Style ونمط MVC Pattern؟',
+        options: [
+          'MVC يركز غالباً على طبقة العرض (Presentation) وتستطيع مكوناته التخاطب مع بعضها، بينما Layered يركز على النظام بالكامل ويسمح بالتواصل بين الطبقات المتجاورة فقط.',
+          'Layered أضعف في التماسك ولا يمكن استخدام MVC بداخله.',
+          'MVC يمنع تغيير واجهة المستخدم دون تعديل الـ Model.'
+        ],
+        correct: 0,
+        explain: 'يمكن لنظام طبقي (Layered Enterprise App) أن يستخدم MVC داخل طبقة الـ Presentation، بينما تبقى باقي الطبقات مهيكلة طبقياً.'
+      },
+      {
+        q: '5. ما هو العيب الرئيسي لوسيط الرسائل Message-Oriented Middleware (MOM) في نمط Implicit Invocation؟',
+        options: [
+          'يرفع الاقتران (High Coupling) بين المرسل والمستقبل.',
+          'يمكن أن يصبح نقطة فشل وحيدة (Single Point of Failure) كما يُقلّل قابلية فهم النظام (لا نعرف من سيستجيب أو الترتيب).',
+          'لا يدعم التواصل غير المتزامن (Asynchronous).'
+        ],
+        correct: 1,
+        explain: 'تعطل الـ MOM يُسقط النظام بالكامل (SPOF)، كما يصعب التنبؤ بالمكونات المستجيبة للحدث وترتيبها.'
+      },
+      {
+        q: '6. ما الفرق الحاسم بين Pipe-and-Filter و Batch Sequential؟',
+        options: [
+          'في Pipe-and-Filter يمكن التوازي (Concurrency) وتبدأ النتائج بالظهور فوراً، بينما Batch Sequential لا يدعم التوازي وله زمن انتظار مرتفع (High Latency).',
+          'في Batch Sequential تعمل جميع البرامج بالتوازي في نفس اللحظة.',
+          'Pipe-and-Filter لا يستخدم في UNIX Shell أو المترجمات.'
+        ],
+        correct: 0,
+        explain: 'Batch Sequential يمرر البيانات ككتلة مجمّعة بعد انتهاء كل برنامج بالكامل (No concurrency, high latency)، على عكس Pipe-and-Filter.'
+      },
+      {
+        q: '7. ما الفرق بين Blackboard و Repository في الأنظمة المعتمدة على البيانات المركزية (Data-Centric)؟',
+        options: [
+          'في Blackboard يُنبّه مخزن البيانات المشتركين تلقائياً عند التغيير (Active)، بينما في Repository تفحص الأنظمة المستقلة المخزن بنفسها عبر الاستعلامات (Passive).',
+          'في Repository لا يوجد قاعدة بيانات مركزية.',
+          'في Blackboard لا يمكن إضافة عملاء جدد بسهولة.'
+        ],
+        correct: 0,
+        explain: 'Blackboard يُسمى أحياناً Active Repository لأنه يرسل إشعارات تلقائية عند تغيّر البيانات، بعكس Repository التقليدي.'
+      },
+      {
+        q: '8. أيُّ نمط معماري يعتمد على وجود Inference Engine و Knowledge Base حيث يضيف القواعد/الحقائق الجديدة ويحل الاستعلامات؟',
+        options: [
+          'Peer-to-Peer (P2P) Style',
+          'Rule-Based Systems (ضمن Virtual Machines)',
+          'Publish-Subscribe Style'
+        ],
+        correct: 1,
+        explain: 'الأنظمة القائمة على القواعد (Rule-Based Systems) تندرج تحت Virtual Machines وتتكون من UI وInference Engine وKnowledge Base.'
+      }
+    ];
+
+    let quizAnswers = {};
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = '';
+      let score = 0;
+
+      QUIZ_QUESTIONS.forEach((item, idx) => {
+        const chosen = quizAnswers[idx];
+        const answered = chosen !== undefined;
+        if (answered && chosen === item.correct) score++;
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between space-y-3';
+        card.innerHTML = `<div class="text-xs sm:text-sm font-extrabold text-slate-900 leading-relaxed">${item.q}</div>`;
+
+        const optsWrap = document.createElement('div');
+        optsWrap.className = 'space-y-2';
+        item.options.forEach((optText, oIdx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          let style = 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300';
+          if (answered) {
+            if (oIdx === item.correct) style = 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold';
+            else if (oIdx === chosen) style = 'bg-rose-50 border-rose-400 text-rose-900';
+            else style = 'bg-slate-50 border-slate-200 text-slate-400';
+          }
+          btn.className = `w-full text-right px-3 py-2 rounded-xl border text-xs transition ${style}`;
+          btn.textContent = optText;
+          btn.onclick = () => { quizAnswers[idx] = oIdx; renderQuiz(); };
+          optsWrap.appendChild(btn);
+        });
+        card.appendChild(optsWrap);
+
+        if (answered) {
+          const ok = chosen === item.correct;
+          const fb = document.createElement('div');
+          fb.className = `p-2.5 rounded-xl text-xs leading-relaxed ${ok ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}`;
+          fb.innerHTML = `<strong>${ok ? '✓ إجابة صحيحة:' : '✗ إجابة غير دقيقة:'}</strong> ${item.explain}`;
+          card.appendChild(fb);
+        }
+        container.appendChild(card);
+      });
+
+      document.getElementById('quizScoreText').textContent = `Score: ${score} / ${QUIZ_QUESTIONS.length}`;
+      document.getElementById('quizBadge').textContent = `${score}/${QUIZ_QUESTIONS.length}`;
+    }
+
+    document.getElementById('btnResetQuiz').addEventListener('click', () => {
+      quizAnswers = {}; renderQuiz(); showToast('تمت إعادة ضبط الاختبار');
+    });
+
+    /* ============================================================================
+       6. BOOT APPLICATION
+       ============================================================================ */
+    window.onload = function () {
+      selectFamily('call');
+      renderLayeredStack();
+      renderTier('2');
+      renderMvcSvg();
+      renderMom();
+      renderDcMode(false);
+      renderQuiz();
+    };
+  </script>
+</body>
+</html>
