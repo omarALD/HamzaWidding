@@ -11,11 +11,12 @@
 <meta property="og:locale" content="ar_SA">
 <meta property="og:title" content="دعوة حفل زفاف عبدالوهاب | أمين علي محمد زهره">
 <meta property="og:description" content="يتشرف أمين علي محمد زهره بدعوتكم لحضور زفاف نجله عبدالوهاب، يوم الخميس ١٤ يناير ٢٠٢٧، بعد العشاء الساعة 7 مساءً، قصر بيان للإحتفالات">
-<link rel="icon" type="image/png" href="abdulwahab_badge.png">
-<link rel="apple-touch-icon" href="abdulwahab_badge.png">
+<link rel="icon" type="image/png" href="badge_clean.png">
+<link rel="apple-touch-icon" href="badge_clean.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="image" href="abdulwahab_name.png" fetchpriority="high">
+<link rel="preload" as="image" href="badge_clean.png" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>document.documentElement.className='js'</script>
@@ -78,15 +79,15 @@ header,.name-stage,.cd-s,.btn,.qr,.undo,.top-ribbon{
 .wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:0 16px 60px}
 .c{text-align:center}
 
-/* شارة "دعوة" الذهبية المنسدلة أعلى الصفحة (SVG عالي الدقة) */
+/* شارة "دعوة" الذهبية المنسدلة أعلى الصفحة */
 .top-ribbon{
   position:relative;display:inline-block;margin:0 auto 10px;
   filter:drop-shadow(0 10px 22px rgba(126,91,29,.22));
   animation:ribbonDrop .95s var(--ease) both;
 }
 @keyframes ribbonDrop{from{opacity:0;transform:translateY(-28px)}to{opacity:1;transform:none}}
-.top-ribbon svg{
-  display:block;width:clamp(92px,24vw,112px);height:auto;
+.top-ribbon img{
+  display:block;width:clamp(94px,24vw,112px);height:auto;
 }
 
 /* ظهور */
@@ -252,9 +253,9 @@ a.when-col:hover{background:rgba(228,196,114,.18)}
 
 /* الختام */
 .foot{margin-top:34px}
-.closing-txt{
-  font-size:clamp(28px,7.8vw,36px);font-weight:700;line-height:1.6;
-  margin:0 auto 4px;letter-spacing:.01em;
+.closing-img{
+  display:block;margin:0 auto 8px;width:min(64vw,244px);height:auto;
+  filter:drop-shadow(0 3px 8px rgba(126,91,29,.14));
 }
 .foot .dua{font-size:clamp(19px,5.2vw,23px);color:#8E6A28;margin-top:4px;line-height:1.7}
 .orn{display:inline-flex;align-items:center;gap:12px;margin-top:14px}
@@ -317,30 +318,14 @@ a.when-col:hover{background:rgba(228,196,114,.18)}
 
 <main class="wrap">
 
-  <!-- الشارة الذهبية (SVG) والبسملة وصورة العريس -->
+  <!-- الشارة الذهبية والبسملة وصورة العريس -->
   <header class="c">
-    <div class="top-ribbon" aria-label="دعوة">
-      <svg viewBox="0 0 120 126" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="دعوة">
-        <defs>
-          <linearGradient id="ribbonGold" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#C89C3F"/>
-            <stop offset="34%" stop-color="#E4C472"/>
-            <stop offset="68%" stop-color="#B08228"/>
-            <stop offset="100%" stop-color="#7C5A1B"/>
-          </linearGradient>
-          <linearGradient id="ribbonRim" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="rgba(255,250,235,0.5)"/>
-            <stop offset="100%" stop-color="rgba(255,250,235,0.18)"/>
-          </linearGradient>
-        </defs>
-        <path d="M4,0 L116,0 L116,68 C116,104 88,122 60,122 C32,122 4,104 4,68 Z" fill="url(#ribbonGold)"/>
-        <path d="M10,0 L110,0 L110,67 C110,99 85,116 60,116 C35,116 10,99 10,67 Z" fill="none" stroke="url(#ribbonRim)" stroke-width="1.3"/>
-        <text x="60" y="66" text-anchor="middle" dominant-baseline="middle" fill="#FCF9F2" font-family="'Aref Ruqaa', 'Amiri', serif" font-size="40" font-weight="700" style="text-shadow:0 2px 5px rgba(70,48,12,.3)">دَعوَة</text>
-      </svg>
+    <div class="top-ribbon">
+      <img src="badge_clean.png" alt="دعوة" width="440" height="440" fetchpriority="high" decoding="async">
     </div>
 
     <div class="basmala-wrap">
-      <img class="basmala-img" src="abdulwahab_basmala.png" alt="بسم الله الرحمن الرحيم" width="257" height="64" decoding="async">
+      <img class="basmala-img" src="basmala.svg" alt="بسم الله الرحمن الرحيم" width="2949" height="720" decoding="async">
     </div>
 
     <svg class="wave" viewBox="0 0 220 20" fill="none" aria-hidden="true">
@@ -473,7 +458,7 @@ a.when-col:hover{background:rgba(228,196,114,.18)}
 
   <!-- الخاتمة -->
   <footer class="foot c rv">
-    <p class="closing-txt rq gold">أفراحنا تزدان بحضوركم</p>
+    <img class="closing-img" src="closing.svg" alt="أفراحنا تزدان بحضوركم" width="2430" height="660" decoding="async">
     <p class="dua rq">بارك الله لهما وبارك عليهما وجمع بينهما في خير</p>
     <div class="orn" aria-hidden="true"><i></i><b></b><i></i></div>
   </footer>

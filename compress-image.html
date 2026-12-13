@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أداة ضغط وتحويل الصور — Compress Image</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: radial-gradient(circle at top, #1f232b 0%, #0e1014 100%);
+      color: #f3f4f6;
+      min-height: 100vh;
+    }
+    .checker {
+      background-image:
+        linear-gradient(45deg, rgba(255,255,255,0.06) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255,255,255,0.06) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.06) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.06) 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+    .drop-active {
+      border-color: #f59e0b !important;
+      background: rgba(245, 158, 11, 0.1) !important;
+    }
+    input[type="range"] { accent-color: #f59e0b; }
+  </style>
+</head>
+<body class="p-4 sm:p-6">
+  <div class="max-w-5xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 bg-[#181b21]/90 border border-white/10 rounded-2xl px-5 py-4 shadow-xl">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-gray-950 font-extrabold text-lg shadow-lg shadow-amber-500/20">⚡</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-white">أداة ضغط وتحويل الصور (WebP / PNG / JPG)</h1>
+          <p class="text-xs text-gray-400">معالجة فورية داخل المتصفح بدون رفع لأي خادم • تدعم الشفافية وتقليص الأبعاد وزيادة الحدة</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="downloadAllBtn" type="button" disabled class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:pointer-events-none text-gray-950 font-bold text-xs shadow transition">
+          تحميل جميع الصور (<span id="countBadge">0</span>)
+        </button>
+        <button id="clearAllBtn" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-gray-200 text-xs font-semibold transition">مسح الكل</button>
+      </div>
+    </header>
+
+    <!-- Settings Panel -->
+    <section class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-[#181b21]/90 border border-white/10 rounded-2xl p-4 shadow-xl text-xs">
+      <!-- Format -->
+      <div class="space-y-1.5">
+        <label for="outFormat" class="block text-gray-300 font-bold">صيغة الإخراج</label>
+        <select id="outFormat" class="w-full px-3 py-2 rounded-xl bg-black/45 border border-white/15 text-white focus:outline-none focus:border-amber-400">
+          <option value="image/webp" selected>WebP (الأخف + يدعم الشفافية)</option>
+          <option value="image/png">PNG (شفافية بدون فقدان)</option>
+          <option value="image/jpeg">JPG (لصور الأشخاص والخلفيات)</option>
+        </select>
+      </div>
+
+      <!-- Quality -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label for="outQuality" class="text-gray-300 font-bold">الجودة</label>
+          <span id="valQuality" class="text-amber-300 font-bold">84%</span>
+        </div>
+        <input id="outQuality" type="range" min="15" max="100" value="84" class="w-full mt-1" />
+        <p class="text-[11px] text-gray-400">للـ WebP والـ JPG (الـ PNG يعتمد على الأبعاد)</p>
+      </div>
+
+      <!-- Max Width -->
+      <div class="space-y-1.5">
+        <label for="maxWidthSel" class="block text-gray-300 font-bold">أقصى عرض للصورة</label>
+        <div class="flex gap-1.5">
+          <select id="maxWidthSel" class="flex-1 px-2.5 py-2 rounded-xl bg-black/45 border border-white/15 text-white focus:outline-none focus:border-amber-400">
+            <option value="0">الحجم الأصلي</option>
+            <option value="1920">1920px (شاشة كاملة)</option>
+            <option value="1200" selected>1200px (ممتاز للويب)</option>
+            <option value="800">800px (مخطوطات وصور)</option>
+            <option value="512">512px (شعارات وأيقونات)</option>
+            <option value="custom">مخصص...</option>
+          </select>
+          <input id="customWidth" type="number" min="32" max="6000" value="1000" placeholder="px" class="hidden w-20 px-2 py-2 rounded-xl bg-black/45 border border-white/15 text-white text-center focus:outline-none focus:border-amber-400" />
+        </div>
+      </div>
+
+      <!-- Extra Enhancements -->
+      <div class="space-y-2 flex flex-col justify-center">
+        <label class="inline-flex items-center gap-2 cursor-pointer text-gray-200 font-semibold">
+          <input id="optSharpen" type="checkbox" checked class="w-4 h-4 accent-amber-400 rounded" />
+          <span>تحسين حدة النص والخطوط</span>
+        </label>
+        <label class="inline-flex items-center gap-2 cursor-pointer text-gray-200 font-semibold">
+          <input id="optTrim" type="checkbox" class="w-4 h-4 accent-amber-400 rounded" />
+          <span>قص الفراغ الشفاف حول الصورة</span>
+        </label>
+        <div id="jpgBgWrap" class="hidden items-center gap-2 pt-0.5">
+          <span class="text-gray-400">خلفية JPG:</span>
+          <input id="jpgBgCol" type="color" value="#ffffff" class="w-7 h-6 bg-transparent border-0 cursor-pointer" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Drop Zone -->
+    <label id="dropZone" class="flex flex-col items-center justify-center gap-2.5 py-10 px-6 rounded-2xl border-2 border-dashed border-white/20 bg-white/[0.03] hover:border-amber-400/70 hover:bg-white/[0.05] cursor-pointer transition text-center">
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+      </div>
+      <div class="text-sm font-bold text-white">اسحب الصور وأفلتها هنا أو اضغط لاختيار ملفات</div>
+      <div class="text-xs text-gray-400">يدعم PNG و JPG و WebP و SVG — يمكنك اختيار عدة صور دفعة واحدة</div>
+      <input id="fileInput" type="file" accept="image/*" multiple class="hidden" />
+    </label>
+
+    <!-- Summary Bar -->
+    <div id="summaryBar" class="hidden flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-xl bg-emerald-500/10 border border-emerald-400/30 text-xs">
+      <div class="flex items-center gap-4 flex-wrap">
+        <span class="text-gray-300">الحجم الأصلي الإجمالي: <strong id="sumOrig" class="text-white">0 KB</strong></span>
+        <span class="text-gray-300">بعد الضغط: <strong id="sumNew" class="text-emerald-300">0 KB</strong></span>
+      </div>
+      <span id="sumSaved" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold"></span>
+    </div>
+
+    <!-- Results Grid -->
+    <section id="resultsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></section>
+
+  </div>
+
+  <script>
+    const $ = s => document.querySelector(s);
+    const items = []; // { id, file, img, origW, origH, blob, url, outW, outH, outName }
+
+    const outFormat = $('#outFormat');
+    const outQuality = $('#outQuality');
+    const valQuality = $('#valQuality');
+    const maxWidthSel = $('#maxWidthSel');
+    const customWidth = $('#customWidth');
+    const optSharpen = $('#optSharpen');
+    const optTrim = $('#optTrim');
+    const jpgBgWrap = $('#jpgBgWrap');
+    const jpgBgCol = $('#jpgBgCol');
+    const dropZone = $('#dropZone');
+    const fileInput = $('#fileInput');
+    const resultsGrid = $('#resultsGrid');
+    const downloadAllBtn = $('#downloadAllBtn');
+    const countBadge = $('#countBadge');
+    const summaryBar = $('#summaryBar');
+
+    function fmtBytes(b) {
+      if (b < 1024) return b + ' B';
+      if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+      return (b / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function getMaxWidth() {
+      if (maxWidthSel.value === 'custom') return Math.max(32, parseInt(customWidth.value, 10) || 1000);
+      return parseInt(maxWidthSel.value, 10) || 0;
+    }
+
+    function getExt(mime) {
+      if (mime === 'image/webp') return 'webp';
+      if (mime === 'image/jpeg') return 'jpg';
+      return 'png';
+    }
+
+    /* تحسين خفيف لحدة النص بعد التصغير */
+    function applySharpen(ctx, w, h, amount = 0.45) {
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const src = imgData.data;
+      const out = new Uint8ClampedArray(src);
+      const stride = w * 4;
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const i = y * stride + x * 4;
+          if (src[i + 3] === 0) continue;
+          for (let c = 0; c < 3; c++) {
+            const center = src[i + c];
+            const blur = (
+              src[i - stride + c] + src[i + stride + c] +
+              src[i - 4 + c] + src[i + 4 + c] + 4 * center
+            ) / 8;
+            out[i + c] = center + amount * (center - blur);
+          }
+        }
+      }
+      imgData.data.set(out);
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    /* قص الحواف الشفافة الزائدة اختيارياً */
+    function trimTransparent(canvas) {
+      const w = canvas.width, h = canvas.height;
+      const ctx = canvas.getContext('2d');
+      const d = ctx.getImageData(0, 0, w, h).data;
+      let minX = w, minY = h, maxX = 0, maxY = 0, found = false;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (d[(y * w + x) * 4 + 3] > 10) {
+            found = true;
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (!found) return canvas;
+      const pad = 4;
+      const x0 = Math.max(0, minX - pad);
+      const y0 = Math.max(0, minY - pad);
+      const cw = Math.min(w - x0, (maxX - minX + 1) + pad * 2);
+      const ch = Math.min(h - y0, (maxY - minY + 1) + pad * 2);
+      const trimmed = document.createElement('canvas');
+      trimmed.width = cw;
+      trimmed.height = ch;
+      trimmed.getContext('2d').drawImage(canvas, x0, y0, cw, ch, 0, 0, cw, ch);
+      return trimmed;
+    }
+
+    function processItem(item) {
+      return new Promise(resolve => {
+        const mime = outFormat.value;
+        const quality = parseInt(outQuality.value, 10) / 100;
+        const maxW = getMaxWidth();
+
+        let w = item.origW;
+        let h = item.origH;
+        if (maxW > 0 && w > maxW) {
+          h = Math.max(1, Math.round(h * (maxW / w)));
+          w = maxW;
+        }
+
+        let cv = document.createElement('canvas');
+        cv.width = w;
+        cv.height = h;
+        const ctx = cv.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        if (mime === 'image/jpeg') {
+          ctx.fillStyle = jpgBgCol.value || '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+        }
+        ctx.drawImage(item.img, 0, 0, w, h);
+
+        if (optTrim.checked && mime !== 'image/jpeg') {
+          cv = trimTransparent(cv);
+          w = cv.width;
+          h = cv.height;
+        }
+
+        if (optSharpen.checked) {
+          try { applySharpen(cv.getContext('2d'), w, h, 0.5); } catch (_) {}
+        }
+
+        cv.toBlob(blob => {
+          if (item.url) URL.revokeObjectURL(item.url);
+          item.blob = blob;
+          item.url = blob ? URL.createObjectURL(blob) : '';
+          item.outW = w;
+          item.outH = h;
+          const base = item.file.name.replace(/\.[^.]+$/, '');
+          item.outName = `${base}.${getExt(mime)}`;
+          resolve(item);
+        }, mime, mime === 'image/png' ? undefined : quality);
+      });
+    }
+
+    function renderAll() {
+      resultsGrid.innerHTML = '';
+      countBadge.textContent = items.length;
+      downloadAllBtn.disabled = items.length === 0;
+
+      if (!items.length) {
+        summaryBar.classList.add('hidden');
+        summaryBar.classList.remove('flex');
+        return;
+      }
+
+      let totalOrig = 0, totalNew = 0;
+      items.forEach((it, idx) => {
+        totalOrig += it.file.size;
+        totalNew += it.blob ? it.blob.size : 0;
+        const diff = it.blob ? Math.round((1 - it.blob.size / it.file.size) * 100) : 0;
+        const badgeCls = diff >= 0 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30' : 'bg-amber-500/20 text-amber-300 border-amber-400/30';
+        const badgeTxt = diff >= 0 ? `توفير ${diff}%` : `زيادة ${Math.abs(diff)}%`;
+
+        const card = document.createElement('div');
+        card.className = 'bg-[#181b21]/90 border border-white/10 rounded-2xl p-3.5 flex flex-col gap-3 shadow-lg';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="truncate text-xs font-bold text-white" title="${it.outName}">${it.outName}</div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="px-2 py-0.5 rounded-full border text-[11px] font-bold ${badgeCls}">${badgeTxt}</span>
+              <button type="button" data-rm="${idx}" class="p-1 rounded-lg bg-white/5 hover:bg-rose-500/25 text-gray-400 hover:text-rose-300 transition" title="إزالة">✕</button>
+            </div>
+          </div>
+          <div class="checker rounded-xl overflow-hidden border border-white/10 h-44 flex items-center justify-center p-2">
+            <img src="${it.url}" alt="${it.outName}" class="max-h-full max-w-full object-contain" />
+          </div>
+          <div class="flex items-center justify-between gap-2 text-[11.5px]">
+            <div class="text-gray-400 space-y-0.5">
+              <div>الأصل: <span class="text-gray-200 font-semibold">${fmtBytes(it.file.size)}</span> (${it.origW}×${it.origH})</div>
+              <div>الجديد: <span class="text-emerald-300 font-bold">${it.blob ? fmtBytes(it.blob.size) : '...'}</span> (${it.outW}×${it.outH})</div>
+            </div>
+            <button type="button" data-dl="${idx}" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs transition shrink-0">تحميل</button>
+          </div>
+        `;
+        resultsGrid.appendChild(card);
+      });
+
+      const sumDiff = totalOrig > 0 ? Math.round((1 - totalNew / totalOrig) * 100) : 0;
+      $('#sumOrig').textContent = fmtBytes(totalOrig);
+      $('#sumNew').textContent = fmtBytes(totalNew);
+      $('#sumSaved').textContent = sumDiff >= 0 ? `إجمالي التوفير: ${sumDiff}%` : `تغير الحجم: +${Math.abs(sumDiff)}%`;
+      summaryBar.classList.remove('hidden');
+      summaryBar.classList.add('flex');
+    }
+
+    async function reprocessAll() {
+      if (!items.length) return;
+      await Promise.all(items.map(processItem));
+      renderAll();
+    }
+
+    async function addFiles(fileList) {
+      const files = [...fileList].filter(f => f.type.startsWith('image/') || /\.(png|jpe?g|webp|svg|bmp)$/i.test(f.name));
+      for (const file of files) {
+        const objUrl = URL.createObjectURL(file);
+        const img = await new Promise((res, rej) => {
+          const im = new Image();
+          im.onload = () => res(im);
+          im.onerror = rej;
+          im.src = objUrl;
+        }).catch(() => null);
+        URL.revokeObjectURL(objUrl);
+        if (!img) continue;
+        const item = {
+          file,
+          img,
+          origW: img.naturalWidth || img.width || 1000,
+          origH: img.naturalHeight || img.height || 1000,
+          blob: null,
+          url: '',
+          outW: 0,
+          outH: 0,
+          outName: file.name
+        };
+        await processItem(item);
+        items.push(item);
+      }
+      renderAll();
+    }
+
+    function downloadOne(item) {
+      if (!item || !item.url) return;
+      const a = document.createElement('a');
+      a.href = item.url;
+      a.download = item.outName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    resultsGrid.addEventListener('click', e => {
+      const dl = e.target.closest('[data-dl]');
+      if (dl) return downloadOne(items[+dl.dataset.dl]);
+      const rm = e.target.closest('[data-rm]');
+      if (rm) {
+        const idx = +rm.dataset.rm;
+        if (items[idx]?.url) URL.revokeObjectURL(items[idx].url);
+        items.splice(idx, 1);
+        renderAll();
+      }
+    });
+
+    downloadAllBtn.addEventListener('click', () => {
+      items.forEach((it, i) => setTimeout(() => downloadOne(it), i * 180));
+    });
+
+    $('#clearAllBtn').addEventListener('click', () => {
+      items.forEach(it => { if (it.url) URL.revokeObjectURL(it.url); });
+      items.length = 0;
+      fileInput.value = '';
+      renderAll();
+    });
+
+    fileInput.addEventListener('change', e => { addFiles(e.target.files); fileInput.value = ''; });
+    ['dragenter', 'dragover'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add('drop-active'); }));
+    ['dragleave', 'drop'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.remove('drop-active'); }));
+    dropZone.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+
+    outFormat.addEventListener('change', () => {
+      jpgBgWrap.classList.toggle('hidden', outFormat.value !== 'image/jpeg');
+      jpgBgWrap.classList.toggle('flex', outFormat.value === 'image/jpeg');
+      reprocessAll();
+    });
+    outQuality.addEventListener('input', () => { valQuality.textContent = outQuality.value + '%'; });
+    outQuality.addEventListener('change', reprocessAll);
+    maxWidthSel.addEventListener('change', () => {
+      customWidth.classList.toggle('hidden', maxWidthSel.value !== 'custom');
+      reprocessAll();
+    });
+    customWidth.addEventListener('change', reprocessAll);
+    optSharpen.addEventListener('change', reprocessAll);
+    optTrim.addEventListener('change', reprocessAll);
+    jpgBgCol.addEventListener('change', reprocessAll);
+  </script>
+</body>
+</html>
