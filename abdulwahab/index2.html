@@ -6,17 +6,16 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#F7F5F0">
 <title>دعوة حفل زفاف عبدالوهاب | أمين علي محمد زهره</title>
-<meta name="description" content="يتشرف أمين علي محمد زهره بدعوتكم لحضور زفاف نجله عبدالوهاب، يوم الخميس ١٤ يناير ٢٠٢٧، بعد صلاة العشاء، قصر بيان للإحتفالات">
+<meta name="description" content="يتشرف أمين علي محمد زهره بدعوتكم لحضور زفاف نجله عبدالوهاب، يوم الخميس ١٤ يناير ٢٠٢٧، بعد العشاء الساعة 7 مساءً، قصر بيان للإحتفالات">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_SA">
 <meta property="og:title" content="دعوة حفل زفاف عبدالوهاب | أمين علي محمد زهره">
-<meta property="og:description" content="يتشرف أمين علي محمد زهره بدعوتكم لحضور زفاف نجله عبدالوهاب، يوم الخميس ١٤ يناير ٢٠٢٧، بعد صلاة العشاء، قصر بيان للإحتفالات">
+<meta property="og:description" content="يتشرف أمين علي محمد زهره بدعوتكم لحضور زفاف نجله عبدالوهاب، يوم الخميس ١٤ يناير ٢٠٢٧، بعد العشاء الساعة 7 مساءً، قصر بيان للإحتفالات">
 <link rel="icon" type="image/png" href="abdulwahab_badge.png">
 <link rel="apple-touch-icon" href="abdulwahab_badge.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="image" href="abdulwahab_name.png" fetchpriority="high">
-<link rel="preload" as="image" href="abdulwahab_badge.png" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>document.documentElement.className='js'</script>
@@ -79,22 +78,22 @@ header,.name-stage,.cd-s,.btn,.qr,.undo,.top-ribbon{
 .wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:0 16px 60px}
 .c{text-align:center}
 
-/* شارة "دعوة" الذهبية المنسدلة أعلى الصفحة */
+/* شارة "دعوة" الذهبية المنسدلة أعلى الصفحة (SVG عالي الدقة) */
 .top-ribbon{
   position:relative;display:inline-block;margin:0 auto 10px;
   filter:drop-shadow(0 10px 22px rgba(126,91,29,.22));
   animation:ribbonDrop .95s var(--ease) both;
 }
 @keyframes ribbonDrop{from{opacity:0;transform:translateY(-28px)}to{opacity:1;transform:none}}
-.top-ribbon img{
-  display:block;width:clamp(88px,23vw,106px);height:auto;
+.top-ribbon svg{
+  display:block;width:clamp(92px,24vw,112px);height:auto;
 }
 
 /* ظهور */
 .js .rv{opacity:0;transform:translateY(20px);transition:opacity .85s var(--ease),transform .85s var(--ease)}
 .js .rv.in{opacity:1;transform:none}
 
-/* الرأس والبسملة والآية */
+/* الرأس والبسملة ومنصة الصورة */
 .basmala-wrap{margin:10px auto 4px}
 .basmala-img{
   display:block;margin:0 auto;width:min(68vw,258px);height:auto;
@@ -104,17 +103,39 @@ header,.name-stage,.cd-s,.btn,.qr,.undo,.top-ribbon{
 .draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.8s var(--ease)}
 .in .draw,.draw.in{stroke-dashoffset:0}
 
-.verse-box{
-  position:relative;max-width:440px;margin:6px auto 0;padding:12px 18px;
-  color:var(--ink2);font-size:clamp(14.5px,3.8vw,16.5px);line-height:2;font-weight:500;
+/* منصة صورة العريس */
+.stage{position:relative;width:min(62vw,224px);margin:14px auto 0}
+.stage::before{
+  content:"";position:absolute;inset:-12% -22%;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 46%,rgba(228,196,114,.28) 0%,rgba(234,228,216,.34) 45%,rgba(245,242,235,0) 72%);
 }
-.verse-box::before,.verse-box::after{
-  content:"";position:absolute;left:50%;transform:translateX(-50%);
-  width:110px;height:1px;
-  background:linear-gradient(to left,transparent,rgba(179,135,53,.45),transparent);
+.arch{position:relative;z-index:1;aspect-ratio:3/3.65;transition:transform .25s var(--ease)}
+.arch-in{
+  width:100%;height:100%;overflow:hidden;
+  -webkit-mask-image:linear-gradient(to bottom,#000 82%,transparent 99%);
+  mask-image:linear-gradient(to bottom,#000 82%,transparent 99%);
 }
-.verse-box::before{top:0}
-.verse-box::after{bottom:0}
+.arch-in img{
+  display:block;width:100%;height:100%;object-fit:cover;object-position:50% 10%;
+  -webkit-mask-image:radial-gradient(ellipse 76% 74% at 50% 44%,#000 66%,transparent 99%);
+  mask-image:radial-gradient(ellipse 76% 74% at 50% 44%,#000 66%,transparent 99%);
+}
+.photo-ph{
+  display:none;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  border-radius:112px 112px 24px 24px;
+  border:1.5px dashed rgba(179,135,53,.45);
+  background:radial-gradient(circle at 50% 35%,rgba(255,254,251,.85),rgba(245,242,235,.55));
+  color:var(--ink3);font-size:13px;padding:16px;text-align:center;
+}
+.photo-ph.show{display:flex}
+.photo-ph svg{width:34px;height:34px;color:var(--gold)}
+
+.gold{
+  background:linear-gradient(115deg,#7B571D 0%,#B38735 32%,#E4C472 50%,#A97D35 68%,#734F17 100%) 100% 50%/220% auto;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+  animation:sheen 9s ease-in-out infinite;
+}
+@keyframes sheen{50%{background-position:0 50%}}
 
 /* البطاقات */
 .card{
@@ -231,11 +252,11 @@ a.when-col:hover{background:rgba(228,196,114,.18)}
 
 /* الختام */
 .foot{margin-top:34px}
-.closing-img{
-  display:block;margin:0 auto 10px;width:min(62vw,230px);height:auto;
-  filter:drop-shadow(0 3px 8px rgba(126,91,29,.14));
+.closing-txt{
+  font-size:clamp(28px,7.8vw,36px);font-weight:700;line-height:1.6;
+  margin:0 auto 4px;letter-spacing:.01em;
 }
-.foot .dua{font-size:clamp(20px,5.6vw,24px);color:#8E6A28;margin-top:4px;line-height:1.7}
+.foot .dua{font-size:clamp(19px,5.2vw,23px);color:#8E6A28;margin-top:4px;line-height:1.7}
 .orn{display:inline-flex;align-items:center;gap:12px;margin-top:14px}
 .orn i{display:block;height:1px;width:44px;background:linear-gradient(to left,rgba(179,135,53,.65),transparent)}
 .orn i:last-child{background:linear-gradient(to right,rgba(179,135,53,.65),transparent)}
@@ -296,10 +317,26 @@ a.when-col:hover{background:rgba(228,196,114,.18)}
 
 <main class="wrap">
 
-  <!-- الشارة الذهبية والبسملة والآية الكريمة -->
+  <!-- الشارة الذهبية (SVG) والبسملة وصورة العريس -->
   <header class="c">
-    <div class="top-ribbon">
-      <img src="abdulwahab_badge.png" alt="دعوة" width="110" height="110" fetchpriority="high" decoding="async">
+    <div class="top-ribbon" aria-label="دعوة">
+      <svg viewBox="0 0 120 126" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="دعوة">
+        <defs>
+          <linearGradient id="ribbonGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#C89C3F"/>
+            <stop offset="34%" stop-color="#E4C472"/>
+            <stop offset="68%" stop-color="#B08228"/>
+            <stop offset="100%" stop-color="#7C5A1B"/>
+          </linearGradient>
+          <linearGradient id="ribbonRim" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="rgba(255,250,235,0.5)"/>
+            <stop offset="100%" stop-color="rgba(255,250,235,0.18)"/>
+          </linearGradient>
+        </defs>
+        <path d="M4,0 L116,0 L116,68 C116,104 88,122 60,122 C32,122 4,104 4,68 Z" fill="url(#ribbonGold)"/>
+        <path d="M10,0 L110,0 L110,67 C110,99 85,116 60,116 C35,116 10,99 10,67 Z" fill="none" stroke="url(#ribbonRim)" stroke-width="1.3"/>
+        <text x="60" y="66" text-anchor="middle" dominant-baseline="middle" fill="#FCF9F2" font-family="'Aref Ruqaa', 'Amiri', serif" font-size="40" font-weight="700" style="text-shadow:0 2px 5px rgba(70,48,12,.3)">دَعوَة</text>
+      </svg>
     </div>
 
     <div class="basmala-wrap">
@@ -310,11 +347,23 @@ a.when-col:hover{background:rgba(228,196,114,.18)}
       <path class="draw" pathLength="1" d="M10 10C60 10 85 2 110 10S160 10 210 10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
       <circle cx="110" cy="10" r="2.5" fill="currentColor"/>
     </svg>
-
-    <p class="verse-box tj rv">
-      قَالَ تَعَالَى : ( وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُمْ مِنْ أَنْفُسِكُمْ أَزْوَاجًا لِتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَوَدَّةً وَرَحْمَةً إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِقَوْمٍ يَتَفَكَّرُونَ )
-    </p>
   </header>
+
+  <!-- صورة العريس (بدلاً من الآية الكريمة) -->
+  <section class="c rv">
+    <div class="stage" id="stage">
+      <div class="arch" id="arch">
+        <div class="arch-in">
+          <img id="groomPhoto" src="groom.webp" alt="صورة العريس عبدالوهاب بن أمين زهره" fetchpriority="high" decoding="async"
+               onerror="this.style.display='none';document.getElementById('photoPh').classList.add('show')">
+          <div id="photoPh" class="photo-ph tj">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <span>ضع صورة العريس باسم<br><strong>groom.webp</strong><br>داخل مجلد abdulwahab</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- بطاقة الدعوة الرئيسية -->
   <section class="card invite c rv">
@@ -370,8 +419,8 @@ a.when-col:hover{background:rgba(228,196,114,.18)}
             <path d="M12 7v5l3.2 2.2"/>
           </svg>
         </span>
-        <strong>بعد صلاة</strong>
-        <span class="sm">العشاء</span>
+        <strong>بعد العشاء</strong>
+        <span class="sm">الساعة 7:00 م</span>
       </div>
     </div>
   </section>
@@ -385,7 +434,7 @@ a.when-col:hover{background:rgba(228,196,114,.18)}
       <div class="card"><span class="num" id="M">--</span><small class="tj">دقيقة</small></div>
       <div class="card"><span class="num" id="S">--</span><small class="tj">ثانية</small></div>
     </div>
-    <p class="note tj" id="note">الخميس ١٤ يناير ٢٠٢٧م • بعد صلاة العشاء</p>
+    <p class="note tj" id="note">الخميس ١٤ يناير ٢٠٢٧م • بعد العشاء الساعة 7:00 م</p>
   </section>
 
   <!-- الموقع وخدمات الضيوف -->
@@ -424,7 +473,7 @@ a.when-col:hover{background:rgba(228,196,114,.18)}
 
   <!-- الخاتمة -->
   <footer class="foot c rv">
-    <img class="closing-img" src="abdulwahab_closing.png" alt="أفراحنا تزدان بحضوركم" width="228" height="72" decoding="async">
+    <p class="closing-txt rq gold">أفراحنا تزدان بحضوركم</p>
     <p class="dua rq">بارك الله لهما وبارك عليهما وجمع بينهما في خير</p>
     <div class="orn" aria-hidden="true"><i></i><b></b><i></i></div>
   </footer>
@@ -434,7 +483,7 @@ a.when-col:hover{background:rgba(228,196,114,.18)}
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
   <div class="sheet tj">
     <h4 class="rq" id="mt">إضافة الموعد للتقويم</h4>
-    <p>الخميس ١٤ يناير ٢٠٢٧م • بعد صلاة العشاء</p>
+    <p>الخميس ١٤ يناير ٢٠٢٧م • بعد العشاء الساعة 7:00 م</p>
     <a class="btn b1" id="gcal" target="_blank" rel="noopener noreferrer" href="https://calendar.google.com/calendar/render">تقويم قوقل</a>
     <button class="btn b2" type="button" id="ics">تقويم الآيفون / الجهاز (.ics)</button>
     <button class="close" type="button" id="closeM">إغلاق</button>
@@ -473,8 +522,8 @@ var rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ===== إعدادات دعوة عبدالوهاب ===== */
 var MAP_URL='https://maps.app.goo.gl/JQPaeWTc9tRKkoKn6?g_st=iw';
-var START='2027-01-14T19:30:00+03:00', END='2027-01-14T23:30:00+03:00';
-var UTC_S='20270114T163000Z', UTC_E='20270114T203000Z';
+var START='2027-01-14T19:00:00+03:00', END='2027-01-14T23:00:00+03:00';
+var UTC_S='20270114T160000Z', UTC_E='20270114T200000Z';
 var TITLE='حفل زفاف عبدالوهاب أمين زهره', PLACE='قصر بيان للإحتفالات';
 var DESC='يتشرف أمين علي محمد زهره بدعوتكم لحضور زفاف نجله عبدالوهاب — الموقع: '+MAP_URL;
 var KEY='abdulwahab_rsvp_confirmed_v1';
@@ -537,15 +586,23 @@ var tt;function toast(m){var e=$('toast');e.textContent=m;e.classList.add('on');
   setTimeout(function(){els.forEach(show)},3200);
 })();
 
-/* ===== ميلان ثلاثي الأبعاد لطيف لمنصة اسم العريس (للماوس) ===== */
+/* ===== ميلان ثلاثي الأبعاد لطيف لصورة العريس ومنصة الاسم (للماوس) ===== */
 (function(){
-  var st=$('nameStage');if(rm||!st)return;
+  var st=$('stage'),ar=$('arch'),ns=$('nameStage');if(rm)return;
   addEventListener('pointermove',function(e){
-    if(e.pointerType!=='mouse')return;var r=st.getBoundingClientRect();
-    var dx=(e.clientX-r.left-r.width/2)/(innerWidth/2),dy=(e.clientY-r.top-r.height/2)/(innerHeight/2);
-    st.style.transform='perspective(900px) rotateY('+Math.max(-5,Math.min(5,dx*5)).toFixed(2)+'deg) rotateX('+Math.max(-4,Math.min(4,-dy*4)).toFixed(2)+'deg)';
+    if(e.pointerType!=='mouse')return;
+    if(st&&ar){
+      var r1=st.getBoundingClientRect();
+      var dx1=(e.clientX-r1.left-r1.width/2)/(innerWidth/2),dy1=(e.clientY-r1.top-r1.height/2)/(innerHeight/2);
+      ar.style.transform='perspective(1000px) rotateY('+Math.max(-6,Math.min(6,dx1*6)).toFixed(2)+'deg) rotateX('+Math.max(-5,Math.min(5,-dy1*5)).toFixed(2)+'deg)';
+    }
+    if(ns){
+      var r2=ns.getBoundingClientRect();
+      var dx2=(e.clientX-r2.left-r2.width/2)/(innerWidth/2),dy2=(e.clientY-r2.top-r2.height/2)/(innerHeight/2);
+      ns.style.transform='perspective(900px) rotateY('+Math.max(-5,Math.min(5,dx2*5)).toFixed(2)+'deg) rotateX('+Math.max(-4,Math.min(4,-dy2*4)).toFixed(2)+'deg)';
+    }
   },{passive:true});
-  document.documentElement.addEventListener('mouseleave',function(){st.style.transform=''});
+  document.documentElement.addEventListener('mouseleave',function(){if(ar)ar.style.transform='';if(ns)ns.style.transform=''});
 })();
 
 /* ===== موجة إضاءة الزخرفة الإسلامية ===== */
@@ -653,7 +710,7 @@ var FX=(function(){
     'دعوة زفاف',
     'يتشرف أمين علي محمد زهره',
     'بدعوتكم لحضور زفاف نجله «عبدالوهاب»',
-    'وذلك بمشيئة الله يوم الخميس ١٤ يناير ٢٠٢٧م • بعد صلاة العشاء',
+    'وذلك بمشيئة الله يوم الخميس ١٤ يناير ٢٠٢٧م • بعد العشاء الساعة 7:00 م',
     'في قصر بيان للإحتفالات',
     '',
     'موقع القصر:',
